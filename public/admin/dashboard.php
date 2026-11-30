@@ -82,7 +82,7 @@ try {
             (SELECT COALESCE(SUM(total_harga), 0)
                FROM pesanan
               WHERE status_pesanan IN ($tanda))         AS pendapatan,
-              (SELECT COUNT(distinct id_akun) from pesanan AS total_pesanan_sah)
+              (SELECT COUNT(DISTINCT id_akun) FROM pesanan) AS total_pesanan_sah
     ");
     $stmt->execute($statusSah);
     $stat = $stmt->fetch() ?: null;
