@@ -81,8 +81,7 @@ try {
             (SELECT COUNT(*) FROM pesanan)              AS total_pesanan,
             (SELECT COALESCE(SUM(total_harga), 0)
                FROM pesanan
-              WHERE status_pesanan IN ($tanda))         AS pendapatan,
-              (SELECT COUNT(DISTINCT id_akun) FROM pesanan) AS total_pesanan_sah
+              WHERE status_pesanan IN ($tanda))         AS pendapatan
     ");
     $stmt->execute($statusSah);
     $stat = $stmt->fetch() ?: null;
@@ -94,7 +93,6 @@ $kartu = [
     ["label" => "Total Produk",  "nilai" => $stat["total_produk"]   ?? null, "ikon" => "admin-stat-produk.png",     "uang" => false],
     ["label" => "Kategori",      "nilai" => $stat["total_kategori"] ?? null, "ikon" => "admin-stat-kategori.png",   "uang" => false],
     ["label" => "Total Pesanan", "nilai" => $stat["total_pesanan"]  ?? null, "ikon" => "admin-stat-pesanan.png",    "uang" => false],
-    ["label" => "Sudah Pesan", "nilai" => $stat["total_pesanan_sah"] ?? null, "ikon" => "admin-stat-sudah-pesan.png", "uang" => false],
     ["label" => "Pendapatan",    "nilai" => $stat["pendapatan"]     ?? null, "ikon" => "admin-stat-pendapatan.png", "uang" => true],
 ];
 
