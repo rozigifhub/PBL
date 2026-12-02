@@ -1,9 +1,12 @@
 <?php
-// Favicon situs (logo JTI Polinema). Dipasang di <head> semua halaman lewat:
-//   <?php require __DIR__ . "/includes/favicon.php"; ?>        (halaman di root public/)
-//   <?php require __DIR__ . "/../includes/favicon.php"; ?>     (halaman di admin/ dan mahasiswa/)
-// File gambar ada di root web: favicon.svg (utama), favicon.ico (cadangan browser lama), apple-touch-icon.png (iOS).
-// ?v=<waktu ubah file> memaksa browser memuat ulang bila ikon diganti (favicon di-cache sangat agresif).
+/*
+ * Favicon situs (logo JTI Polinema). Dipasang di <head> semua halaman:
+ *   - Halaman di root public/        : require __DIR__ . "/includes/favicon.php";
+ *   - Halaman di admin/ & mahasiswa/ : require __DIR__ . "/../includes/favicon.php";
+ *
+ * File gambar ada di root web: favicon.svg (utama), favicon.ico (cadangan browser lama), apple-touch-icon.png (iOS).
+ * ?v=<waktu ubah file> memaksa browser memuat ulang bila ikon diganti (favicon di-cache sangat agresif).
+ */
 $favRoot = dirname(__DIR__);
 $favVer  = static fn(string $f): string => (string)(@filemtime($favRoot . "/" . $f) ?: 1);
 ?>
