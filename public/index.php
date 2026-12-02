@@ -58,6 +58,7 @@ function foto_kartu_url(string $foto): string
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/includes/favicon.php"; ?>
     <title>Merchandise Kampus - JTI</title>
     <meta name="description" content="Toko merchandise resmi Jurusan Teknologi Informasi Polinema: kaos, hoodie, tote bag, dan lainnya. Pesan online, bayar DP atau lunas, lalu ambil sendiri (self pickup).">
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
