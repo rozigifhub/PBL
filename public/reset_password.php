@@ -108,6 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <?php require __DIR__ . "/includes/favicon.php"; ?>
     <title>Reset Password - Merchandise Kampus</title>
 </head>
 <body>
