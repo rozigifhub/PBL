@@ -3,13 +3,13 @@
 // (beranda, login, register, katalog, produk, keranjang, dst.). Navbar admin tetap di navbar-admin.php.
 //
 // Pemakaian di halaman:
-//   $mhsActive = "produk";   // (opsional) beranda | dashboard | produk | pesanan | tentang | keranjang
+//   $mhsActive = "produk";   // (opsional) beranda | dashboard | produk | pesanan | keranjang
 //   require __DIR__ . "/includes/navbar.php";        // dari subfolder: __DIR__ . "/../includes/navbar.php"
 //
 // Butuh CSS di <head> halaman pemanggil: assets/css/style.css, LALU assets/css/navbar-mahasiswa.css.
 //
 // Menu DASHBOARD & PESANAN HANYA tampil setelah login. Tamu (belum login) hanya melihat
-// BERANDA, PRODUK, TENTANG KAMI + ikon. Halaman dashboard/pesanan-nya tetap ada dan tetap
+// BERANDA, PRODUK + ikon. Halaman dashboard/pesanan-nya tetap ada dan tetap
 // dilindungi require_mahasiswa() (config/functions.php), jadi tamu yang membuka URL-nya langsung
 // tetap dilempar ke login.php. Keranjang / checkout / tombol beli tetap memakai login.php?error=cart|buy.
 // Pojok kanan atas: tamu melihat tautan LOGIN, yang sudah login melihat menu akun (+ saldo untuk mahasiswa).
@@ -30,7 +30,6 @@ $navLinks = [
     "dashboard" => ["DASHBOARD",    $navAdmin ? "/admin/dashboard.php" : "/mahasiswa/dashboard.php"],
     "produk"    => ["PRODUK",       "/mahasiswa/katalog.php"],
     "pesanan"   => ["PESANAN",      $navAdmin ? "/admin/pesanan.php" : "/mahasiswa/riwayat.php"],
-    "tentang"   => ["TENTANG KAMI", "#"],   // belum ada halamannya; ganti "#" dengan URL halaman Tentang Kami nanti
 ];
 
 // Tamu belum login: sembunyikan pilihan menu DASHBOARD & PESANAN (halamannya tidak dihapus).
