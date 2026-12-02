@@ -223,7 +223,6 @@ require __DIR__ . "/../includes/navbar.php";
             <a class="menu-cepat__main" href="/mahasiswa/dashboard.php">Lihat Dashboard</a>
             <a href="/mahasiswa/riwayat.php">Riwayat Pesanan</a>
             <a href="/mahasiswa/profil.php">Kelola Profil</a>
-            <a class="menu-cepat__out" href="/logout.php">Logout</a>
         </nav>
     <?php endif; ?>
 </main>

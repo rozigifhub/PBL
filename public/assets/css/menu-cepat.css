@@ -21,12 +21,8 @@
 .menu-cepat a:active { transform: scale(.96); }
 .menu-cepat a.menu-cepat__main { background: var(--mc-orange); border-color: var(--mc-orange); color: var(--mc-navy); }
 .menu-cepat a.menu-cepat__main:hover { background: #FFAA3D; box-shadow: 0 .4rem 1rem rgba(255, 159, 28, .45); }
-.menu-cepat a.menu-cepat__out { margin-left: auto; color: var(--c-maroon); }   /* Logout dipisah ke kanan */
 .menu-cepat a:focus-visible { outline: .25rem solid var(--mc-navy); outline-offset: .25rem; }
 
-@media (max-width: 900px) {
-  .menu-cepat a.menu-cepat__out { margin-left: 0; }
-}
 @media (max-width: 560px) {
   .menu-cepat a { flex: 1 1 calc(50% - .6rem); padding: 1.1rem .8rem; font-size: 1.3rem; text-align: center; line-height: 1.25; }
 }

@@ -129,7 +129,7 @@
 .dash-empty p:last-child { margin-bottom: 0; }
 .dash-empty a { font-weight: 700; color: var(--d-title); text-underline-offset: .3rem; }
 
-/* ---------- 5. MENU CEPAT: Lihat Katalog | Riwayat Pesanan | Kelola Profil | Logout ---------- */
+/* ---------- 5. MENU CEPAT: Lihat Katalog | Riwayat Pesanan | Kelola Profil ---------- */
 .dash-quick { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 3rem; }
 .dash-quick a { display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2.4rem; border: 1px solid var(--d-chip); border-radius: 99px;
                 background: rgba(255, 255, 255, .75); color: var(--d-title); font-size: 1.4rem; font-weight: 700; text-decoration: none;
@@ -138,7 +138,6 @@
 .dash-quick a:active { transform: scale(.96); }
 .dash-quick a.dash-quick__main { background: var(--d-orange); border-color: var(--d-orange); color: var(--d-navy); }
 .dash-quick a.dash-quick__main:hover { background: #FFAA3D; box-shadow: 0 .4rem 1rem rgba(255, 159, 28, .45); }
-.dash-quick a.dash-quick__out { margin-left: auto; color: var(--c-maroon); }   /* Logout dipisah ke kanan */
 
 /* Fokus keyboard yang terlihat */
 .dash a:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: .25rem; }
@@ -171,8 +170,6 @@
   .dash-table .is-center, .dash-table .is-right { text-align: right; }
   .dash-table__pay { margin-top: .5rem; text-align: right; }
   .dash-table__state { text-align: right; }
-
-  .dash-quick a.dash-quick__out { margin-left: 0; }
 }
 
 @media (max-width: 560px) {
