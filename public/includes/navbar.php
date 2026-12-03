@@ -14,6 +14,11 @@
 // tetap dilempar ke login.php. Keranjang / checkout / tombol beli tetap memakai login.php?error=cart|buy.
 // Pojok kanan atas: tamu melihat tautan LOGIN, yang sudah login melihat menu akun (+ saldo untuk mahasiswa).
 //
+// LAYAR HP / TABLET (<= 900px): menu, cari, saldo, akun, dan LOGIN dipindah ke panel BURGER (<details>, sama seperti menu akun,
+// jadi tetap bisa dibuka/ditutup tanpa JS). Di bar tersisa: logo + keranjang + ikon burger. Elemen yang hanya
+// tampil di desktop diberi class navbar__lg-only, yang hanya tampil di HP/tablet diberi navbar__sm-only (CSS: navbar-mahasiswa.css).
+// assets/js/navbar.js (opsional) menutup panel saat klik di luar / tekan Esc.
+//
 // Path memakai awalan "/" (absolut dari root web) agar benar saat di-include dari subfolder mana pun.
 // Semua variabel di file ini berawalan "nav" supaya tidak bertabrakan dengan variabel halaman.
 $mhsActive = $mhsActive ?? "";
@@ -68,10 +73,10 @@ if ($navMhs && isset($pdo)) {
 
     <div class="navbar__tools">
         <!-- Cari: kolom pencarian produk ada di halaman katalog (id="cari-produk"); katalog boleh dibuka tamu. -->
-        <a class="navbar__icon" href="/mahasiswa/katalog.php#cari-produk" aria-label="Cari produk"><img src="/assets/img/icon-search.png" alt=""></a>
+        <a class="navbar__icon navbar__lg-only" href="/mahasiswa/katalog.php#cari-produk" aria-label="Cari produk"><img src="/assets/img/icon-search.png" alt=""></a>
 
         <?php if ($navSaldo !== null): ?>
-            <a class="navbar__saldo" href="/mahasiswa/dompet.php" aria-label="Dompet saya">Rp <?= number_format($navSaldo, 0, ",", ".") ?></a>
+            <a class="navbar__saldo navbar__lg-only" href="/mahasiswa/dompet.php" aria-label="Dompet saya">Rp <?= number_format($navSaldo, 0, ",", ".") ?></a>
         <?php endif; ?>
 
         <!-- Keranjang: tamu yang membukanya dilempar ke login.php?error=cart oleh keranjang.php.
@@ -80,11 +85,11 @@ if ($navMhs && isset($pdo)) {
 
         <?php if (!$navLogin): ?>
             <!-- Pojok kanan atas, tamu: LOGIN -->
-            <a class="navbar__link" href="<?= htmlspecialchars($navUrlLogin) ?>"<?= $navScript === "login.php" ? ' aria-current="page"' : "" ?>>LOGIN</a>
+            <a class="navbar__link navbar__lg-only" href="<?= htmlspecialchars($navUrlLogin) ?>"<?= $navScript === "login.php" ? ' aria-current="page"' : "" ?>>LOGIN</a>
         <?php else: ?>
             <!-- Pojok kanan atas, sudah login: menu kecil berisi nama + (mahasiswa: Dompet, Kelola Profil) + Logout.
                  Tanpa JS pun tetap bisa dibuka/ditutup. -->
-            <details class="navbar__account">
+            <details class="navbar__account navbar__lg-only">
                 <summary class="navbar__icon" aria-label="Akun saya">
                     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="24" cy="24" r="21"/>
@@ -103,4 +108,39 @@ if ($navMhs && isset($pdo)) {
             </details>
         <?php endif; ?>
     </div>
+
+    <!-- HP / tablet (<= 900px): burger + panel menu. Disembunyikan di desktop lewat CSS. -->
+    <details class="navbar__burger navbar__sm-only">
+        <summary aria-label="Menu">
+            <span class="navbar__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </summary>
+        <div class="navbar__panel">
+            <nav class="navbar__plist" aria-label="Menu utama">
+                <?php foreach ($navLinks as $navKunci => [$navTeks, $navUrl]): ?>
+                    <a class="navbar__plink" href="<?= htmlspecialchars($navUrl) ?>"<?= $navKunci === $mhsActive ? ' aria-current="page"' : "" ?>><?= htmlspecialchars($navTeks) ?></a>
+                <?php endforeach; ?>
+                <a class="navbar__plink" href="/mahasiswa/katalog.php#cari-produk">
+                    <span>Cari Produk</span>
+                    <img src="/assets/img/icon-search.png" alt="">
+                </a>
+            </nav>
+
+            <div class="navbar__pacct">
+                <?php if (!$navLogin): ?>
+                    <a class="navbar__pbtn" href="<?= htmlspecialchars($navUrlLogin) ?>">LOGIN</a>
+                <?php else: ?>
+                    <p class="navbar__pwho">Masuk sebagai <b><?= htmlspecialchars((string)($_SESSION["username"] ?? "")) ?></b></p>
+                    <?php if ($navMhs): ?>
+                        <a class="navbar__plink" href="/mahasiswa/dompet.php">
+                            <span>Dompet</span>
+                            <?php if ($navSaldo !== null): ?><span class="navbar__psaldo">Rp <?= number_format($navSaldo, 0, ",", ".") ?></span><?php endif; ?>
+                        </a>
+                        <a class="navbar__plink" href="/mahasiswa/profil.php">Kelola Profil</a>
+                    <?php endif; ?>
+                    <a class="navbar__pbtn navbar__pbtn--out" href="/logout.php">Logout</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </details>
 </header>
+<script src="/assets/js/navbar.js?v=<?= @filemtime(__DIR__ . "/../assets/js/navbar.js") ?>" defer></script>

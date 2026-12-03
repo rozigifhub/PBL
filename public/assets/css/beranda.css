@@ -192,10 +192,18 @@
   .promo__grid { position: relative; inset: auto; display: flex; flex-direction: column; }
   .promo__left { flex: none; height: calc(1760 * var(--px)); }
   .promo__stage { flex: none; width: 92%; margin: 0 auto; aspect-ratio: 2720 / 1965; }
-  .promo__features { align-self: stretch; flex-wrap: wrap; justify-content: center; gap: 1rem 1.6rem; margin: 0; padding: 0 1.2rem 2.2rem; }
-  .promo__features li, .promo__features li:nth-child(n) { min-width: 0; width: auto; height: auto; padding: 0; border-left: 0; }
-  .promo__features li:nth-child(n) img { width: 2.2rem; margin-right: .6rem; }
-  .promo__features span { transform: none; font-size: .9rem; }
+
+  /* Teks deskripsi di desain hanya ±9px di HP: dinaikkan ke batas nyaman dibaca (tetap muat 1 baris sampai layar 320px) */
+  .promo__desc { font-size: max(calc(60.5 * var(--px)), .96rem); }
+
+  /* 3 keunggulan: 3 kolom sama lebar (ikon di atas, teks di bawah), dipisah garis tipis, seperti desain desktop */
+  .promo__features { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0 1rem 3.6rem; }
+  .promo__features li, .promo__features li:nth-child(n) { flex-direction: column; justify-content: flex-start; gap: .7rem; min-width: 0; width: auto; height: auto;
+                                                         padding: 0 .8rem; border-left: 0; text-align: center; }
+  .promo__features li:nth-child(n+2) { border-left: 1px solid rgba(105, 102, 102, .45); }
+  .promo__features li:nth-child(n) img { width: 2.8rem; height: 2.8rem; margin: 0; object-fit: contain; }
+  .promo__features span { transform: none; font-size: 1.1rem; line-height: 1.3; white-space: normal; }
+  .promo__features br { display: none; }   /* <br> di HTML dibuat untuk lebar desktop; di HP teks mengalir otomatis */
 }
 /* ---------- 4. KARTU TEKS (rounded rectangle) ---------- */
 .hm-card { position: relative; border: 1px solid var(--c-chip); border-radius: 1.8rem; color: var(--c-body);
@@ -298,10 +306,90 @@
 .hm-summary__alt:hover { color: var(--c-price); }
 .hm-summary__main:focus-visible, .hm-summary__alt:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .2rem; }
 
-/* ---------- 8. LAYAR KECIL (desain mobile belum ada, ini hanya cadangan) ---------- */
+/* ---------- 8. LAYAR SEDANG (<= 1050px) ---------- */
 @media (max-width: 1050px) {
   .flash__grid { justify-content: center; padding: 0; }
   .flash__head { flex-wrap: wrap; }
   .flash__sub { display: none; }
   .hm-tagline { padding-right: 1.6rem; }
+}
+
+/* ---------- 9. HP & TABLET (<= 900px) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini:
+   - Flash Sale jadi carousel geser (scroll-snap): kartu berikutnya sedikit mengintip sebagai petunjuk. Hemat ±700px scroll dibanding ditumpuk.
+   - Ukuran isi kartu ikut lebar kartu lewat --k (1 --k = 1% lebar kartu), jadi proporsinya selalu sama dengan desain 25.44rem.
+   - Area ketuk tombol >= 44px, teks terkecil >= 12px. */
+@media (max-width: 900px) {
+  .home { padding: 2rem 0 4.5rem; }
+  .home__inner { width: min(102rem, 100% - 2.4rem); }
+
+  .hm-tagline { margin-top: 1.4rem; padding: 1rem 1.6rem 1rem 1.2rem; gap: 1rem; font-size: 1.3rem; }
+
+  /* Judul Flash Sale: ikon petir + judul di kiri, "Lihat Semua" di kanan, satu baris */
+  .flash { margin-top: 1.6rem; }
+  .flash__head { flex-wrap: nowrap; align-items: center; gap: .8rem; }
+  .flash__bolt { width: 4.4rem; height: 4.4rem; }
+  .flash__titles { flex: 1 1 auto; padding-bottom: 0; }
+  .flash__title { font-size: 2.6rem; white-space: nowrap; }
+  .flash__all { flex: none; margin: 0; padding: 0; min-height: 4.4rem; font-size: 1.15rem; white-space: nowrap; }
+  .flash__all svg { flex: none; width: 2rem; height: 1rem; }
+
+  /* Carousel: melebar sampai tepi layar (margin negatif = padding sisi .home__inner) */
+  .flash__grid { --cw: clamp(24rem, 74vw, 28rem); --k: calc(var(--cw) / 100);
+                 flex-wrap: nowrap; justify-content: flex-start; gap: 1.6rem; margin: 0 -1.2rem; padding: 1.2rem 1.2rem 2.8rem;
+                 overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.2rem;
+                 overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .flash__grid::-webkit-scrollbar { display: none; }
+  /* Margin auto: 1-2 kartu terpusat; bila melebihi layar margin jadi 0 sehingga tetap bisa digeser dari kartu pertama */
+  .flash__grid .fcard:first-child { margin-left: auto; }
+  .flash__grid .fcard:last-child { margin-right: auto; }
+
+  .fcard { flex: 0 0 var(--cw); width: var(--cw); height: calc(var(--cw) * 1.2028); scroll-snap-align: start;
+           padding: calc(5.9 * var(--k)) calc(5.1 * var(--k)) calc(3.5 * var(--k)); }
+  .fcard__photo { height: calc(64 * var(--k)); padding: calc(3.9 * var(--k)); border-radius: calc(3.1 * var(--k)); }
+  .fcard__name { margin-top: calc(3.5 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: calc(5.9 * var(--k)); }
+  .fcard__meta { margin-top: calc(.8 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: max(1rem, calc(3.6 * var(--k))); color: var(--c-muted); }
+  .fcard__price { margin-top: calc(2 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: calc(5.9 * var(--k)); }
+  .fcard__actions { padding: 0 calc(.8 * var(--k)); }
+  .fbtn { height: max(4.2rem, calc(11.4 * var(--k))); gap: calc(2 * var(--k)); font-size: max(1.15rem, calc(4 * var(--k))); }
+  .fbtn img { height: calc(8.3 * var(--k)); }
+
+  /* Kartu ringkasan di bawah */
+  .hm-summary { margin-top: 1rem; padding: 1.4rem 1.8rem; gap: 1rem 1.4rem; }
+  .hm-summary__stat { font-size: 1.4rem; }
+  .hm-summary__note { font-size: 1.25rem; }
+  .hm-summary__links { font-size: 1.35rem; gap: 1rem; }
+  .hm-summary__main { min-height: 4.4rem; padding: 0 2.2rem; }
+  .hm-summary__alt { display: inline-flex; align-items: center; min-height: 4.4rem; padding: 0 .8rem; }
+}
+
+/* Tablet (721-900px): banner masih memakai tata letak desktop yang menyusut, dan strip keunggulan di pojok kanan-bawah
+   jatuh di atas lingkaran navy. Latar krem tipis menjaga teksnya tetap terbaca. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .promo__features { padding: calc(10 * var(--sx)) calc(40 * var(--sx)); border-radius: 99rem; background: rgba(255, 246, 224, .94); }
+  .promo__features li:nth-child(n) { height: calc(105 * var(--sx)); }
+}
+
+/* HP sempit (<= 400px): judul Flash Sale + "Lihat Semua" harus tetap satu baris, jadi semuanya dikecilkan sedikit */
+@media (max-width: 400px) {
+  .flash__bolt { width: 3.8rem; height: 3.8rem; }
+  .flash__title { font-size: 2.3rem; }
+  .flash__all { gap: .6rem; font-size: 1.05rem; }
+  .flash__all svg { width: 1.8rem; }
+}
+@media (max-width: 340px) {
+  .flash__title { font-size: 2.1rem; }
+  .flash__all svg { display: none; }   /* layar 320px: panah dibuang, teks "Lihat Semua" tetap ada & berunderline */
+}
+
+/* Layar sentuh: :hover "menempel" setelah ketukan (kartu tetap terangkat, tombol tetap membesar), jadi efeknya dimatikan */
+@media (hover: none) {
+  .hm-card:hover { transform: none; box-shadow: 0 .6rem 1.6rem rgba(20, 38, 77, .10), 0 .1rem .3rem rgba(20, 38, 77, .06); }
+  .fcard:hover { transform: none; }
+  .fcard:hover::before { filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .2)); }
+  .fcard:hover .fcard__photo img { transform: none; }
+  .fcard:hover .fcard__name { color: var(--c-name); }
+  .promo__prod:hover { transform: none; filter: drop-shadow(0 calc(16 * var(--d)) calc(20 * var(--d)) rgba(70, 50, 15, .17)); }
+  .promo__cta:hover { transform: rotate(1.7deg); background: var(--c-pill); box-shadow: 0 calc(22 * var(--px)) calc(34 * var(--px)) rgba(160, 90, 0, .26); }
+  .fbtn:hover, .hm-summary__main:hover { transform: none; box-shadow: none; background: var(--c-cta); }
 }

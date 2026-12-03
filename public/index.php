@@ -58,6 +58,7 @@ function foto_kartu_url(string $foto): string
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14264D"><!-- warna bilah alamat browser HP = warna navbar -->
     <?php require __DIR__ . "/includes/favicon.php"; ?>
     <title>Merchandise Kampus - JTI</title>
     <meta name="description" content="Toko merchandise resmi Jurusan Teknologi Informasi Polinema: kaos, hoodie, tote bag, dan lainnya. Pesan online, bayar DP atau lunas, lalu ambil sendiri (self pickup).">
@@ -146,9 +147,9 @@ require __DIR__ . "/includes/navbar.php";
 
                     <!-- FOOTER banner: 3 keunggulan, dipisah garis vertikal -->
                     <ul class="promo__features" aria-label="Keunggulan produk">
-                        <li><img src="/assets/img/beranda/promo-ic-bahan.webp" width="138" height="138" alt="" aria-hidden="true"><span>Bahan Adem<br>Dan Nyaman</span></li>
-                        <li><img src="/assets/img/beranda/promo-ic-sablon.webp" width="102" height="102" alt="" aria-hidden="true"><span>Sablon Berkualitas Tahan<br>Lama</span></li>
-                        <li><img src="/assets/img/beranda/promo-ic-bintang.webp" width="121" height="117" alt="" aria-hidden="true"><span>Sablon Berkualitas<br>Tahan Lama</span></li>
+                        <li><img src="/assets/img/beranda/promo-ic-bahan.webp" width="138" height="138" alt="" aria-hidden="true"><span>Bahan Adem <br>Dan Nyaman</span></li>
+                        <li><img src="/assets/img/beranda/promo-ic-sablon.webp" width="102" height="102" alt="" aria-hidden="true"><span>Sablon Berkualitas Tahan <br>Lama</span></li>
+                        <li><img src="/assets/img/beranda/promo-ic-bintang.webp" width="121" height="117" alt="" aria-hidden="true"><span>Sablon Berkualitas <br>Tahan Lama</span></li>
                     </ul>
 
                 </div>
