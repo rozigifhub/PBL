@@ -142,44 +142,117 @@
 /* Fokus keyboard yang terlihat */
 .dash a:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: .25rem; }
 
-/* ---------- 6. RESPONSIF ---------- */
+/* ---------- 6. RESPONSIF (HP & tablet) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini:
+   - Judul jadi "chip" krem: latar global punya lingkaran navy besar yang di HP jatuh tepat di belakang judul.
+   - Tiap pesanan jadi kartu ringkas ±150px (tabel 6 kolom -> grid 3 baris), bukan daftar "label: nilai" ±270px.
+   - Data Diri: NIM & No. HP berdampingan, Nama & Email selebar kartu.
+   - Area ketuk >= 44px.
+   Navbar HP (burger) diatur global di navbar-mahasiswa.css, jadi tidak ada lagi aturan navbar di sini. */
 @media (max-width: 900px) {
-  /* Navbar bersama: logo setinggi --nav-h terlalu lebar di HP sehingga menu terdorong keluar layar.
-     Dibatasi lewat body.page-dashboard supaya halaman lain tidak berubah. */
-  .page-dashboard .navbar__brand img { height: 4.4rem; }
-  .page-dashboard .navbar__icon img  { height: 3.6rem; }
+  .dash__inner { padding: 1.8rem 0 4.4rem; }
+  .dash__title { display: inline-block; max-width: 100%; margin: 0 0 1.6rem; padding: .7rem 1.6rem; border-radius: 99rem; background: rgba(255, 246, 224, .95);
+                 box-shadow: var(--d-shadow); font-size: 1.6rem; }
 
-  .dash__inner { padding: 2.4rem 0 4rem; }
-  .dash__title { font-size: 2.3rem; }
-  .dash-profile, .dash-orders { padding: 2.2rem 2rem 2.4rem; }
-  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin: 2.4rem 0; }
-  .dash-hello { font-size: 1.7rem; }
-  .dash-data { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 2rem; }
-  .dash-data__item--wide { grid-column: 1 / -1; }
+  .dash-profile, .dash-orders { padding: 2rem 2rem 2.2rem; }
+  .dash-hello { gap: 1.2rem; font-size: 1.6rem; }
+  .dash-avatar { width: 4.6rem; height: 4.6rem; }
+  .dash-avatar svg { width: 2.5rem; height: 2.5rem; }
+  .dash-profile__title { margin: 1.8rem 0 1.4rem; padding-top: 1.6rem; font-size: 1.5rem; }
+
+  .dash-data { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2rem; }
   .dash-data dd { font-size: 1.5rem; }
+  .dash-data__item:nth-child(1) { order: 1; }                                        /* NIM */
+  .dash-data__item:nth-child(4) { order: 2; }                                        /* No. HP: di sebelah NIM */
+  .dash-data__item:nth-child(2), .dash-data__item:nth-child(3) { order: 3; grid-column: 1 / -1; }   /* Nama, Email: selebar kartu */
 
-  /* Tabel berubah jadi kartu per pesanan */
+  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin: 2rem 0; }
+
+  .dash-orders__head { gap: 1.4rem; margin-bottom: 1.8rem; }
+  .dash-orders__icon { width: 4.8rem; height: 4.8rem; }
+  .dash-orders__icon svg { width: 2.6rem; height: 2.6rem; }
+  .dash-orders__title { font-size: 1.8rem; }
+  .dash-orders__sub { margin-top: .3rem; font-size: 1.15rem; }
+
+  /* Tabel -> kartu per pesanan. Markup tetap <table> (dan header kolom tetap terbaca screen reader);
+     tata letaknya dipetakan lewat atribut data-label yang sudah ada di dashboard.php. */
   .dash-table-wrap { overflow: visible; }
-  .dash-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* disembunyikan visual, tetap terbaca screen reader */
+  .dash-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dash-table, .dash-table tbody, .dash-table tr, .dash-table td { display: block; }
-  .dash-table tr { padding: 1.2rem 0; border-bottom: 1px solid var(--d-line); }
-  .dash-table tbody tr:last-child { border-bottom: 0; }
-  .dash-table tbody tr:hover { background: none; }
-  .dash-table td { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: .7rem 0; border: 0; text-align: right; }
-  .dash-table td::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .dash-table .is-center, .dash-table .is-right { text-align: right; }
+  .dash-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom. min(..,100%): jangan lebih lebar dari panel */
+
+  .dash-table tr,
+  .dash-table tbody tr:hover { background: rgba(255, 255, 255, .62); }
+  /* Penempatan sel pakai nomor baris/kolom (bukan area bersama) supaya lebar kolom kanan (badge status) tidak menyempitkan tanggal & total:
+     tanggal & total membentang selebar kartu; item & tombol Detail duduk di kolom kanan, di atas bagian kanan sel yang membentang itu. */
+  .dash-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8rem 1rem; padding: 1.4rem 1.4rem 1.2rem;
+                   border: 1px solid var(--d-line); border-radius: 1.2rem; }
+  .dash-table td { min-width: 0; padding: 0; border: 0; text-align: left; }
+  .dash-table td::before { display: none; }
+
+  .dash-table td[data-label="No. Pesanan"] { grid-row: 1; grid-column: 1; font-size: 1.8rem; white-space: nowrap; }
+  .dash-table td[data-label="Status"] { grid-row: 1; grid-column: 2; justify-self: end; text-align: right; }
+  .dash-table td[data-label="Tanggal"] { grid-row: 2; grid-column: 1 / -1; color: var(--d-muted); font-size: 1.25rem; white-space: nowrap; }   /* "2026-12-03" tidak boleh putus */
+  .dash-table td[data-label="Item"] { grid-row: 2; grid-column: 2; justify-self: end; color: var(--d-muted); font-size: 1.25rem; text-align: right; white-space: nowrap; }
+  .dash-table td[data-label="Item"]::after { content: " item"; }
+  /* Total & Aksi: satu baris bawah dengan garis pemisah putus-putus (garis hanya di sel Total yang membentang penuh) */
+  .dash-table td[data-label="Total"],
+  .dash-table td[data-label="Aksi"] { display: flex; align-items: center; align-self: stretch; grid-row: 3; padding-top: 1.1rem; }
+  .dash-table td[data-label="Total"] { grid-column: 1 / -1; justify-content: flex-start; border-top: 1px dashed var(--d-line); white-space: nowrap;
+                                       font-size: clamp(1.5rem, 5.4vw, 1.8rem); text-align: left; }
+  .dash-table td[data-label="Aksi"] { grid-column: 2; justify-content: flex-end; }
   .dash-table__pay { margin-top: .5rem; text-align: right; }
   .dash-table__state { text-align: right; }
+  .dash-table .dash-status { white-space: normal; text-align: left; }   /* status panjang ("Menunggu Pelunasan") boleh 2 baris di layar sempit, daripada menabrak nomor pesanan */
+  .dash-btn { min-height: 4rem; padding: 0 1.8rem; font-size: 1.35rem; }
+
+  /* "Lihat semua riwayat": dari tautan teks kecil jadi tombol yang mudah diketuk */
+  .dash-more { display: grid; gap: 1rem; margin-top: 1.6rem; color: var(--d-muted); font-size: 1.25rem; text-align: center; }
+  .dash-more a { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
+                 background: rgba(255, 255, 255, .8); color: var(--d-title); font-size: 1.4rem; text-decoration: none; }
+
+  /* Menu cepat: "Lihat Katalog" selebar layar, dua lainnya berdampingan */
+  .dash-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .dash-quick a { min-height: 4.6rem; padding: 0 1rem; font-size: 1.35rem; line-height: 1.2; text-align: center; }
+  .dash-quick a.dash-quick__main { grid-column: 1 / -1; }
 }
 
 @media (max-width: 560px) {
   .dash-profile { --arc: 7rem; --blob: 5.2rem; }
   .dash-profile::after { right: -4.5rem; bottom: -4.5rem; width: 10rem; height: 10rem; }
-  .dash-data { grid-template-columns: minmax(0, 1fr); }
   .dash-stat { --arc: 6rem; --blob: 4.8rem; gap: 1.1rem; min-height: 11rem; padding: 1.6rem 1.4rem; }
   .dash-stat::after { right: -2rem; bottom: -2rem; width: 5.6rem; height: 5.6rem; }
   .dash-stat__icon { width: 4.6rem; height: 4.6rem; }
   .dash-stat__label { font-size: 1.15rem; }
   .dash-stat__num { font-size: 4.4rem; }
-  .dash-quick a { flex: 1 1 calc(50% - .6rem); padding: 1.1rem .8rem; font-size: 1.3rem; text-align: center; line-height: 1.25; }
+}
+
+@media (max-width: 430px) {
+  /* Kartu pesanan berada DI DALAM panel: padding panel & kartu dikurangi supaya isi (tanggal, total, tombol Detail) muat tanpa terpecah */
+  .dash-orders { padding: 2rem 1.2rem 2.2rem; }
+  .dash-table tr { padding: 1.2rem 1.2rem 1.1rem; }
+
+  /* Kartu statistik hanya ±140-175px: ikon + label + angka berdampingan terpotong. Jadi ubin: ikon (kiri) & angka (kanan) di atas, label selebar kartu di bawah. */
+  .dash-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon num" "label label"; align-items: center; gap: .8rem 1rem; min-height: 0; }
+  .dash-stat__body { display: contents; }
+  .dash-stat__icon { grid-area: icon; width: 4.4rem; height: 4.4rem; }
+  .dash-stat__num { grid-area: num; justify-self: end; margin: 0; font-size: 4.4rem; }
+  .dash-stat__label { grid-area: label; min-height: 0; font-size: 1.2rem; text-wrap: auto; }
+  .dash-stat::after { right: -1.8rem; bottom: -1.8rem; width: 4rem; height: 4rem; }   /* lebih kecil supaya tidak menimpa huruf label */
+}
+
+@media (max-width: 340px) {
+  /* Layar 320px: separuh lebar kartu (±118px) tidak cukup untuk nomor HP 12 digit, jadi Data Diri 1 kolom */
+  .dash-data { grid-template-columns: minmax(0, 1fr); }
+  .dash-data__item:nth-child(n) { order: 0; grid-column: auto; }
+  .dash-stat__icon { width: 3.6rem; height: 3.6rem; }
+  .dash-stat__num { font-size: 3.6rem; }
+  .dash-btn svg { display: none; }   /* nominal besar ("Rp 12.500.000") + tombol tidak boleh bertabrakan di kartu ±210px */
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/bayangan dimatikan */
+@media (hover: none) {
+  .dash-btn:hover, .dash-quick a:hover { transform: none; box-shadow: none; }
+  .dash-btn:hover, .dash-quick a.dash-quick__main:hover { background: var(--d-orange); }
+  .dash-quick a:hover { background: rgba(255, 255, 255, .75); }
 }

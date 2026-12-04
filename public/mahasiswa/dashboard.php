@@ -126,7 +126,7 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
                 <div class="dash-data__item">
                     <dt>Email</dt>
-                    <dd><?= e($profil["email"] ?? "-") ?></dd>
+                    <dd><?= str_replace(["@", "."], ["<wbr>@", ".<wbr>"], e($profil["email"] ?? "-")) ?></dd>
                 </div>
                 <div class="dash-data__item">
                     <dt>No. HP</dt>
