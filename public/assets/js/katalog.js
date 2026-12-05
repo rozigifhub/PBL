@@ -18,6 +18,23 @@
     });
   }
 
+  if (input) {
+    // Datang dari menu "Cari Produk" (katalog.php#cari-produk): langsung fokus ke kolom cari
+    const fokusCari = () => { if (location.hash === '#cari-produk') input.focus(); };
+    fokusCari();
+    window.addEventListener('hashchange', fokusCari);
+
+    // Tombol Enter/Cari di keyboard HP: tutup keyboard supaya hasil pencarian terlihat
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+  }
+
+  // Chip kategori yang bisa digeser (HP): gulirkan chip aktif ke tengah supaya langsung terlihat
+  const aktif = document.querySelector('.chip.is-active');
+  const baris = aktif && aktif.parentElement;
+  if (baris && baris.scrollWidth > baris.clientWidth) {
+    baris.scrollLeft = aktif.offsetLeft - (baris.clientWidth - aktif.offsetWidth) / 2;
+  }
+
   // Tombol "+ Keranjang": beri umpan balik & cegah klik ganda
   document.querySelectorAll('.pcard form').forEach((form) => {
     form.addEventListener('submit', (e) => {

@@ -101,9 +101,102 @@
 .empty p { margin: 0 0 1.2rem; font-size: 1.1rem; line-height: 1.5; }
 .empty .pbtn { display: inline-flex; }
 
-/* ---------- 6. RESPONSIF ---------- */
+/* ---------- 6. RESPONSIF (HP & tablet) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini:
+   - <= 900px : judul, subjudul, cari & tautan login digabung jadi SATU kartu krem. Latar global punya lingkaran navy besar
+                yang di HP/tablet jatuh tepat di belakang judul, sehingga teks biru tua di atasnya tak terbaca.
+   - <= 900px : kartu produk ringkas buatan CSS: 2 kolom (<= 560px) atau 3 kolom. Bingkai gambar (card-frame.webp) berukuran
+                tetap (kartu 25.44rem x 30.6rem) sehingga tak bisa dikecilkan ke kolom sempit; tinggi tombolnya pun tak bisa
+                dinaikkan tanpa menggeser isi kartu dari bingkai. Bingkai tetap dipakai di desktop.
+   - <= 700px : chip kategori jadi satu baris yang bisa digeser.
+   - Area ketuk >= 44px; kolom cari 16px agar iOS tidak memperbesar layar saat difokus. */
 @media (max-width: 900px) {
-  .grid { justify-content: center; }
-  .catalog__tools { align-items: stretch; width: 100%; }
-  .search { width: 100%; }
+  .catalog { padding: 1.8rem 0 3.4rem; }
+
+  .catalog__hero { display: block; padding: 1.8rem 1.8rem 1.6rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: 0 .5rem 1.4rem rgba(20, 38, 77, .16); }
+  .catalog__title { font-size: 2.1rem; }
+  .catalog__subtitle { margin-top: .6rem; color: #7E7E7E; font-size: 1.05rem; line-height: 1.35; }
+
+  .catalog__tools { align-items: stretch; width: 100%; margin-top: 1.6rem; gap: .4rem; }
+  .search { order: 1; width: 100%; }
+  .search svg { left: 1.5rem; width: 1.8rem; height: 1.8rem; }
+  .search input { height: 4.6rem; padding: 0 1.6rem 0 4.6rem; font-size: max(1.4rem, 16px); }   /* >= 16px: iOS tidak zoom saat fokus */
+  .search input { scroll-margin-top: calc(var(--nav-h) + 1.6rem); }                            /* tautan #cari-produk jangan tertutup navbar yang sticky */
+  .catalog__links { order: 2; margin: 0; font-size: 1.25rem; }
+  .catalog__links a { display: inline-flex; align-items: center; min-height: 4rem; padding: 0 .4rem; }
+
+  .chips { margin: 1.8rem 0 2rem; }
+  .chip { display: inline-flex; align-items: center; min-height: 4.2rem; padding: 0 1.8rem; font-size: 1.3rem; }
+  .grid { justify-content: center; gap: 3.6rem 2rem; }
+
+  .empty { margin: 1rem auto; padding: 3rem 2rem; }
+  .empty p { font-size: 1.3rem; }
+}
+
+@media (max-width: 700px) {
+  /* Chip kategori: satu baris yang bisa digeser, melebar sampai tepi layar (margin negatif -1rem = margin sisi .catalog__inner).
+     Chip yang terpotong di tepi kanan menjadi petunjuk bahwa masih bisa digeser. */
+  .chips { position: relative; flex-wrap: nowrap; gap: .8rem; margin: 1.4rem -1rem 1.4rem; padding: .4rem 1rem; overflow-x: auto; scroll-padding-inline: 1rem;
+           scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; white-space: nowrap; scroll-snap-align: start; }
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; gap: 1.4rem 1.2rem; }
+
+  /* Kartu ringkas: foto persegi, nama maks. 2 baris, harga, stok, lalu [Detail][keranjang]. Dekorasi bingkai (pojok oranye, lingkaran bergaris) digambar ulang dengan CSS. */
+  .pcard { width: auto; height: auto; padding: 0; overflow: hidden; border-radius: 1.4rem; background: #FDF6E9; box-shadow: 0 .4rem 1.2rem rgba(20, 38, 77, .14); }
+  .pcard::before { inset: 0; background: radial-gradient(circle at 0 0, #FFB627 0 2.6rem, transparent 2.6rem); filter: none; }
+  .pcard:hover { transform: none; }
+
+  .pcard__photo { text-decoration: none; isolation: isolate; height: auto; aspect-ratio: 1; margin: .8rem .8rem 0; padding: .6rem; border-radius: 1rem; background: #F2E8D5; }
+  .pcard__photo::after { content: ""; position: absolute; z-index: -1; right: -1.6rem; bottom: -1.6rem; width: 4.8rem; height: 4.8rem; border-radius: 50%; pointer-events: none;
+                         background: repeating-linear-gradient(135deg, #FFB627 0 .5rem, transparent .5rem 1rem); }
+  .pcard:hover .pcard__photo img { transform: none; }
+
+  .badge { padding: .3rem .8rem; font-size: 1rem; }
+  .badge--kat { top: .6rem; left: .6rem; max-width: calc(100% - 1.2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge--po { top: auto; right: auto; bottom: .6rem; left: .6rem; }
+
+  .pcard__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.5em; margin: 1rem 1rem 0; font-size: 1.3rem; line-height: 1.25; white-space: normal; }
+  .pcard__info { flex-direction: column; align-items: flex-start; gap: .6rem; margin: 0 1rem; }
+  .pcard__meta { margin-top: .3rem; color: var(--c-muted); font-size: 1.05rem; }
+  .pcard__price { margin-top: .2rem; font-size: clamp(1.35rem, 4.6vw, 1.6rem); }
+  .pcard__po { margin-top: .4rem; font-size: 1rem; line-height: 1.3; }
+  .pcard__stok { padding: .3rem .8rem; font-size: 1rem; }
+
+  .pcard__actions { gap: .6rem; margin-top: auto; padding: 1rem .8rem .8rem; }
+  .pbtn { position: relative; height: 4.4rem; padding: 0 1.2rem; font-size: 1.15rem; }
+  .pbtn img { height: 2.4rem; }
+  .pbtn__lg { display: none; }                      /* "Detail Produk" -> "Detail" */
+
+  /* Tombol keranjang di kartu: ikon + "+" saja. Teks "+ Keranjang" tetap ada untuk pembaca layar (disembunyikan secara visual). */
+  .pcard__actions .pbtn--cta span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pcard__actions .pbtn--cta::after { content: "+"; content: "+" / ""; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .pcard__actions .pbtn--cta.is-loading::after { content: "…"; content: "…" / ""; }
+  .pbtn--off { padding: 0 .4rem; font-size: 1.05rem; line-height: 1.1; text-align: center; white-space: normal; }   /* "PO Ditutup" boleh 2 baris */
+}
+
+@media (max-width: 560px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* HP sempit (<= 370px): kartu hanya ±142-160px. Tombol Detail diperkecil dan keranjang jadi ikon saja agar keduanya muat (keranjang tetap >= 44px). */
+@media (max-width: 370px) {
+  .pcard__actions { gap: .5rem; padding: 1rem .6rem .8rem; }
+  .pcard__actions .pbtn--ghost { padding: 0 .7rem; font-size: 1.05rem; letter-spacing: 0; }
+  .pcard__actions .pbtn--cta { flex: 1 0 4.2rem; padding: 0; }
+  .pcard__actions .pbtn--cta::after { display: none; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan (kartu tetap terangkat, tombol tetap membesar), jadi efeknya dimatikan */
+@media (hover: none) {
+  .pcard:hover { transform: none; }
+  .pcard:hover .pcard__photo img { transform: none; }
+  .chip:hover, .pbtn--cta:hover { transform: none; }
+  .chip:hover { background: rgba(255, 255, 255, .7); }
+  .chip.is-active:hover { background: var(--c-navy); }
+  .pbtn--cta:hover { background: var(--c-cta); box-shadow: none; }
+  .pbtn--ghost:hover { background: transparent; color: var(--c-name); }
 }

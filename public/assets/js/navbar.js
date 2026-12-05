@@ -8,6 +8,10 @@
 
   const tutup = () => { burger.open = false; };
 
+  // Ketuk tautan di dalam panel: tutup. Untuk tautan ke halaman lain tidak terasa, tetapi tautan ke halaman yang SAMA
+  // (mis. "Cari Produk" -> katalog.php#cari-produk saat sudah di katalog) tidak memuat ulang halaman, sehingga panel akan menutupi isi halaman.
+  burger.addEventListener('click', (e) => { if (e.target.closest('.navbar__panel a')) tutup(); });
+
   // Ketuk di luar panel. Latar gelap di bawah navbar adalah ::before milik <details> itu sendiri,
   // sehingga ketukan di sana tercatat dengan target = burger.
   document.addEventListener('click', (e) => {

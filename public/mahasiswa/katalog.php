@@ -180,7 +180,7 @@ require __DIR__ . "/../includes/navbar.php";
                         </div>
 
                         <div class="pcard__actions">
-                            <a class="pbtn pbtn--ghost" href="<?= $detail ?>">Detail Produk</a>
+                            <a class="pbtn pbtn--ghost" href="<?= $detail ?>"><span>Detail<span class="pbtn__lg"> Produk</span></span></a>
 
                             <?php if ($ada && !$sudahLogin): ?>
                                 <!-- Tamu: arahkan ke login (pesan error=cart), lalu kembali ke halaman ini -->

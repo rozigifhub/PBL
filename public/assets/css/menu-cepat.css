@@ -24,5 +24,14 @@
 .menu-cepat a:focus-visible { outline: .25rem solid var(--mc-navy); outline-offset: .25rem; }
 
 @media (max-width: 560px) {
-  .menu-cepat a { flex: 1 1 calc(50% - .6rem); padding: 1.1rem .8rem; font-size: 1.3rem; text-align: center; line-height: 1.25; }
+  /* HP: tombol utama selebar layar, dua tombol lain berdampingan di bawahnya; tinggi >= 44px agar mudah diketuk */
+  .menu-cepat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 2.2rem auto 3.4rem; }
+  .menu-cepat a { min-height: 4.6rem; padding: 0 1rem; font-size: 1.35rem; text-align: center; line-height: 1.2; }
+  .menu-cepat a.menu-cepat__main { grid-column: 1 / -1; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan */
+@media (hover: none) {
+  .menu-cepat a:hover { transform: none; background: rgba(255, 255, 255, .75); }
+  .menu-cepat a.menu-cepat__main:hover { background: var(--mc-orange); box-shadow: none; }
 }
