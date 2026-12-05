@@ -25,4 +25,23 @@
             window.location.href = tr.dataset.href;
         }
     });
+
+    // HP (<= 900px): dropdown filter tampil sebagai deretan chip yang bisa digeser (lihat riwayat.css).
+    // Chip yang sedang terpilih digeser ke tengah, supaya filter hasil pulihan dari #hash tidak tersembunyi di luar layar.
+    // Di desktop menu tidak bisa digeser (scrollWidth == clientWidth), jadi fungsi ini tidak berbuat apa-apa.
+    const menu = document.querySelector("[data-pt-menu]");
+    if (menu) {
+        const geserKeTerpilih = (halus) => {
+            const aktif = menu.querySelector("[aria-checked='true']");
+            if (!aktif || menu.scrollWidth <= menu.clientWidth) return;
+            const m = menu.getBoundingClientRect();
+            const a = aktif.getBoundingClientRect();
+            const tujuan = menu.scrollLeft + (a.left - m.left) - (menu.clientWidth - a.width) / 2;
+            menu.scrollTo({ left: Math.max(0, tujuan), behavior: halus ? "smooth" : "auto" });
+        };
+        menu.addEventListener("click", (e) => { if (e.target.closest("[role^='menuitem']")) geserKeTerpilih(true); });
+        document.querySelectorAll("[data-pt-reset]").forEach((t) => t.addEventListener("click", () => geserKeTerpilih(true)));
+        geserKeTerpilih(false);
+        window.addEventListener("load", () => geserKeTerpilih(false));
+    }
 })();

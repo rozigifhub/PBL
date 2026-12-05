@@ -194,7 +194,7 @@ require __DIR__ . "/../includes/navbar.php";
                 <div class="alert alert--error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
 
-            <p>
+            <p class="rw-toggle">
                 <?php if ($tampilTersembunyi): ?>
                     <a href="/mahasiswa/riwayat.php">&larr; Kembali ke riwayat</a>
                 <?php elseif ($jumlahTersembunyi > 0): ?>
@@ -250,7 +250,7 @@ require __DIR__ . "/../includes/navbar.php";
                         </label>
                         <button type="submit" form="form-pt-bulk" class="pt-bulk" data-pt-bulk disabled>
                             <img src="/assets/img/icon-trash.png" alt="" width="40" height="40">
-                            <span><?= $tampilTersembunyi ? "Pulihkan Yang Dipilih" : "Hapus Yang Dipilih" ?></span>
+                            <span><?= $tampilTersembunyi ? "Pulihkan" : "Hapus" ?><span class="rw-extra"> Yang Dipilih</span></span>
                         </button>
                     </div>
                     <p class="pt-note" data-pt-note role="status" hidden></p>
