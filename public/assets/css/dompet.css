@@ -218,7 +218,19 @@
   .dp-card:hover, .dp-btn:hover, .dp-pending__link:hover { transform: none; }
 }
 
-/* ---------- 9. RESPONSIF ---------- */
+/* ---------- 9. RESPONSIF (HP & tablet) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan dashboard.css & riwayat.css).
+   Navbar HP (burger) diatur global di navbar-mahasiswa.css. rem = 12px di layar <= 900px (style.css), jadi 1.4rem = 16.8px.
+
+   Susunan HP (satu kolom, urutan sama dengan kode HTML):
+     [ chip krem: breadcrumb + ikon + judul ]    <- latar global punya lingkaran navy di kiri atas; tanpa chip teksnya tenggelam
+     [ Saldo Anda      ]  nominal selebar kartu, "Semua" di baris label, tombol Withdraw selebar kartu
+     [ Metode Pembayaran ] nominal cepat 2x2 (tablet 4x1), kolom nominal, tombol Top up selebar kartu, top up menunggu = kartu kecil
+     [ Riwayat Mutasi  ]  tabel -> daftar ala mutasi bank:  keterangan ............ +/- nominal
+                                                              tanggal ................. Saldo xxx
+     [ Permintaan Withdraw ]  tabel -> satu kartu per permintaan
+   Warna hijau/merah nominal dipakai lebih gelap di HP (hijau desain #57D581 hanya 1,7:1 di atas krem), saldo berjalan dibuat abu-abu
+   supaya mata langsung ke nominal. Area ketuk >= 44px, kolom isian >= 16px (iOS tidak memperbesar halaman saat difokus). */
 @media (max-width: 1100px) {
   .dp-grid { grid-template-columns: minmax(0, 1fr); }
   .dp-col { gap: 2.4rem; }
@@ -227,32 +239,171 @@
   .dp-head { padding-left: 1.2rem; }
   .dp-card--mutasi .dp-card__head { --pt: 2.8rem; --pb: 1.3rem; }
 }
-@media (max-width: 760px) {
-  .dp__inner { width: calc(100% - 2.4rem); padding-top: 3rem; }
-  .dp-crumb { padding-left: .4rem; font-size: 1.3rem; }
-  .dp-head { gap: 1.8rem; padding-left: 0; }
-  .dp-head__icon { width: 6rem; height: 6rem; }
-  .dp-head__icon img { width: 3.7rem; height: 3.5rem; }
-  .dp-head__title { font-size: 3rem; }
-  .dp-card__note { display: none; }
 
-  .dp-card--saldo .dp-card__head, .dp-card--topup .dp-card__head, .dp-card--mutasi .dp-card__head, .dp-card--wdlist .dp-card__head { --pl: 2rem; --dv-l: 1.4rem; --dv-r: 1.4rem; }
-  .dp-saldo { margin-left: 1.4rem; max-width: calc(100% - 2.8rem); }
-  .dp-saldo__val { font-size: 4rem; }
-  .dp-saldo__val--sm { font-size: 3.2rem; }
-  .dp-wd { margin-left: 1.4rem; margin-right: 1.4rem; }
-  .dp-wd .dp-field, .dp-field--nominal { width: 100%; max-width: 100%; }
-  .dp-field--nominal { margin: 2rem 0 0; padding: 0 1.4rem; }
-  .dp-card--saldo .dp-actions, .dp-card--topup .dp-actions { flex-direction: column-reverse; align-items: stretch; margin-inline: 1.4rem; }
-  .dp-btn--wd, .dp-btn--tu { width: 100%; justify-content: center; padding: 0; }
-  .dp-card--saldo .dp-hint { max-width: none; }
-  .dp-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-inline: 1.4rem; }
-  .dp-pill { height: 3.8rem; font-size: 1.4rem; }
-  .dp-empty { margin-inline: 1.4rem; }
-  .dp-pending { margin-inline: 1.4rem; }
+@media (max-width: 900px) {
+  .dp {
+    --dp-pad:    1.6rem;                 /* padding samping isi kartu */
+    --dp-ink-2:  #50639A;                /* teks sekunder (kontras 5,4:1 di atas krem) */
+    --dp-green:  #12793B;                /* nominal bertambah, lebih gelap dari desktop agar terbaca */
+    --dp-muted:  #5F5F5F;                /* teks bantuan kecil */
+    --dp-line-m: rgba(42, 69, 128, .22); /* garis pemisah tipis */
+    --dp-shadow: 0 .5rem 1.4rem rgba(20, 38, 77, .16);
+    min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
+  }
+  .dp__inner { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
+  .dp .alert { margin: 0 0 1.4rem; font-size: 1.35rem; }
 
-  .dp-table-wrap { margin-inline: 1.2rem; overflow-x: auto; }
-  .dp-table { min-width: 56rem; }
-  .dp-wdlist .dp-table { min-width: 88rem; }   /* 6 kolom: geser ke samping di layar kecil */
-  .dp-table thead th:first-child, .dp-table tbody td:first-child { padding-left: 1.4rem; }
+  /* 9a. Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (pembungkus .dp-top ada di dompet.php) */
+  .dp-top { margin: 0 0 1.6rem; padding: .4rem var(--dp-pad) 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--dp-shadow); }
+  .dp-crumb { gap: .1rem; margin: 0 0 1rem; padding: 0; border-bottom: 1px solid var(--dp-line-m); font-size: 1.15rem; }
+  .dp-crumb a { display: inline-block; padding: 1rem 0; }                       /* tinggi ketuk lebih besar */
+  .dp-crumb a.dp-crumb__home { margin-left: -.6rem; padding: 1rem .9rem 1rem .6rem; }   /* area ketuk 44px; ikon tetap sejajar tepi kiri */
+  .dp-crumb__home img { width: 2.2rem; height: 2.03rem; }
+  .dp-head { gap: 1.2rem; margin: 0; padding: 0; }
+  .dp-head__icon { width: 4.8rem; height: 4.8rem; }
+  .dp-head__icon img { width: 2.8rem; height: 2.67rem; }
+  .dp-head__title { padding-top: 0; font-size: 1.9rem; }
+  .dp-head__sub { margin-top: .3rem; color: var(--dp-ink-2); font-size: 1.15rem; font-weight: 500; text-wrap: balance; }
+
+  /* 9b. Kartu & judul kartu */
+  .dp-grid { gap: 1.6rem; }
+  .dp-col { gap: 1.6rem; }
+  .dp-card { border-radius: 1.4rem; }
+  .dp-card:hover { transform: none; box-shadow: var(--dp-shadow); }
+  .dp-card--saldo .dp-card__head, .dp-card--topup .dp-card__head, .dp-card--mutasi .dp-card__head, .dp-card--wdlist .dp-card__head {
+    --pt: 1.8rem; --pb: 1.1rem; --pl: var(--dp-pad); --dv-l: var(--dp-pad); --dv-r: var(--dp-pad); gap: 1.1rem;
+  }
+  .dp-card__title { font-size: 1.9rem; }
+  .dp-card--saldo .dp-card__head img, .dp-card--wdlist .dp-card__head img { width: 2.4rem; height: 2.32rem; }
+  .dp-card--topup .dp-card__head img { width: 2.7rem; height: 2.03rem; }
+  .dp-card--mutasi .dp-card__head img { width: 2.2rem; height: 3.23rem; }
+  .dp-card--mutasi .dp-card__head { --pt: 1.4rem; --pb: .9rem; }
+
+  .dp-label { margin-bottom: .5rem; font-size: 1.2rem; }
+  .dp-input { height: 4.8rem; padding: 0 1.4rem; border-radius: 1rem; font-size: 1.4rem; }   /* 16,8px: iOS tidak zoom */
+  .dp-input::placeholder { font-size: 1.25rem; }
+  .dp-hint { font-size: 1.15rem; }
+
+  /* 9c. Saldo Anda + form Withdraw */
+  .dp-card--saldo .dp-card__head { flex-wrap: wrap; }
+  .dp-card__note { flex: 1 0 100%; margin: .8rem 0 0; padding-right: var(--dp-pad); color: var(--dp-muted); font-size: 1.15rem; text-align: left; text-wrap: balance; white-space: normal; }   /* catatan kecil pindah ke bawah judul (di desktop di kanan) */
+  .dp-saldo { width: auto; max-width: none; min-height: 0; margin: 1.5rem var(--dp-pad) 0; padding: 1.5rem 1.6rem; border-radius: 1.2rem; }
+  .dp-saldo__val { font-size: clamp(2.2rem, 9.2vw, 4rem); }
+  .dp-saldo__val--sm { font-size: clamp(1.8rem, 7vw, 3.2rem); }
+
+  .dp-wd { margin: 1.4rem var(--dp-pad) 0; }
+  .dp-wd .dp-field { width: 100%; max-width: none; }
+  .dp-field--nominal { width: auto; max-width: none; }
+  .dp-wd .dp-field + .dp-field { margin-top: 1.2rem; }
+  /* Tombol "Semua" pindah dari dalam kolom ke baris label (kolom jadi lega untuk placeholder), area ketuk 44px */
+  .dp-field--all .dp-label { display: flex; align-items: center; min-height: 3.7rem; margin-bottom: .2rem; padding-right: 8.6rem; }
+  .dp-field__all { top: 0; right: 0; bottom: auto; min-width: 6.8rem; height: 3.7rem; padding: 0 1.4rem; border: 1px solid rgba(240, 140, 0, .45); border-radius: 1rem; background: rgba(255, 159, 28, .2); font-size: 1.3rem; }
+  .dp-field--all .dp-input { padding-right: 1.4rem; }
+
+  .dp-card--saldo .dp-actions, .dp-card--topup .dp-actions { flex-direction: column; align-items: stretch; gap: 1.2rem; margin: 1.5rem var(--dp-pad) 0; padding-bottom: 1.8rem; }
+  .dp-actions .dp-hint { flex: none; font-size: 1.15rem; line-height: 1.5; }
+  .dp-card--saldo .dp-hint { max-width: none; text-wrap: pretty; }
+  .dp-empty { margin: 1.5rem var(--dp-pad) 0; padding: 1.4rem 1.6rem; border-radius: 1.2rem; font-size: 1.3rem; }
+  .dp-card--saldo .dp-empty { margin-bottom: 1.8rem; }
+
+  /* 9d. Tombol oranye selebar kartu */
+  .dp-btn { justify-content: center; width: 100%; height: 5rem; padding: 0 1.6rem; gap: 1.1rem; border-radius: 1.2rem; font-size: 1.6rem; }
+  .dp-btn--wd, .dp-btn--tu { width: 100%; padding: 0 1.6rem; gap: 1.1rem; font-size: 1.6rem; }
+  .dp-btn--wd img { width: 2.5rem; height: 2.38rem; }
+  .dp-btn--tu img { width: 2.8rem; height: 2.07rem; }
+  .dp-btn--wd .dp-btn__arrow, .dp-btn--tu .dp-btn__arrow { width: 1.6rem; height: 1rem; margin-left: 0; }
+  .dp-btn:hover { transform: none; }
+  .dp-btn:active { transform: scale(.98); }
+
+  /* 9e. Metode Pembayaran: nominal cepat 2x2 (tablet 4x1) */
+  .dp-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem var(--dp-pad) 0; }
+  .dp-pill { height: 4.6rem; border-color: rgba(42, 69, 128, .55); border-radius: 1rem; background: rgba(255, 255, 255, .55); font-size: 1.45rem; }
+  .dp-pill.is-active, .dp-pill.is-active:hover { border-color: var(--dp-orange); background: var(--dp-orange); font-weight: 700; }
+  .dp-field--nominal { margin: 1.4rem var(--dp-pad) 0; }
+  .dp-field--nominal .dp-label { margin: 0 0 .5rem; }
+  .dp-field--nominal .dp-input { height: 4.8rem; padding: 0 1.4rem; }
+
+  /* Top up menunggu pembayaran: tiap item = keterangan + tombol selebar kartu */
+  .dp-pending { margin: 0 var(--dp-pad) 1.8rem; padding: 1.3rem 1.4rem .4rem; border-radius: 1.2rem; }
+  .dp-pending__title { margin: 0 0 .2rem; font-size: 1.2rem; }
+  .dp-pending__item { display: block; padding: 1.1rem 0 1.3rem; font-size: 1.4rem; }
+  .dp-pending__link { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; margin-top: .9rem; border-radius: 1rem; font-size: 1.35rem; }
+  .dp-pending__link:hover { transform: none; box-shadow: none; }
+
+  /* 9f. Riwayat Mutasi: tabel -> daftar. Markup tetap <table> (judul kolom tetap terbaca pembaca layar),
+     penempatan sel memakai nama class kolom yang sudah ada di dompet.php. Selektor diawali .dp supaya mengalahkan aturan tabel desktop. */
+  .dp-table-wrap { margin: .3rem var(--dp-pad) 1rem; overflow: visible; }
+  .dp-table { display: block; min-width: 0; font-size: 1.4rem; }
+  .dp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dp-table tbody { display: block; }
+  .dp .dp-card--mutasi .dp-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.4rem; row-gap: .4rem; align-items: start; padding: 1.3rem 0 1.2rem; border-bottom: 1px dashed var(--dp-line-m); }
+  .dp .dp-card--mutasi .dp-table tbody tr:last-child { border-bottom: 0; }
+  .dp .dp-card--mutasi .dp-table tbody tr:hover td { background: none; border-radius: 0; }
+  .dp .dp-card--mutasi .dp-table tbody tr td { display: block; width: auto; height: auto; padding: 0; border: 0; text-align: left; }   /* width: auto = lebar kolom desktop (13.5rem dst.) tidak ikut terbawa */
+
+  .dp .dp-card--mutasi .dp-table td.dp-c-ket { grid-row: 1; grid-column: 1; font-size: 1.45rem; font-weight: 600; line-height: 1.35; }
+  .dp .dp-card--mutasi .dp-table td.dp-c-nom { grid-row: 1; grid-column: 2; font-size: 1.5rem; font-weight: 700; line-height: 1.35; text-align: right; white-space: nowrap; }
+  .dp .dp-card--mutasi .dp-table td.dp-c-tgl { grid-row: 2; grid-column: 1; color: var(--dp-ink-2); font-size: 1.15rem; font-weight: 500; }
+  .dp .dp-card--mutasi .dp-table td.dp-c-sld { grid-row: 2; grid-column: 2; color: var(--dp-ink-2); font-size: 1.15rem; font-weight: 500; text-align: right; white-space: nowrap; }   /* saldo berjalan: abu-abu, bukan hijau/merah */
+  .dp .dp-card--mutasi .dp-table td.dp-c-sld::before { content: "Saldo "; }
+  .dp-order { padding: .4rem .2rem; }   /* tetap inline (bukan inline-block) supaya "(" tidak terpisah dari "#1042)" saat baris dipatah */
+  .dp-kosong { padding: 2.4rem 1rem 3rem; font-size: 1.4rem; }
+
+  /* 9g. Permintaan Withdraw: tabel -> satu kartu per permintaan (data-label ada di dompet.php)
+        #ID ............................ [Status]
+        tanggal diajukan ............... (waktu diproses)
+        - - - - - - - - - - - - - - - - - - - - - - - -
+        Rp jumlah
+        TUJUAN / CATATAN ADMIN (catatan kosong disembunyikan) */
+  .dp-card--wdlist { margin-top: 0; padding-bottom: 1.6rem; }
+  .dp-wdlist { margin: 1.2rem var(--dp-pad) 0; }
+  .dp .dp-wdlist .dp-table { min-width: 0; font-size: 1.4rem; }
+  .dp .dp-wdlist .dp-table tbody { display: grid; gap: 1rem; }
+  .dp .dp-wdlist .dp-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; row-gap: .3rem; align-items: start; padding: 1.3rem 1.4rem 1.4rem;
+                                      border: 1px solid var(--dp-line-m); border-radius: 1.2rem; background: rgba(255, 255, 255, .6); }
+  .dp .dp-wdlist .dp-table tbody tr:hover td { background: none; border-radius: 0; }
+  .dp .dp-wdlist .dp-table tbody tr td { display: block; height: auto; padding: 0; border: 0; text-align: left; line-height: 1.4; }
+
+  .dp .dp-wdlist .dp-table td[data-label="ID"] { grid-row: 1; grid-column: 1; align-self: center; font-size: 1.6rem; font-weight: 700; }
+  .dp .dp-wdlist .dp-table td[data-label="Diajukan"] { grid-row: 2; grid-column: 1; color: var(--dp-ink-2); font-size: 1.2rem; font-weight: 500; }
+  .dp .dp-wdlist .dp-table td[data-label="Status"] { grid-row: 1 / span 2; grid-column: 2; justify-self: end; text-align: right; }
+  .dp .dp-wdlist .dp-table td[data-label="Jumlah"] { grid-row: 3; grid-column: 1 / -1; margin-top: .8rem; padding-top: 1.1rem; border-top: 1px dashed var(--dp-line-m); font-size: 1.8rem; font-weight: 700; }
+  .dp .dp-wdlist .dp-table td[data-label="Tujuan"],
+  .dp .dp-wdlist .dp-table td[data-label="Catatan admin"] { grid-column: 1 / -1; margin-top: .6rem; font-size: 1.4rem; font-weight: 500; overflow-wrap: anywhere; }
+  .dp .dp-wdlist .dp-table td[data-label="Tujuan"] { grid-row: 4; }
+  .dp .dp-wdlist .dp-table td[data-label="Catatan admin"] { grid-row: 5; }
+  .dp .dp-wdlist .dp-table td[data-label="Catatan admin"]:empty { display: none; }
+  .dp .dp-wdlist .dp-table td[data-label="Tujuan"]::before,
+  .dp .dp-wdlist .dp-table td[data-label="Catatan admin"]::before { content: attr(data-label); display: block; margin-bottom: .2rem; color: var(--dp-ink-2); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
+  .dp-badge { padding: .45rem 1.2rem; font-size: 1.2rem; }
+  .dp-badge__time { margin-top: .4rem; font-size: 1.1rem; }
+  .dp-wdnote { margin: 1.2rem var(--dp-pad) 0; }
+}
+
+@media (min-width: 561px) and (max-width: 900px) {
+  /* Tablet portrait: nominal cepat berjajar 4, isi tidak melebar sampai selebar layar */
+  .dp__inner { width: min(72rem, 100% - 4rem); }
+  .dp-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 430px) {
+  .dp { --dp-pad: 1.4rem; }
+  .dp-saldo { padding: 1.3rem 1.4rem; }
+}
+
+@media (max-width: 340px) {
+  /* Layar 320px: label "Jumlah yang ingin ditarik" + "Semua" tidak muat sebaris, jadi label boleh 2 baris */
+  .dp-field--all .dp-label { padding-right: 7.8rem; line-height: 1.25; }
+  .dp-btn { font-size: 1.5rem; }
+  .dp-btn--tu img { display: none; }   /* "Top up via Midtrans" + ikon + panah terlalu sesak di ±260px */
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/bayangan dimatikan; ketukan diberi umpan balik lewat :active */
+@media (hover: none) {
+  .dp-card:hover { transform: none; box-shadow: var(--dp-shadow); }
+  .dp-btn:hover { transform: none; background: var(--dp-orange); box-shadow: 0 .3rem .8rem rgba(255, 159, 28, .3); }
+  .dp-btn:hover .dp-btn__arrow { transform: none; }
+  .dp-pill:hover:not(.is-active) { background: rgba(255, 255, 255, .55); border-color: rgba(42, 69, 128, .55); }
+  .dp-pending__link:hover { background: var(--dp-orange); box-shadow: none; }
+  .dp-field__all:hover { background: rgba(255, 159, 28, .2); color: var(--dp-blue); }
 }

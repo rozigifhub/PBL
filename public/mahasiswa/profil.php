@@ -143,7 +143,8 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
 
                 <!-- PHP (asli dari backend): nilai diambil dari array $profil (query mahasiswa JOIN akun_login).
-                     Titik dua dibuat CSS (dt::after) sehingga otomatis sejajar; jangan ketik ":" manual di sini. -->
+                     Titik dua dibuat CSS (dt::after) sehingga otomatis sejajar; jangan ketik ":" manual di sini.
+                     Email: <wbr> setelah "@" = titik putus baris yang rapi di HP (e() tetap meng-escape isinya; "@" bukan karakter HTML khusus). -->
                 <dl class="pf-data">
                     <div class="pf-data__row">
                         <dt>Nama Lengkap</dt>
@@ -155,7 +156,7 @@ require __DIR__ . "/../includes/navbar.php";
                     </div>
                     <div class="pf-data__row">
                         <dt>Email</dt>
-                        <dd><?= e($profil["email"]) ?></dd>
+                        <dd><?= str_replace("@", "@<wbr>", e($profil["email"])) ?></dd>
                     </div>
                     <div class="pf-data__row">
                         <dt>No. HP</dt>

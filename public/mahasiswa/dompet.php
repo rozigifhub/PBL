@@ -163,6 +163,9 @@ require __DIR__ . "/../includes/navbar.php";
 <main class="dp">
 <div class="dp__inner">
 
+    <!-- Pembungkus kepala halaman: di desktop tidak bergaya apa pun; di HP (dompet.css bagian 9) jadi satu "chip" krem -->
+    <div class="dp-top">
+
     <!-- ===== BREADCRUMB: ikon rumah + "DASHBOARD / DOMPET SAYA" ===== -->
     <nav class="dp-crumb" aria-label="Navigasi halaman">
         <a class="dp-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/dompet-ic-home.png" alt=""></a>
@@ -177,6 +180,8 @@ require __DIR__ . "/../includes/navbar.php";
             <p class="dp-head__sub">Detail riwayat mutasi dan top up</p>
         </div>
     </header>
+
+    </div>
 
     <!-- PHP: PESAN FLASH DARI BACKEND ($flash) — kondisi if asli dipertahankan -->
     <?php if ($flash): ?>
@@ -376,17 +381,17 @@ require __DIR__ . "/../includes/navbar.php";
                         <?php foreach ($daftarWd as $w): ?>
                             <?php $kelasStatus = ["Diproses" => "dp-badge--proses", "Selesai" => "dp-badge--selesai", "Ditolak" => "dp-badge--tolak"][$w["status"]] ?? ""; ?>
                             <tr>
-                                <td>#<?= (int)$w["id_withdraw"] ?></td>
-                                <td><?= e(tampil_tanggal_mutasi((string)$w["created_at"])) ?></td>
-                                <td>Rp <?= number_format((float)$w["jumlah"], 0, ",", ".") ?></td>
-                                <td><?= e($w["tujuan"]) ?></td>
-                                <td>
+                                <td data-label="ID">#<?= (int)$w["id_withdraw"] ?></td>
+                                <td data-label="Diajukan"><?= e(tampil_tanggal_mutasi((string)$w["created_at"])) ?></td>
+                                <td data-label="Jumlah">Rp <?= number_format((float)$w["jumlah"], 0, ",", ".") ?></td>
+                                <td data-label="Tujuan"><?= e($w["tujuan"]) ?></td>
+                                <td data-label="Status">
                                     <span class="dp-badge <?= $kelasStatus ?>"><?= e($w["status"]) ?></span>
                                     <?php if ($w["diproses_pada"]): ?>
                                         <small class="dp-badge__time"><?= e(tampil_tanggal_mutasi((string)$w["diproses_pada"])) ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= e($w["catatan_admin"] ?? "") ?></td>
+                                <td data-label="Catatan admin"><?= e($w["catatan_admin"] ?? "") ?></td>
                             </tr>
                         <?php endforeach; ?>
                         <!-- PHP: LOOPING PERMINTAAN WITHDRAW SELESAI DI SINI -->

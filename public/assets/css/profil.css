@@ -169,7 +169,15 @@ textarea.pf-input { height: 8rem; min-height: 8rem; padding: 2.7rem 2.2rem; resi
 .pf-act--set:hover img { transform: rotate(-14deg); }
 .pf-act--set:active { transform: scale(1.01); }
 
-/* ---------- 11. RESPONSIF ---------- */
+/* ---------- 11. RESPONSIF (HP & tablet) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan dashboard.css & riwayat.css).
+   Navbar HP (burger) diatur global di navbar-mahasiswa.css. rem = 12px di layar <= 900px (style.css), jadi 1.4rem = 16.8px.
+
+   Susunan HP (satu kolom):
+     [ chip krem: breadcrumb + ikon + judul ]  <- latar global punya lingkaran navy di kiri atas; tanpa chip teksnya tenggelam
+     [ Data Diri       ]  Nama selebar kartu | NIM + No. HP berdampingan | Email selebar kartu (label kecil di atas nilai)
+     [ Ubah Password   ]  tiga kolom isian + ikon mata (area ketuk 40px), tombol selebar kartu
+   Kolom isian >= 16px (iOS tidak memperbesar halaman saat difokus), area ketuk >= 44px. */
 @media (max-width: 1100px) {
   .pf { padding-top: 3.4rem; }
   .pf__inner { width: min(100rem, 100% - 3rem); }
@@ -180,31 +188,67 @@ textarea.pf-input { height: 8rem; min-height: 8rem; padding: 2.7rem 2.2rem; resi
 }
 
 @media (max-width: 900px) {
-  .pf-title { gap: 1.8rem; }
-  .pf-title__icon { width: 7rem; height: 7rem; }
-  .pf-title__icon img { height: 4.4rem; }
-  .pf-title h1 { font-size: 3.2rem; }
-  .pf-title p { font-size: 1.4rem; }
+  .pf {
+    --pf-pad:    1.6rem;                  /* padding samping isi kartu */
+    --pf-ink-2:  #50639A;                 /* label & keterangan kecil (kontras 5,4:1 di atas krem) */
+    --pf-line-m: rgba(42, 69, 128, .22);
+    --pf-shadow: 0 .5rem 1.4rem rgba(20, 38, 77, .16);
+    padding: 1.8rem 0 4.4rem; min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
+  }
+  .pf__inner { width: calc(100% - 2rem); }
 
+  /* 11a. Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul */
+  .pf-head { padding: .4rem var(--pf-pad) 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--pf-shadow); }
+  .pf-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--pf-line-m); font-size: 1.15rem; }
+  .pf-crumb img { width: 2.2rem; height: 2.2rem; }
+  .pf-crumb a { display: inline-block; padding: 1rem 0; }                 /* tinggi ketuk lebih besar */
+  .pf-title { gap: 1.2rem; }
+  .pf-title__icon { width: 4.8rem; height: 4.8rem; }
+  .pf-title__icon img { height: 2.9rem; }
+  .pf-title h1 { font-size: 1.9rem; }
+  .pf-title p { margin-top: .3rem; color: var(--pf-ink-2); font-size: 1.15rem; font-weight: 500; line-height: 1.35; }
+
+  .pf-alert { padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+  .pf-flash { margin-top: 1.4rem; }
+  .pf-grid { gap: 1.6rem; margin-top: 1.6rem; }
+  .pf-card { border-radius: 1.4rem; }
+
+  /* 11b. Judul kartu */
   .pf-card__head,
-  .pf-card--pass .pf-card__head { margin-inline: 2rem; }
-  .pf-card__head h2 { font-size: 2.2rem; }
-  .pf-card--alamat .pf-card__head { margin-left: 2rem; gap: 1.4rem; }
+  .pf-card--pass .pf-card__head { gap: 1.1rem; margin-inline: var(--pf-pad); padding: 1.8rem 0 1rem; }
+  .pf-card__head h2 { font-size: 1.9rem; }
+  .pf-card__icon { height: 2.9rem; }
+  .pf-card--pass .pf-card__icon { height: 3rem; }
+  .pf-card__icon--user { width: 2.6rem; }
 
-  /* Data Diri di layar kecil: label di atas, nilai di bawahnya (kolom nilai terlalu sempit bila berdampingan) */
-  .pf-data { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; padding: 2.6rem 2rem 3.2rem; font-size: 1.9rem; }
-  .pf-data__row { display: block; }
-  .pf-data dt { font-size: 1.5rem; color: var(--pf-sub); }
+  /* 11c. Data Diri: label kecil di atas nilai. Nama & Email selebar kartu, NIM + No. HP berdampingan
+     (urutan di HTML: Nama, NIM, Email, No. HP; urutan tampil diatur lewat order) */
+  .pf-data { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1.6rem; padding: 2rem var(--pf-pad) 2.4rem; font-size: 1.6rem; }
+  .pf-data__row { display: block; min-width: 0; }
+  .pf-data__row:nth-child(1) { order: 1; grid-column: 1 / -1; }   /* Nama */
+  .pf-data__row:nth-child(2) { order: 2; }                        /* NIM */
+  .pf-data__row:nth-child(4) { order: 3; }                        /* No. HP: di sebelah NIM */
+  .pf-data__row:nth-child(3) { order: 4; grid-column: 1 / -1; }   /* Email */
+  .pf-data dt { color: var(--pf-ink-2); font-size: 1.2rem; font-weight: 500; }
   .pf-data dt::after { content: none; }
-  .pf-data dd { margin: .3rem 0 0; }
-  .pf-label { font-size: 1.5rem; }
-  .pf-input { height: 5rem; font-size: 1.6rem; }
-  textarea.pf-input { height: 9rem; min-height: 9rem; padding: 1.6rem 2.2rem; }
-  .pf-passform { padding: 2.2rem 2rem 2.6rem; }
+  .pf-data dd { margin: .3rem 0 0; font-size: 1.6rem; font-weight: 500; line-height: 1.3; }
 
+  /* 11d. Form Ubah Password */
+  .pf-label { margin-bottom: .5rem; font-size: 1.2rem; }
+  .pf-input { height: 4.8rem; padding: 0 1.4rem; border-radius: 1rem; font-size: 1.4rem; }   /* 16,8px: iOS tidak zoom */
+  .pf-pass .pf-input { padding-right: 5.2rem; }
+  .pf-eye { right: .4rem; width: 4rem; height: 4rem; }
+  .pf-eye svg { width: 2.4rem; height: 2.4rem; }
+  .pf-passform { padding: 1.6rem var(--pf-pad) 2rem; }
+  .pf-passform .pf-alert { margin-bottom: 1.4rem; }
+  .pf-passform .pf-field + .pf-field { margin-top: 1.4rem; }
+  .pf-passform .pf-btn { width: 100%; height: 5rem; margin: 2rem 0 0; border-radius: 1.2rem; font-size: 1.5rem; }
+
+  /* 11e. Sisa fitur "Alamat Pengiriman" (tidak dipakai profil.php saat ini; dipertahankan supaya tidak hilang bila dipakai lagi) */
+  .pf-card--alamat .pf-card__head { margin-left: 2rem; gap: 1.4rem; }
+  textarea.pf-input { height: 9rem; min-height: 9rem; padding: 1.6rem 2.2rem; }
   .pf-addform { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; padding-inline: 2rem; }
   .pf-addform .pf-btn { justify-self: end; height: 4.4rem; font-size: 1.5rem; }
-  .pf-passform .pf-btn { height: 4.4rem; font-size: 1.5rem; }
   .pf-card--alamat > .pf-alert { margin-inline: 2rem; }
   .pf-full { margin-inline: 2rem; }
 
@@ -219,6 +263,18 @@ textarea.pf-input { height: 8rem; min-height: 8rem; padding: 2.7rem 2.2rem; resi
   .pf-act { height: 4.2rem; font-size: 1.5rem; }
   .pf-trash { width: 2.6rem; height: 2.6rem; }
   .pf-act--set img { width: 1.7rem; height: 1.7rem; }
+}
+
+@media (max-width: 340px) {
+  /* Layar 320px: separuh lebar kartu (±120px) tidak cukup untuk nomor HP 12 digit, jadi Data Diri 1 kolom */
+  .pf-data { grid-template-columns: minmax(0, 1fr); }
+  .pf-data__row:nth-child(n) { order: 0; grid-column: auto; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/bayangan dimatikan */
+@media (hover: none) {
+  .pf-btn:hover { transform: none; box-shadow: none; background: var(--pf-orange); }
+  .pf-eye:hover { color: var(--pf-eye); background: transparent; }
 }
 
 /* Pengguna yang meminta gerak minimal: matikan semua animasi & transisi gerak */
