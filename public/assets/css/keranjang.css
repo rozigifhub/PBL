@@ -122,6 +122,7 @@
 
 .cart-update { padding: .4rem 1.2rem; border: .1rem solid #A8A8A8; border-radius: .6rem; background: #fff; font: 500 1.2rem var(--font); cursor: pointer; }
 
+.cart-item__buy { display: contents; }   /* hanya pembungkus untuk HP; di desktop anak-anaknya tetap item grid .cart-item */
 .cart-item__total { margin: 0; color: #000; font-size: 1.5rem; font-weight: 700; text-transform: uppercase; }
 .cart-item__total.is-bump { animation: cartBump .35s ease-out; }
 @keyframes cartBump { 40% { transform: scale(1.1); color: var(--k-price); } }
@@ -191,7 +192,25 @@
 .cart-toast__msg--err { background: var(--k-maroon); }
 @keyframes cartToastIn { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
 
-/* ---------- 11. RESPONSIF ---------- */
+/* ---------- 11. RESPONSIF (HP & tablet) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan dashboard.css, riwayat.css, dompet.css).
+   Navbar HP (burger) diatur global di navbar-mahasiswa.css. rem = 12px di layar <= 900px (style.css), jadi 1.4rem = 16.8px.
+
+   Susunan HP (satu kolom):
+     [ chip krem: breadcrumb + ikon + judul ]   <- latar global punya lingkaran navy di kiri atas; tanpa chip teksnya tenggelam
+     [ Pilih Semua (n)            Hapus ... ]
+     [ kartu produk ]                              tiap produk = satu kartu:
+        [foto]  NAMA PRODUK                             foto persegi (checkbox di pojok foto), nama utuh tanpa patah di tengah kata,
+        [ ]     kategori / ukuran                       harga satuan sejajar dengan tombol hapus
+        [ ]     Rp harga                  [hapus]
+        - - - - - - - - - - - - - - - - - - -
+        [ - | 2 | + ]              Rp subtotal      <- stepper 44px, subtotal di kanan
+     [ <- Lanjut Belanja ]
+     ==== bilah bawah (menempel di dasar layar) ====
+     Total Pembayaran            [ Lanjut Ke Pembayaran -> ]
+   Bilah bawah dibuat menempel (sticky) karena daftar bisa panjang: total dan tombol bayar selalu terlihat tanpa menggulir ke dasar halaman.
+   Ringkasan lengkap tetap ada di markup (baris Subtotal disembunyikan secara visual hanya bila sama dengan Total, yaitu tanpa ongkir).
+   Area ketuk >= 44px, kolom jumlah >= 16px (iOS tidak memperbesar halaman saat difokus). */
 @media (max-width: 1180px) {
   /* ringkasan pindah ke bawah daftar produk */
   .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
@@ -199,29 +218,142 @@
 }
 
 @media (max-width: 900px) {
-  .cart__inner { width: min(113rem, 100% - 2.4rem); padding-top: 2rem; }
-  .cart-head { gap: 1.6rem; padding-left: 0; }
-  .cart-head__icon { width: 5.6rem; height: 5.6rem; }
-  .cart-head__icon svg { width: 3rem; height: 3rem; }
-  .cart-crumb { padding-left: 0; }
-  .cart-head__title { font-size: 2.1rem; }
+  .cart {
+    --cart-gut:   1rem;                    /* jarak isi halaman ke tepi layar (bilah bawah memakai nilai ini untuk melebar ke tepi) */
+    --k-price:    #D95F00;                 /* harga satuan: oranye lebih gelap agar terbaca di atas krem (desain #FF7B00 hanya 2,6:1) */
+    --k-ink2:     #50639A;                 /* teks sekunder (kontras 5,4:1 di atas krem) */
+    --k-chip:     #E3D3AE;                 /* garis kapsul/kartu kecil, sama dengan chip di halaman lain */
+    --k-line-m:   rgba(42, 69, 128, .22);  /* garis pemisah tipis */
+    min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
+  }
+  .cart__inner { width: calc(100% - 2 * var(--cart-gut)); padding: 1.8rem 0 3.6rem; }
+  .cart-panel { border-radius: 1.4rem; }
 
-  .cart-bar { flex-wrap: wrap; height: auto; padding: 1.4rem 1.2rem; }
-  .cart-selectall { white-space: nowrap; }
-  .cart-item { margin: 0 .6rem; padding: 2rem 1.2rem; row-gap: 1rem;
-               grid-template-columns: 1.65rem 9.5rem minmax(0, 1fr) 3.4rem;
-               grid-template-areas: "chk photo info  del"
-                                    "chk photo qty   qty"
-                                    "chk photo total total";
-               align-items: start; }
-  .cart-item + .cart-item::before { left: 1.2rem; right: 1.2rem; }
-  .cart-item__check { grid-area: chk; margin-top: .4rem; }
-  .cart-item__photo { grid-area: photo; width: 9.5rem; height: 11rem; }
-  .cart-item__info { grid-area: info; padding: 0; }
-  .cart-item__qty { grid-area: qty; align-items: flex-start; }
-  .cart-item__total { grid-area: total; }
-  .cart-item__del { grid-area: del; align-self: start; }
-  .cart-foot { margin: 0 .6rem; padding-inline: 1.2rem; }
-  .cart-summary { padding: 2.6rem 1.6rem 2.8rem; }
-  .cart-toast { bottom: 1.6rem; }
+  /* 11a. Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (pembungkus .cart-top ada di keranjang.php) */
+  .cart-top { margin: 0 0 1.6rem; padding: .4rem 1.6rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--k-shadow); }
+  .cart-crumb { gap: .6rem; margin: 0 0 1rem; padding: 0; border-bottom: 1px solid var(--k-line-m); font-size: 1.15rem; }
+  .cart-crumb a { display: inline-flex; align-items: center; min-height: 4.4rem; }                      /* area ketuk 44px */
+  .cart-crumb__home { width: 2.2rem; height: 2.2rem; margin-right: .2rem; }
+  .cart-head { gap: 1.2rem; margin: 0; padding: 0; }
+  .cart-head__icon { width: 4.8rem; height: 4.8rem; }
+  .cart-head__icon svg { width: 2.7rem; height: 2.7rem; }
+  .cart-head__title { font-size: 1.9rem; }
+  .cart-head__sub { margin-top: .3rem; color: var(--k-ink2); font-size: 1.15rem; line-height: 1.35; text-wrap: balance; }
+  .cart-flash { margin: 0 0 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+
+  /* Bilah bawah memerlukan .cart-layout berupa blok biasa: sticky pada item grid hanya bergerak di dalam sel gridnya sendiri */
+  .cart-layout { display: block; }
+
+  /* 11b. Bar atas daftar: Pilih Semua + Hapus Yang Dipilih */
+  .cart-bar { flex-wrap: wrap; gap: .2rem .4rem; height: auto; margin: 0 1.2rem; padding: .6rem 0 1rem; border-bottom: 1px solid var(--k-line-m); }
+  .cart-selectall { gap: 1rem; min-height: 4.4rem; padding-right: .4rem; font-size: 1.35rem; }
+  .cart-check { position: relative; width: 2.4rem; height: 2.4rem; border-width: .15rem; border-radius: .6rem; background: #fff; }
+  .cart-check::before { content: ""; position: absolute; inset: -1rem; }          /* area ketuk 44px+ walau kotaknya 24px */
+  .cart-check::after { width: 1.3rem; height: .7rem; border-left-width: .25rem; border-bottom-width: .25rem; }
+  .cart-check:indeterminate::after { width: 1.2rem; }
+  .cart-bulkdel { gap: .6rem; min-height: 4.4rem; padding: 0 .9rem; border: 1px solid var(--k-chip); border-radius: 99rem; background: rgba(255, 255, 255, .7); font-size: 1.2rem; white-space: nowrap; }
+  .cart-bulkdel svg { width: 1.8rem; height: 1.8rem; }
+  .cart-bulkdel:not(:disabled) { border-color: rgba(150, 56, 52, .4); background: rgba(150, 56, 52, .08); color: var(--k-maroon); }
+
+  /* 11c. Daftar produk: satu kartu per produk (tablet: 2 kolom) */
+  .cart-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr)); gap: 1.1rem; padding: 1.1rem .8rem; }
+  .cart-item { grid-template-columns: 8.4rem minmax(0, 1fr);
+               grid-template-areas: "photo info"
+                                    "buy   buy";
+               column-gap: 0; row-gap: 0; align-items: start; margin: 0; padding: 1.2rem; border: 1px solid var(--k-chip); border-radius: 1.4rem; background: rgba(255, 255, 255, .7); }
+  .cart-item + .cart-item::before { display: none; }
+  .cart-item:hover { background: rgba(255, 255, 255, .7); }
+  .cart-item.is-selected, .cart-item.is-selected:hover { border-color: #FFB755; background: #FFF0CC; }
+
+  .cart-item__check { grid-area: photo; z-index: 2; align-self: start; justify-self: start; margin: .5rem; box-shadow: 0 .1rem .4rem rgba(20, 38, 77, .25); }
+  .cart-item__photo { grid-area: photo; width: 8.4rem; height: 8.4rem; border-radius: 1rem; }
+  .cart-item__photo img { padding: .6rem; }
+  .cart-item:hover .cart-item__photo img { transform: none; }
+
+  .cart-item__info { grid-area: info; align-self: stretch; gap: .5rem; margin-left: 1.3rem; padding: 0; }
+  .cart-item__name { font-size: 1.4rem; line-height: 1.25; overflow-wrap: break-word; }
+  .cart-item__cat { color: var(--k-ink2); font-size: 1.1rem; }
+  .cart-item__size { padding: .3rem 1rem; border-radius: .7rem; font-size: 1.2rem; }
+  .cart-item__unit { padding-right: 3.2rem; color: var(--k-price); font-size: 1.5rem; white-space: normal; }   /* ruang untuk tombol hapus; nominal sangat besar boleh turun baris, tidak menimpa tombol */
+  .cart-item__warn { padding-right: 3.8rem; font-size: 1.2rem; }                   /* ruang untuk tombol hapus di kanan bawah */
+
+  .cart-item__del { grid-area: info; align-self: end; justify-self: end; margin: 0 -.9rem -.9rem 0; }
+  .cart-item__del button { width: 4.4rem; height: 4.4rem; }
+  .cart-item__del svg { width: 2.2rem; height: 2.2rem; }
+
+  /* Jumlah + subtotal: satu baris; bila tak muat berdampingan (layar sempit / nominal besar) subtotal turun ke baris sendiri, tetap rata kanan */
+  .cart-item__buy { grid-area: buy; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1rem;
+                    margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px dashed var(--k-line-m); }
+  .cart-item__qty { align-items: flex-start; }
+  .cart-stepper { grid-template-columns: 4.4rem 4.6rem 4.4rem; width: auto; height: 4.4rem; border-radius: 1rem; }
+  .cart-stepper__btn { font-size: 2.4rem; }
+  .cart-stepper__input { font-size: 1.8rem; }                                      /* >= 16px: iOS tidak zoom saat fokus */
+  .cart-item__total { flex: 1 1 auto; margin-left: auto; color: var(--k-title); font-size: 1.7rem; text-align: right; white-space: nowrap; }
+  .cart-item.is-leaving { transform: translateX(1.2rem); }
+
+  .cart-foot { margin: 0 1.2rem; padding: 1rem 0 1.4rem; border-top: 1px solid var(--k-line-m); }
+  .cart-back { justify-content: center; width: 100%; min-height: 4.6rem; border: 1px solid var(--k-chip); border-radius: 99rem; background: rgba(255, 255, 255, .75); font-size: 1.45rem; font-weight: 700; }
+  .cart-back:hover span { transform: none; }
+
+  /* 11d. Ringkasan Belanja -> bilah bawah yang menempel di dasar layar */
+  .cart-summary { position: sticky; bottom: 0; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem;
+                  margin: 1.6rem calc(-1 * var(--cart-gut)) 0; padding: 1.2rem calc(var(--cart-gut) + .6rem) calc(1.2rem + env(safe-area-inset-bottom, 0px));
+                  border-top: 1px solid var(--k-chip); border-radius: 1.6rem 1.6rem 0 0; box-shadow: 0 -.4rem 1.6rem rgba(20, 38, 77, .2); }
+  .cart-summary__title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* tetap terbaca pembaca layar */
+  .cart-sum { flex: 0 1 auto; }
+  .cart-sum__row { font-size: 1.2rem; }
+  .cart-sum__row--sub { padding-bottom: .6rem; border-bottom-width: 1px; border-bottom-color: var(--k-line-m); }
+  .cart-sum__row--sub + .cart-sum__row { padding-top: .6rem; }
+  /* Tanpa ongkir: Subtotal = Total, jadi baris Subtotal cukup dibaca pembaca layar (bilah tetap ringkas) */
+  .cart-sum:not(:has([data-sum-ongkir])) .cart-sum__row--sub { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+  .cart-sum__row--total { flex-direction: column; align-items: flex-start; gap: .1rem; margin-top: 0; color: var(--k-ink2); }
+  .cart-sum__row--total dd { color: var(--k-title); font-size: 2rem; line-height: 1.15; }
+  .cart-sum__note, .cart-sum__warn { flex: 1 0 100%; margin: 0; font-size: 1.2rem; }
+
+  .cart-summary .cart-cta { flex: 1 1 10.5rem; width: auto; min-width: 0; height: 5rem; margin: 0; padding: 0 1.4rem; border-radius: 1.2rem; font-size: 1.4rem; font-weight: 700; line-height: 1.15; text-align: center; }
+  .cart-summary .cart-cta img { display: none; }                                    /* ikon kartu kredit tak muat di tombol setengah lebar */
+  .cart-summary .cart-cta:hover { transform: none; }
+  .cart-summary .cart-cta.is-disabled { background: #E4DAC3; color: #6F6140; }
+
+  /* Pesan singkat AJAX naik di atas bilah bawah */
+  .cart-toast { bottom: 10rem; }
+
+  /* 11e. Keranjang kosong */
+  .cart-empty { padding: 3.6rem 1.6rem 4rem; }
+  .cart-empty svg { width: 6.4rem; height: 6.4rem; }
+  .cart-empty h2 { font-size: 2rem; }
+  .cart-empty p { font-size: 1.35rem; }
+  .cart-empty .cart-cta--inline { display: flex; width: 100%; height: 5rem; margin-top: 1.4rem; padding: 0 1.6rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 700; }
+}
+
+@media (min-width: 561px) and (max-width: 900px) {
+  /* Tablet portrait: isi tidak melebar sampai selebar layar */
+  .cart { --cart-gut: 2rem; }
+}
+
+@media (max-width: 360px) {
+  /* Layar 320-360px: total + tombol bayar berebut tempat; panah disembunyikan dan nominal diperkecil sedikit */
+  .cart-summary { column-gap: 1rem; }
+  .cart-summary .cart-cta { flex-basis: 10rem; padding: 0 .8rem; font-size: 1.35rem; }
+  .cart-summary .cart-cta__arrow { display: none; }
+  .cart-sum__row--total dd { font-size: 1.7rem; }
+  .cart-stepper { grid-template-columns: 4.2rem 4.2rem 4.2rem; }
+  .cart-item { grid-template-columns: 7.6rem minmax(0, 1fr); padding: 1.1rem; }
+  .cart-item__photo { width: 7.6rem; height: 7.6rem; }
+  .cart-item__info { margin-left: 1.1rem; }
+  .cart-item__name { font-size: 1.35rem; }
+  .cart-item__unit { font-size: 1.4rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/sorot dimatikan; ketukan diberi umpan balik lewat :active */
+@media (hover: none) {
+  .cart-cta:hover { background: var(--k-orange); box-shadow: none; transform: none; }
+  .cart-cta.is-disabled:hover { background: #E4DAC3; }
+  .cart-cta:hover .cart-cta__arrow, .cart-cta:hover img { transform: none; }
+  .cart-item:hover:not(.is-selected) { background: rgba(255, 255, 255, .7); }
+  .cart-item__del button:hover { color: #8A8A8A; background: transparent; }
+  .cart-bulkdel:not(:disabled):hover svg { transform: none; }
+  .cart-stepper__btn:hover:not(:disabled) { background: #D9D9D9; }
+  .cart-check:hover { border-color: #9C9C9C; }
+  .cart-check:checked:hover, .cart-check:indeterminate:hover { border-color: var(--k-title); }
 }

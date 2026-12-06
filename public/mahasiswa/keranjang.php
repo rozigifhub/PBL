@@ -302,6 +302,9 @@ require __DIR__ . "/../includes/navbar.php";
 <main class="cart" data-cart data-ongkir="<?= (int)$ongkir ?>">
     <div class="cart__inner">
 
+        <!-- Pembungkus kepala halaman: di desktop tidak bergaya apa pun; di HP (keranjang.css bagian 11) jadi satu "chip" krem -->
+        <div class="cart-top">
+
         <!-- Jejak halaman -->
         <nav class="cart-crumb" aria-label="Jejak halaman">
             <svg class="cart-crumb__home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8 1.8 11.9h3V21h5.4v-5.6h3.6V21h5.4v-9.1h3L12 2.8z"/></svg>
@@ -324,6 +327,8 @@ require __DIR__ . "/../includes/navbar.php";
                 <p class="cart-head__sub">Pastikan kembali produk yang dipilih sebelum melanjutkan ke pembayaran</p>
             </div>
         </header>
+
+        </div>
 
         <?php if ($flash): ?>
             <p class="cart-flash cart-flash--<?= $flash["type"] === "sukses" ? "ok" : "err" ?>" role="status"><?= e($flash["msg"]) ?></p>
@@ -402,6 +407,9 @@ require __DIR__ . "/../includes/navbar.php";
                                     <p class="cart-item__warn" data-warn<?= $item["stok_kurang"] ? "" : " hidden" ?>><?= e($pesanStok) ?></p>
                                 </div>
 
+                                <!-- Pembungkus jumlah + subtotal: di desktop tidak bergaya (display: contents), di HP jadi satu baris yang boleh patah (keranjang.css bagian 11) -->
+                                <div class="cart-item__buy">
+
                                 <!-- Ubah jumlah: tanpa JavaScript tetap bisa lewat tombol "Perbarui" -->
                                 <form class="cart-item__qty" method="POST" action="/mahasiswa/keranjang.php" data-qty-form>
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -421,6 +429,8 @@ require __DIR__ . "/../includes/navbar.php";
                                 </form>
 
                                 <p class="cart-item__total" data-subtotal><?= rupiah($item["subtotal"]) ?></p>
+
+                                </div>
 
                                 <form class="cart-item__del" method="POST" action="/mahasiswa/keranjang.php"
                                       data-confirm="Hapus <?= e($item["nama"]) ?> dari keranjang?">
