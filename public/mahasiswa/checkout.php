@@ -300,6 +300,7 @@ if (!function_exists("foto_thumb_url")) {
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/checkout.css?v=<?= @filemtime(__DIR__ . "/../assets/css/checkout.css") ?>">
+    <link rel="stylesheet" href="/assets/css/header-pill.css?v=<?= @filemtime(__DIR__ . "/../assets/css/header-pill.css") ?>">
 </head>
 <body>
 <?php

@@ -81,6 +81,7 @@ function foto_thumb_url(string $foto): string
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/katalog.css?v=<?= @filemtime(__DIR__ . "/../assets/css/katalog.css") ?>">
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
+    <link rel="stylesheet" href="/assets/css/header-pill.css?v=<?= @filemtime(__DIR__ . "/../assets/css/header-pill.css") ?>">
     <script src="/assets/js/katalog.js" defer></script>
 </head>
 <body>

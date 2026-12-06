@@ -152,6 +152,7 @@ $menunggu = $stmt->fetchAll();
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dompet.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dompet.css") ?>">
+    <link rel="stylesheet" href="/assets/css/header-pill.css?v=<?= @filemtime(__DIR__ . "/../assets/css/header-pill.css") ?>">
     <script src="/assets/js/dompet.js?v=<?= @filemtime(__DIR__ . "/../assets/js/dompet.js") ?>" defer></script>
 </head>
 <body>

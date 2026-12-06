@@ -75,6 +75,7 @@ if ($saldo > 0 && $_SERVER["REQUEST_METHOD"] !== "POST") {
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/bayar.css?v=<?= @filemtime(__DIR__ . "/../assets/css/bayar.css") ?>">
+    <link rel="stylesheet" href="/assets/css/header-pill.css?v=<?= @filemtime(__DIR__ . "/../assets/css/header-pill.css") ?>">
 </head>
 <body>
 <?php

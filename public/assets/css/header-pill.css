@@ -1,0 +1,69 @@
+/* =========================================================
+   PILL (SHAPE OVAL) DI BELAKANG JUDUL & SUB-JUDUL HALAMAN MAHASISWA
+   Dimuat PALING AKHIR di setiap halaman /mahasiswa/ (setelah css halamannya sendiri).
+
+   Tujuan: tulisan judul/sub-judul tidak lagi bertabrakan dengan garis-garis dekorasi
+   pada latar global (bg-global.webp). Pill krem menutup latar tepat di belakang teks.
+
+   - Judul    : dashboard, katalog, dompet, keranjang, checkout, riwayat, kelola akun, detail pesanan, bayar
+   - Sub-judul: katalog, dompet, keranjang, checkout, riwayat, kelola akun, detail pesanan, bayar
+   - Di HP/tablet (<= 900px) TIDAK diubah: judul sudah berada di dalam "chip" krem milik masing-masing halaman
+     (kecuali halaman bayar, yang tidak punya chip, jadi pill-nya aktif di semua lebar).
+
+   Mau ubah warna/bayangan/jarak pill? Cukup ubah token di bawah, berlaku ke semua halaman.
+   Halaman baru: tambahkan selector judulnya ke daftar "JUDUL" dan sub-judulnya ke daftar "SUB-JUDUL".
+   ========================================================= */
+
+:root {
+  --hp-bg:     rgba(255, 246, 224, .95);            /* krem yang sama dengan chip di HP */
+  --hp-shadow: 0 .5rem 1.4rem rgba(20, 38, 77, .16);
+  --hp-sub:    #707070;                             /* abu-abu sub-judul (kontras >= 4,5:1 di atas krem) */
+}
+
+/* ---------- 1. JUDUL (desktop) ---------- */
+@media (min-width: 901px) {
+  .dash__title,
+  .catalog__title,
+  .dp-head__title,
+  .cart-head__title,
+  .co-head__title,
+  .rw-title h1,
+  .pf-title h1,
+  .mp-title h1 {
+    width: fit-content; max-width: 100%;               /* pill hanya selebar teksnya, tidak melebar penuh */
+    padding: .2em .6em;                                /* em: ikut mengecil/membesar sesuai ukuran huruf tiap halaman */
+    border-radius: 3rem;                               /* 1 baris = oval penuh; bila teks patah baris, jadi kapsul membulat */
+    background: var(--hp-bg);
+    box-shadow: var(--hp-shadow);
+  }
+
+  /* ---------- 2. SUB-JUDUL (tulisan kecil di bawah judul): pill sendiri ---------- */
+  .catalog__subtitle,
+  .dp-head__sub,
+  .cart-head__sub,
+  .co-head__sub,
+  .rw-title p,
+  .pf-title p,
+  .mp-title p {
+    width: fit-content; max-width: 100%;
+    margin-top: .9rem;                                 /* jarak antara pill judul dan pill sub-judul */
+    padding: .45em 1.1em;
+    border-radius: 2.4rem;
+    background: var(--hp-bg);
+    box-shadow: var(--hp-shadow);
+  }
+
+  /* Sub-judul yang aslinya abu-abu terang: digelapkan sedikit karena kini berada di atas pill krem */
+  .catalog__subtitle,
+  .dp-head__sub { color: var(--hp-sub); }
+}
+
+/* ---------- 3. HALAMAN BAYAR: tidak punya chip di HP, jadi pill aktif di semua lebar ---------- */
+.by-title h1,
+.by-title p {
+  width: fit-content; max-width: 100%;
+  background: var(--hp-bg);
+  box-shadow: var(--hp-shadow);
+}
+.by-title h1 { padding: .2em .6em;   border-radius: 3rem; }
+.by-title p  { margin-top: .9rem; padding: .45em 1.1em; border-radius: 2.4rem; color: var(--hp-sub); }
