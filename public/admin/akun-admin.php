@@ -1,12 +1,11 @@
 <?php
 
 /**
- * Admin — Kelola Akun Admin: tambah admin baru, reset password admin, hapus admin.
- * Semua akun Admin setara (tidak ada tingkat super admin).
+ * Super Admin — Kelola Akun Admin: tambah admin baru, reset password admin, hapus admin.
+ * Hanya bisa diakses oleh role 'Super Admin' dan hanya mengelola akun 'Admin' biasa.
  *
  * Pengaman:
- *   - Tidak bisa menghapus akun sendiri (mencegah terkunci dari sistem).
- *   - Tidak bisa menghapus admin terakhir (minimal 1 admin harus tetap ada).
+ *   - Akun Super Admin tidak ditampilkan dan tidak bisa dihapus/direset lewat halaman ini.
  *   - Penghapusan ditolak database (FK RESTRICT) bila admin itu pernah memproses
  *     pesanan/pengiriman/withdraw; pesan error diterjemahkan jadi ramah.
  */
@@ -14,7 +13,7 @@
 require_once __DIR__ . "/../../config/functions.php";
 app_session_start();
 require_once __DIR__ . "/../../config/database.php";
-require_admin();
+require_super_admin();
 
 $error     = "";
 $idSendiri = (int)($_SESSION["id_akun"] ?? 0);
@@ -94,28 +93,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($id === $idSendiri) {
                     $error = "Tidak bisa menghapus akun sendiri.";
                 } else {
-                    $stmt = $pdo->prepare("SELECT COUNT(*) FROM akun_login WHERE role = 'Admin'");
-                    $jumlahAdmin = (int)$stmt->fetchColumn();
+                    $stmt = $pdo->prepare("SELECT username FROM akun_login WHERE id_akun = :id AND role = 'Admin'");
+                    $stmt->execute([":id" => $id]);
+                    $username = $stmt->fetchColumn();
 
-                    if ($jumlahAdmin <= 1) {
-                        $error = "Tidak bisa menghapus admin terakhir.";
+                    if ($username === false) {
+                        $error = "Admin tidak ditemukan.";
                     } else {
-                        $stmt = $pdo->prepare("SELECT username FROM akun_login WHERE id_akun = :id AND role = 'Admin'");
-                        $stmt->execute([":id" => $id]);
-                        $username = $stmt->fetchColumn();
-
-                        if ($username === false) {
-                            $error = "Admin tidak ditemukan.";
-                        } else {
-                            try {
-                                $stmt = $pdo->prepare("DELETE FROM akun_login WHERE id_akun = :id AND role = 'Admin'");
-                                $stmt->execute([":id" => $id]);
-                                catat_log_admin($pdo, "Hapus", "Akun Admin", $id, "username: {$username}");
-                                set_flash("sukses", "Admin \"{$username}\" dihapus.");
-                                redirect("akun-admin.php");
-                            } catch (PDOException $e) {
-                                $error = "Admin \"{$username}\" tidak bisa dihapus karena pernah memproses pesanan/pengiriman/withdraw.";
-                            }
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM akun_login WHERE id_akun = :id AND role = 'Admin'");
+                            $stmt->execute([":id" => $id]);
+                            catat_log_admin($pdo, "Hapus", "Akun Admin", $id, "username: {$username}");
+                            set_flash("sukses", "Admin \"{$username}\" dihapus.");
+                            redirect("akun-admin.php");
+                        } catch (PDOException $e) {
+                            $error = "Admin \"{$username}\" tidak bisa dihapus karena pernah memproses pesanan/pengiriman/withdraw.";
                         }
                     }
                 }
@@ -168,7 +160,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
             <div class="kt-title">
                 <div>
                     <h1>Kelola Admin</h1>
-                    <p>Semua akun admin setara: tidak ada tingkat super admin</p>
+                    <p>Khusus Super Admin: tambah, reset password, dan hapus akun Admin biasa</p>
                 </div>
             </div>
         </header>

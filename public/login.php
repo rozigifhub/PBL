@@ -71,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $_SESSION["username"] = $akun["username"];
             $_SESSION["role"] = $akun["role"];
 
-            if ($akun["role"] === "Admin") {
+            if (is_admin_role($akun["role"])) {
                 header("Location: admin/dashboard.php");
                 exit;
             }

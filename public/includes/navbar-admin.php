@@ -11,6 +11,8 @@
 $adminActive     = $adminActive ?? "";
 $adminNavRingkas = $adminNavRingkas ?? false;   // desain Kelola Pesanan hanya memakai ikon akun
 
+$isSuperAdmin = (($_SESSION["role"] ?? "") === "Super Admin");
+
 $adminLinks = [
     "dashboard" => ["DASHBOARD",       "/admin/dashboard.php"],
     "pesanan"   => ["PESANAN",  "/admin/pesanan.php"],
@@ -19,8 +21,10 @@ $adminLinks = [
     "withdraw"  => ["WITHDRAW", "/admin/withdraw.php"],
     "laporan"   => ["LAPORAN",  "/admin/laporan.php"],
     "log"       => ["LOG",      "/admin/log.php"],
-    "akun"      => ["ADMIN",    "/admin/akun-admin.php"],
 ];
+if ($isSuperAdmin) {
+    $adminLinks["akun"] = ["ADMIN", "/admin/akun-admin.php"];
+}
 ?>
 <header class="navbar navbar--admin">
     <a class="navbar__brand" href="/admin/dashboard.php">
@@ -53,7 +57,7 @@ $adminLinks = [
                 </svg>
             </summary>
             <div class="navbar__pop">
-                <p class="navbar__who">Masuk sebagai <b><?= htmlspecialchars((string)($_SESSION["username"] ?? "")) ?></b></p>
+                <p class="navbar__who">Masuk sebagai <b><?= htmlspecialchars((string)($_SESSION["username"] ?? "")) ?></b><?= $isSuperAdmin ? " <small>(Super Admin)</small>" : "" ?></p>
                 <a class="navbar__logout" href="/logout.php">Logout</a>
             </div>
         </details>

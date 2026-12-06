@@ -106,12 +106,38 @@ function require_login(string $loginUrl = "../login.php", string $errorCode = ""
     }
 }
 
+function is_admin_role(?string $role = null): bool
+{
+    $r = $role ?? (string)($_SESSION["role"] ?? "");
+    return $r === "Admin" || $r === "Super Admin";
+}
+
+function is_super_admin(?string $role = null): bool
+{
+    $r = $role ?? (string)($_SESSION["role"] ?? "");
+    return $r === "Super Admin";
+}
+
 function require_admin(string $loginUrl = "../login.php"): void
 {
     require_login($loginUrl);
 
-    if (($_SESSION["role"] ?? "") !== "Admin") {
+    if (!is_admin_role()) {
         header("Location: " . $loginUrl);
+        exit;
+    }
+}
+
+/**
+ * Wajib login sebagai Super Admin. Admin biasa dilempar ke dashboard admin;
+ * tamu atau mahasiswa dilempar ke login.php.
+ */
+function require_super_admin(string $fallbackUrl = "dashboard.php", string $loginUrl = "../login.php"): void
+{
+    require_admin($loginUrl);
+
+    if (!is_super_admin()) {
+        header("Location: " . $fallbackUrl);
         exit;
     }
 }

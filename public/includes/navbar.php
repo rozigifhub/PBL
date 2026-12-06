@@ -25,7 +25,7 @@ $mhsActive = $mhsActive ?? "";
 
 $navLogin = !empty($_SESSION["id_akun"]);
 $navRole  = (string)($_SESSION["role"] ?? "");
-$navAdmin = $navLogin && $navRole === "Admin";
+$navAdmin = $navLogin && ($navRole === "Admin" || $navRole === "Super Admin");
 $navMhs   = $navLogin && $navRole === "Mahasiswa";
 
 // Urutan menu mengikuti desain UI/UX. Ubah teks / URL di sini.
