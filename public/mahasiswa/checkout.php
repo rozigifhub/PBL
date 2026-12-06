@@ -18,6 +18,9 @@
  *   (1) kolom m.foto pada query ringkasan + kunci "foto" di $items (foto produk di kartu Ringkasan Pesanan),
  *   (2) require gambar.php + fungsi foto_url()/foto_thumb_url() (sama seperti keranjang.php & pesanan.php),
  *   (3) atribut "selected" pada opsi alamat default bila textarea sedang berisi alamat default.
+ * TAMPILAN HP (assets/css/checkout.css bagian 10) hanya menambah pembungkus/elemen tampilan: <div class="co-top"> (chip kepala halaman),
+ *   <div class="co-prod"> (foto + nama produk), <div class="co-actions__total"> (nominal di bilah bawah), dan <form> kini membungkus
+ *   mulai Ringkasan Pesanan (name/value input tidak berubah) supaya bilah bawah bisa menempel di dasar layar.
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -307,6 +310,9 @@ require __DIR__ . "/../includes/navbar.php";
 <main class="co">
 <div class="co__inner">
 
+    <!-- Pembungkus kepala halaman: di desktop tidak bergaya apa pun; di HP (checkout.css bagian 10) jadi satu "chip" krem -->
+    <div class="co-top">
+
     <!-- ===== NAVIGASI ATAS: ikon home + tombol "Kembali ke Keranjang" (ikon arrow-left) ===== -->
     <nav class="co-crumb" aria-label="Navigasi halaman">
         <a class="co-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt=""></a>
@@ -325,6 +331,8 @@ require __DIR__ . "/../includes/navbar.php";
         </div>
     </header>
 
+    </div>
+
     <!-- PHP: PESAN ERROR DARI BACKEND ($error) — kondisi if asli dipertahankan -->
     <?php if ($error !== ""): ?>
         <p class="alert alert--error" role="alert"><b><?= e($error) ?></b></p>
@@ -337,6 +345,11 @@ require __DIR__ . "/../includes/navbar.php";
             <p><a href="/mahasiswa/katalog.php"><b>Lihat Katalog &rarr;</b></a></p>
         </section>
     <?php else: ?>
+
+        <!-- FORM ASLI: method POST, csrf_token, name jenis_pembayaran / pakai_saldo TIDAK diubah.
+             Pembuka <form> dipindah ke atas Ringkasan Pesanan (hanya untuk tampilan HP: bilah bawah sticky butuh induk yang mencakup Ringkasan) -->
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
         <!-- ===== CARD 1: RINGKASAN PESANAN (tabel diganti grid; kolom header & baris memakai .co-grid yang sama) ===== -->
         <section class="co-card" aria-labelledby="co-t-ringkasan">
@@ -355,6 +368,7 @@ require __DIR__ . "/../includes/navbar.php";
                     <?php foreach ($items as $item): ?>
                         <?php $fotoItem = foto_thumb_url($item["foto"]); ?>
                         <div class="co-row co-grid" role="row">
+                            <div class="co-prod">
                             <div class="co-cell co-cell--photo" role="cell">
                                 <?php if ($fotoItem !== ""): ?>
                                     <img src="<?= e($fotoItem) ?>" alt="<?= e($item["nama"]) ?>" loading="lazy">
@@ -367,6 +381,7 @@ require __DIR__ . "/../includes/navbar.php";
                                 <?= e($item["nama"]) ?>
                                 <small class="co-cat"><?= e($item["kategori"]) ?></small>
                             </div>
+                            </div><!-- /.co-prod -->
                             <div class="co-cell co-cell--price" role="cell" data-label="Harga Satuan">Rp. <?= number_format($item["harga"], 0, ",", ".") ?></div>
                             <div class="co-cell co-cell--qty" role="cell" data-label="Jumlah"><?= $item["jumlah"] ?></div>
                             <div class="co-cell co-cell--sub" role="cell" data-label="Subtotal">Rp. <?= number_format($item["subtotal"], 0, ",", ".") ?></div>
@@ -382,10 +397,6 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
             </div>
         </section>
-
-        <!-- FORM ASLI: method POST, csrf_token, name jenis_pembayaran / pakai_saldo / alamat TIDAK diubah -->
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
             <!-- ===== CARD 2: METODE PEMBAYARAN (radio & checkbox kustom; input asli disembunyikan, bukan dihapus) ===== -->
             <section class="co-card co-card--bayar" aria-labelledby="co-t-bayar">
@@ -443,6 +454,12 @@ require __DIR__ . "/../includes/navbar.php";
 
             <!-- ===== TOMBOL BUAT PESANAN (kanan bawah; type="submit" form asli) ===== -->
             <div class="co-actions">
+                <!-- Hanya tampil di HP (bilah bawah): nominal yang dibayar sekarang, ikut pilihan metode lewat CSS :has() -->
+                <div class="co-actions__total">
+                    <span class="co-actions__label">Bayar sekarang</span>
+                    <b class="co-actions__now co-actions__now--full">Rp. <?= number_format($total, 0, ",", ".") ?></b>
+                    <b class="co-actions__now co-actions__now--dp">Rp. <?= number_format($total / 2, 0, ",", ".") ?></b>
+                </div>
                 <button type="submit" class="co-submit">
                     <img src="/assets/img/checkout-ic-truck.png" alt="">
                     <span>Buat Pesanan</span>

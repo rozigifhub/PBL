@@ -14,6 +14,8 @@
  *                     (2) satu query kecil $tglBayar (waktu pembayaran berhasil, untuk timeline)
  *                     (3) variabel khusus tampilan: $badgePesanan, $badgeBayar, $langkahTimeline,
  *                         serta fungsi html_badge(), format_rupiah(), foto_url(), foto_thumb_url()
+ * TAMPILAN HP (assets/css/pesanan-detail.css bagian 11): tautan .mp-back, kelas .mp-num--price/qty/sub, kelas .mp-aksi__blok--bayar,
+ *                         dan bilah bawah .mp-bar ($nominalBayar hanya untuk tampilan; rumusnya sama dengan bayar.php).
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -428,6 +430,11 @@ require __DIR__ . "/../includes/navbar.php";
 
         <!-- ================= KEPALA HALAMAN: breadcrumb + ikon + judul ================= -->
         <header class="mp-head">
+            <!-- Khusus HP (di desktop disembunyikan): satu tautan kembali menggantikan breadcrumb 3 tingkat yang terlalu panjang untuk layar sempit -->
+            <a class="mp-back" href="/mahasiswa/riwayat.php">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                <span>Kembali ke Riwayat Pesanan</span>
+            </a>
             <nav class="mp-crumb" aria-label="Breadcrumb">
                 <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
                 <!-- Teks breadcrumb mengikuti Figma. "Kelola Pesanan" mengarah ke Riwayat Pesanan (daftar pesanan mahasiswa) -->
@@ -598,9 +605,9 @@ require __DIR__ . "/../includes/navbar.php";
                             </span>
                             <span class="mp-prod__name"><?= e($d["nama_merchandise"]) ?></span>
                         </div>
-                        <span role="cell" class="mp-num" data-label="Harga Satuan"><?= e(format_rupiah((float)$d["harga_satuan"])) ?></span>
-                        <span role="cell" class="mp-num" data-label="Jumlah"><?= (int)$d["jumlah"] ?></span>
-                        <span role="cell" class="mp-num" data-label="Subtotal"><?= e(format_rupiah((float)$d["subtotal"])) ?></span>
+                        <span role="cell" class="mp-num mp-num--price" data-label="Harga Satuan"><?= e(format_rupiah((float)$d["harga_satuan"])) ?></span>
+                        <span role="cell" class="mp-num mp-num--qty" data-label="Jumlah"><?= (int)$d["jumlah"] ?></span>
+                        <span role="cell" class="mp-num mp-num--sub" data-label="Subtotal"><?= e(format_rupiah((float)$d["subtotal"])) ?></span>
                     </div>
                 <?php endforeach; ?>
                 <!-- LOOPING ITEM PESANAN SELESAI DI SINI (endforeach) -->
@@ -637,7 +644,7 @@ require __DIR__ . "/../includes/navbar.php";
 
             <!-- AREA TOMBOL BAYAR (JANGAN HAPUS LOGIKA PHP): tampil bila $bisaBayar; link ke bayar.php + payment_url Midtrans -->
             <?php if ($bisaBayar): ?>
-                <div class="mp-aksi__blok">
+                <div class="mp-aksi__blok mp-aksi__blok--bayar">
                     <div class="mp-aksi__teks">
                         <p class="mp-aksi__lead">Pembayaran untuk pesanan ini belum selesai.</p>
                         <p class="mp-aksi__note">Pembayaran online (Midtrans) — selesaikan sebelum tautan kedaluwarsa.</p>
@@ -698,6 +705,24 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
             <?php endif; ?>
         </section>
+
+        <!-- ================= BILAH BAWAH BAYAR (khusus HP; di desktop disembunyikan lewat CSS) =================
+             Tampil dengan syarat yang sama dengan tombol Bayar di kartu Aksi ($bisaBayar). Hanya tampilan: link & label tombol sama. -->
+        <?php if ($bisaBayar): ?>
+            <?php
+            // Nominal yang ditagih sekarang (sama dengan perhitungan di bayar.php): DP = persen x total, tanpa DP = total, pelunasan = sisa tagihan
+            $nominalBayar = $statusPesanan === "Menunggu Pembayaran"
+                ? (float)$pesanan["total_harga"] * ((int)$pesanan["persentase_dp"] > 0 ? (int)$pesanan["persentase_dp"] / 100 : 1)
+                : $sisa;
+            ?>
+            <div class="mp-bar" role="group" aria-label="Pembayaran pesanan">
+                <div class="mp-bar__sum">
+                    <span class="mp-bar__label">Tagihan sekarang</span>
+                    <b class="mp-bar__amount"><?= e(format_rupiah($nominalBayar)) ?></b>
+                </div>
+                <a class="mp-btn mp-btn--bayar" href="/mahasiswa/bayar.php?id=<?= (int)$pesanan["id_pesanan"] ?>"><?= e($labelBayar) ?> &rarr;</a>
+            </div>
+        <?php endif; ?>
 
     <?php endif; ?>
 

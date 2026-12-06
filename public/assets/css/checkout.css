@@ -6,7 +6,8 @@
    Latar halaman = gambar global di body (style.css): JANGAN beri background pada .co.
 
    Daftar isi:  1. Token  2. Kepala halaman  3. Kartu dasar  4. Ringkasan Pesanan
-                5. Metode Pembayaran  6. Alamat Pengiriman  7. Tombol Buat Pesanan  8. Responsif
+                5. Metode Pembayaran  6. Alamat Pengiriman  7. Tombol Buat Pesanan
+                8. Komponen HP  9. Responsif sedang  10. HP & tablet (<= 900px)
    ========================================================= */
 
 /* ---------- 1. TOKEN & KERANGKA ---------- */
@@ -142,7 +143,11 @@
 
 @media (prefers-reduced-motion: reduce) { .co *, .co *::before, .co *::after { transition: none !important; } .co-card:hover, .co-submit:hover { transform: none; } }
 
-/* ---------- 8. RESPONSIF ---------- */
+/* ---------- 8. KOMPONEN KHUSUS HP (di desktop tidak membentuk kotak / disembunyikan) ---------- */
+.co-prod { display: contents; }                 /* pembungkus foto + nama produk; di desktop sel-selnya tetap menjadi item grid .co-grid */
+.co-actions__total { display: none; }            /* "Bayar sekarang" hanya tampil di bilah bawah HP (bagian 10) */
+
+/* ---------- 9. RESPONSIF (layar sedang) ---------- */
 @media (max-width: 1100px) {
   .co-grid { grid-template-columns: 6.2rem minmax(0, 1fr) 13rem 9rem 14rem; }
   .co-total__label { grid-column: 1 / 4; }
@@ -150,24 +155,140 @@
   .co-th--name, .co-cell--name { padding-left: 1.6rem; }
   .co-actions { padding-right: 2rem; }
 }
-@media (max-width: 760px) {
-  .co__inner { width: calc(100% - 2.4rem); }
-  .co-crumb, .co-head { padding-left: .4rem; }
-  .co-card__title { padding-left: 2rem; font-size: 1.9rem; }
-  .co-table { padding: 0 1.2rem 1.6rem; }
-  .co-thead { display: none; }                                   /* header kolom disembunyikan; label tampil di tiap sel */
-  .co-grid { grid-template-columns: 6.2rem minmax(0, 1fr); column-gap: 1.4rem; row-gap: .4rem; padding: 0 1rem; }
-  .co-row { padding-block: 1.4rem; }
-  .co-cell--photo { grid-row: 1 / span 4; }
-  .co-cell--name { grid-column: 2; padding-left: 0; }
-  .co-cell--price, .co-cell--qty, .co-cell--sub { grid-column: 2; display: flex; justify-content: space-between; gap: 1rem; text-align: left; font-size: 1.35rem; }
-  .co-cell[data-label]::before { content: attr(data-label); color: #50639A; font-weight: 400; }
-  .co-total { grid-template-columns: 1fr auto; padding: 0 1.6rem; }
-  .co-total__label, .co-total__value { grid-column: auto; padding: 0; }
-  .co-total__label { margin-right: 1.2rem; }
+
+/* ---------- 10. HP & TABLET (<= 900px) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan keranjang.css, produk-detail.css, riwayat.css).
+   rem = 12px di layar <= 900px (style.css), jadi 1.4rem = 16.8px.
+
+   Susunan HP (satu kolom):
+     [ chip krem: <- Kembali ke Keranjang + ikon + judul ]   <- latar global punya lingkaran navy di kiri atas; tanpa chip teksnya tenggelam
+     [ Ringkasan Pesanan ]       tiap produk = satu kartu kecil:
+          [foto]  Nama Produk
+          [foto]  KATEGORI
+          - - - - - - - - - - - - - - - - - -
+          Rp. harga  x 2              Rp. subtotal
+        [ TOTAL                       Rp. total ]
+     [ Metode Pembayaran ]       tiap opsi = satu kartu ketuk (>= 56px); yang dipilih berlatar kuning + bingkai oranye
+     [ Pengambilan (Self Pickup) ]
+     ==== bilah bawah (menempel di dasar layar) ====
+     Bayar sekarang  Rp. xxx          [ Buat Pesanan -> ]
+   Bilah bawah dibuat menempel (sticky) karena daftar produk bisa panjang: nominal dan tombol "Buat Pesanan" selalu terlihat tanpa menggulir.
+   Nominal di bilah ikut pilihan metode (Full = total, DP = 50%) lewat CSS :has(), tanpa JavaScript.
+   <form> membungkus Ringkasan sampai tombol (di checkout.php) supaya bilah bawah tetap menempel selama Ringkasan terlihat.
+   Area ketuk >= 44px. Header kolom tabel disembunyikan secara visual, tetap terbaca pembaca layar. */
+@media (max-width: 900px) {
+  .co {
+    --co-gut:    1rem;                     /* jarak isi halaman ke tepi layar (bilah bawah memakai nilai ini untuk melebar ke tepi) */
+    --co-price:  #D95F00;                  /* harga satuan: oranye lebih gelap agar terbaca di atas krem */
+    --co-ink2:   #50639A;                  /* teks sekunder (kontras 5,4:1 di atas krem) */
+    --co-chip:   #E3D3AE;                  /* garis kapsul/kartu kecil, sama dengan halaman lain */
+    --co-line-m: rgba(42, 69, 128, .22);   /* garis pemisah tipis */
+    --co-shadow-m: 0 .5rem 1.4rem rgba(20, 38, 77, .16);
+    min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
+  }
+  .co__inner { width: calc(100% - 2 * var(--co-gut)); padding: 1.8rem 0 3.6rem; }
+  .co .alert { margin: 0 0 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+
+  /* 10a. Kepala halaman: satu chip krem berisi navigasi + ikon + judul (pembungkus .co-top ada di checkout.php) */
+  .co-top { margin: 0 0 1.6rem; padding: .4rem 1.6rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--co-shadow-m); }
+  .co-crumb { gap: .6rem; margin: 0 0 1rem; padding: 0; border-bottom: 1px solid var(--co-line-m); }
+  .co-crumb__home { display: grid; place-items: center; flex: none; width: 4.4rem; height: 4.4rem; margin-left: -1.1rem; }     /* area ketuk 44px */
+  .co-crumb__home img { width: 2.2rem; height: 2.2rem; }
+  .co-back { min-height: 4.4rem; gap: .6rem; font-size: 1.2rem; font-weight: 700; }
+  .co-back svg { width: 1.6rem; height: 1.6rem; }
+  .co-back:hover svg { transform: none; }
+  .co-head { gap: 1.2rem; margin: 0; padding: 0; }
+  .co-head__icon { width: 4.8rem; height: 4.8rem; }
+  .co-head__icon img { width: 2.8rem; height: 2.8rem; }
+  .co-head__title { font-size: 1.9rem; }
+  .co-head__sub { margin-top: .3rem; color: var(--co-ink2); font-size: 1.15rem; line-height: 1.35; }
+
+  /* 10b. Kartu dasar */
+  .co-card { margin-bottom: 1.6rem; border-radius: 1.4rem; }
+  .co-card--kosong { padding: 2.2rem 1.8rem; font-size: 1.4rem; }
+  .co-card__title,
+  .co-card--bayar .co-card__title,
+  .co-card--alamat .co-card__title { height: auto; min-height: 5.2rem; gap: 1.1rem; padding: 1.2rem 1.6rem .4rem; font-size: 1.8rem; }
+  .co-ic--pkg  { width: 2.8rem; }
+  .co-ic--pay  { width: 2.9rem; }
+  .co-ic--home { width: 2.5rem; }
+
+  /* 10c. Ringkasan Pesanan: tiap produk jadi satu kartu kecil */
+  .co-table { padding: .4rem 1.2rem 1.4rem; }
+  .co-thead { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* tetap terbaca pembaca layar */
+  .co-row { display: flex; flex-wrap: wrap; align-items: baseline; margin: 0 0 1.1rem; padding: 1.2rem; border: 1px solid var(--co-chip); border-radius: 1.4rem; background: rgba(255, 255, 255, .7); }
+  .co-row + .co-row::before { display: none; }
+  .co-row:hover { background: rgba(255, 255, 255, .7); }
+  .co-prod { display: flex; flex: 0 0 100%; align-items: flex-start; gap: 1.2rem; margin-bottom: 1rem; padding-bottom: 1.1rem; border-bottom: 1px dashed var(--co-line-m); }
+  .co-cell--photo { flex: none; width: 7.2rem; height: 7.2rem; border-radius: 1rem; }
+  .co-row:hover .co-cell--photo img { transform: none; }
+  .co-cell--name { flex: 1 1 0; min-width: 0; padding: .2rem 0 0; font-size: 1.4rem; line-height: 1.3; overflow-wrap: break-word; }   /* nama utuh, tidak patah di tengah kata */
+  .co-cat { margin-top: .5rem; color: var(--co-ink2); font-size: 1.1rem; }
+
+  /* Harga satuan x jumlah di kiri, subtotal di kanan; bila tak muat (layar sempit / nominal besar) subtotal turun baris, tetap rata kanan */
+  .co-cell--price, .co-cell--qty, .co-cell--sub { font-size: 1.4rem; text-align: left; }
+  .co-cell--price { color: var(--co-price); }
+  .co-cell--qty { margin-left: .6rem; color: var(--co-ink2); font-weight: 700; }
+  .co-cell--qty::before { content: "\00d7"; margin-right: .3rem; }                       /* tanda kali */
+  .co-cell--sub { margin-left: auto; padding-left: 1rem; color: var(--co-title); font-size: 1.7rem; font-weight: 700; text-align: right; white-space: nowrap; }
+
+  .co-total { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; min-height: 5.2rem; margin-top: 0; padding: 0 1.6rem; border-radius: 1.4rem; }
+  .co-total__label { padding: 0; font-size: 1.3rem; }
+  .co-total__value { padding: 0; font-size: 1.9rem; white-space: nowrap; }
   .co-total__value::before { display: none; }
-  .co-addr { padding: 0 1.8rem 2.8rem; }
-  .co-select { flex-basis: 100%; }
-  .co-actions { padding-right: 0; margin-top: 2.4rem; }
-  .co-submit { width: 100%; min-width: 0; }
+
+  /* 10d. Metode Pembayaran: tiap opsi = kartu ketuk */
+  .co-opts { gap: 1rem; padding: .4rem 1.2rem 1.4rem; }
+  .co-opt__row { gap: 1.4rem; min-height: 5.6rem; padding: 1rem 1.4rem 1rem 1.2rem; border: 1px solid var(--co-chip); border-radius: 1.4rem; background: rgba(255, 255, 255, .7); font-size: 1.4rem; line-height: 1.35; }
+  .co-opt__row:hover { background: rgba(255, 255, 255, .7); }
+  .co-opt__input:checked + .co-opt__row { border-color: #FFB755; background: #FFF0CC; }
+  .co-opt__mark { width: 2.4rem; height: 2.4rem; border-width: .15rem; }
+  .co-opt__mark::after { width: 1.1rem; height: 1.1rem; }
+  .co-opt--check .co-opt__mark { border-radius: .6rem; }
+  .co-opt--check .co-opt__mark::after { width: 1.3rem; height: .7rem; border-left-width: .25rem; border-bottom-width: .25rem; }
+  .co-opt__note { color: var(--co-ink2); font-size: 1.2rem; line-height: 1.4; }
+
+  /* 10e. Pengambilan (Self Pickup) */
+  .co-addr { padding: .2rem 1.6rem 1.8rem; font-size: 1.4rem; line-height: 1.5; }
+  .co-addr p { margin: 0 0 .6rem; }
+  .co-hint { margin-top: .8rem; color: var(--co-ink2); font-size: 1.2rem; line-height: 1.45; }
+
+  /* 10f. Tombol Buat Pesanan -> bilah bawah yang menempel di dasar layar */
+  .co-actions { position: sticky; bottom: 0; z-index: 8; align-items: center; justify-content: space-between; gap: 1.2rem;
+                margin: 1.6rem calc(-1 * var(--co-gut)) 0; padding: 1.2rem calc(var(--co-gut) + .6rem) calc(1.2rem + env(safe-area-inset-bottom, 0px));
+                border-top: 1px solid var(--co-chip); border-radius: 1.6rem 1.6rem 0 0; background: var(--co-card); box-shadow: 0 -.4rem 1.6rem rgba(20, 38, 77, .2); }
+  .co-actions__total { display: flex; flex-direction: column; min-width: 0; }
+  .co-actions__label { color: var(--co-ink2); font-size: 1.2rem; font-weight: 500; }
+  .co-actions__now { color: var(--co-title); font-size: 2rem; line-height: 1.15; white-space: nowrap; }
+  .co-actions__now--dp { display: none; }
+  .co:has(#pay-dp:checked) .co-actions__now--full { display: none; }
+  .co:has(#pay-dp:checked) .co-actions__now--dp { display: block; }
+  .co-submit { flex: 1 1 15rem; justify-content: center; gap: 1rem; min-width: 0; height: 5rem; padding: 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; line-height: 1.15; }
+  .co-submit img { display: none; }                                                 /* ikon truk tak muat di tombol setengah lebar */
+  .co-submit svg { width: 2.2rem; height: 1.4rem; }
+  .co-submit:hover { transform: none; }
+}
+
+@media (min-width: 561px) and (max-width: 900px) {
+  /* Tablet portrait: isi tidak melebar sampai selebar layar */
+  .co { --co-gut: 2rem; }
+}
+
+@media (max-width: 360px) {
+  /* Layar 320-360px: nominal + tombol berebut tempat; panah disembunyikan dan nominal diperkecil sedikit */
+  .co-actions { gap: 1rem; }
+  .co-actions__now { font-size: 1.7rem; }
+  .co-submit { flex-basis: 11rem; padding: 0 .8rem; font-size: 1.35rem; }
+  .co-submit svg { display: none; }
+  .co-row { padding: 1.1rem; }
+  .co-cell--photo { width: 6.4rem; height: 6.4rem; }
+  .co-cell--sub { font-size: 1.6rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/sorot dimatikan */
+@media (hover: none) {
+  .co-card:hover { transform: none; box-shadow: var(--co-shadow); }
+  .co-submit:hover { transform: none; background: var(--co-orange); box-shadow: 0 .4rem 1rem rgba(255, 159, 28, .35); }
+  .co-submit:hover img { transform: none; }
+  .co-back:hover { color: inherit; }
 }
