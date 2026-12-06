@@ -23,7 +23,7 @@
 .rw-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon toga + judul ---------- */
-.rw-head { padding-left: 2.8rem; animation: rise .6s var(--rw-ease) both; }
+.rw-head { padding-left: 0; animation: rise .6s var(--rw-ease) both; }
 
 .rw-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; color: var(--d-title); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
 .rw-crumb img { width: 2.7rem; height: 2.7rem; }
