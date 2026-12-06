@@ -119,7 +119,7 @@
        nama produk (+N lainnya, N item)
        - - - - - - - - - - - - - - - - - - - - - - - -
        harga ....................................... [Detail]
-   - Dropdown filter status jadi deretan chip yang bisa digeser (satu ketukan, tanpa membuka menu).
+   - Filter status tetap berupa tombol oranye "Semua" + dropdown (sama seperti desktop), tepat di bawah kolom pencarian, jadi tidak perlu menggeser ke samping.
    - Pencarian: label disembunyikan secara visual (tetap terbaca pembaca layar), ikon kaca pembesar di dalam kolom.
    - "Hapus/Pulihkan Yang Dipilih" dipendekkan supaya muat sebaris dengan "Pilih Semua".
    - Checkbox pesanan yang belum boleh disembunyikan tidak ditampilkan (tooltip "title" tidak ada di layar sentuh).
@@ -130,7 +130,7 @@
 }
 
 @media (max-width: 900px) {
-  .dash-riwayat { --rw-pad: 1.4rem; }   /* padding samping kartu; juga dipakai chip filter supaya bisa menjorok sampai tepi kartu */
+  .dash-riwayat { --rw-pad: 1.4rem; }   /* padding samping kartu */
   .rw { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
 
   /* 8a. Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul */
@@ -160,21 +160,16 @@
   .dash-riwayat .pt-search__input { height: 4.8rem; padding: 0 1.4rem 0 4.4rem; border-radius: 1.2rem; font-size: 1.4rem;   /* >= 16px: iOS tidak memperbesar halaman saat kolom difokus */
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350639A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1.4rem center / 2.2rem; }
 
-  /* Dropdown -> chip. Tombol pemicu disembunyikan; daftar opsi tampil terus sebagai baris yang bisa digeser ke samping.
-     JS dropdown (pesanan-tools.js) tetap jalan apa adanya: klik opsi = ganti filter, aria-checked = chip terpilih. */
-  .dash-riwayat .pt-filter { width: auto; }
-  .dash-riwayat .pt-filter__btn { display: none; }
-  .dash-riwayat .pt-menu { position: relative; inset: auto; z-index: auto; display: flex; flex-wrap: nowrap; gap: .8rem; width: auto; min-width: 0; max-width: none;
-                           margin: 0 calc(-1 * var(--rw-pad)); padding: .2rem var(--rw-pad) .4rem; border: 0; border-radius: 0; background: none; box-shadow: none;
-                           opacity: 1; visibility: visible; transform: none; transition: none;
-                           overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .dash-riwayat .pt-menu::-webkit-scrollbar { display: none; }
-  .dash-riwayat .pt-menu__item { flex: none; justify-content: center; width: auto; min-height: 4.2rem; padding: 0 1.6rem; border: 1px solid var(--d-chip); border-radius: 99rem;
-                                 background: rgba(255, 255, 255, .8); color: var(--d-title); font-size: 1.35rem; font-weight: 500; }
-  .dash-riwayat .pt-menu__item::after { display: none; }   /* centang tidak perlu: chip terpilih sudah beda warna */
-  .dash-riwayat .pt-menu__item[aria-checked="true"],
-  .dash-riwayat .pt-menu__item[aria-checked="true"]:hover,
-  .dash-riwayat .pt-menu__item[aria-checked="true"]:focus-visible { border-color: var(--d-orange); background: var(--d-orange); color: var(--d-navy); font-weight: 700; }
+  /* Filter status: tombol oranye (ikon corong + label + panah) di bawah kolom pencarian; ketuk untuk membuka daftar status.
+     Markup & JS (pesanan-tools.js) sama dengan desktop; di sini hanya ukurannya dipasang untuk layar sentuh. Tombol selebar isinya dan rata kiri. */
+  .dash-riwayat .pt-filter { align-self: flex-start; width: auto; }
+  .dash-riwayat .pt-filter__btn { width: auto; min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }
+  .dash-riwayat .pt-filter__btn img { width: 2.6rem; height: 2.6rem; }
+  .dash-riwayat .pt-filter__caret { width: 1.3rem; height: 1.3rem; }
+
+  /* Daftar status: muncul tepat di bawah tombol, menempel di sisi kiri (desktop menempel di kanan), lebar mengikuti opsi terpanjang tapi tidak melewati layar. */
+  .dash-riwayat .pt-menu { left: 0; right: auto; width: max-content; min-width: 100%; max-width: calc(100vw - 5rem); transform-origin: top left; }
+  .dash-riwayat .pt-menu__item { min-height: 4.6rem; font-size: 1.45rem; white-space: normal; }   /* area ketuk >= 44px; teks boleh turun baris di HP sangat sempit */
 
   /* 8d. Pilih Semua + Hapus/Pulihkan Yang Dipilih */
   .dash-riwayat .pt-bar { flex-wrap: wrap; gap: .6rem 1.2rem; min-height: 0; margin-top: 1rem; }
