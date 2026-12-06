@@ -45,6 +45,8 @@
 .promo__card { position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 6476 / 2620;
                border-radius: calc(66 * var(--d)); background: #FFF6E0;
                box-shadow: 0 calc(20 * var(--d)) calc(60 * var(--d)) rgba(20, 38, 77, .14), 0 calc(4 * var(--d)) calc(14 * var(--d)) rgba(20, 38, 77, .08); }
+.promo__custom { display: block; width: 100%; height: 100%; }
+.promo__custom img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* --- 3a. Bentuk dekoratif latar (lingkaran sudut): mengambang naik-turun sangat pelan --- */
 .promo__deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }

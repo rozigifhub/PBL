@@ -185,7 +185,10 @@ require __DIR__ . "/../includes/navbar-admin.php";
     <div class="dash__inner">
 
         <h1 class="dash__title">Dashboard Admin</h1>
-        <p class="dash-greet">Selamat datang, <b><?= e($_SESSION["username"]) ?></b></p>
+        <p class="dash-greet" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <span>Selamat datang, <b><?= e($_SESSION["username"]) ?></b></span>
+            <a class="dash-btn" href="/admin/banner.php"><svg aria-hidden="true"><use href="#ic-kelola"/></svg>Kelola Foto Beranda</a>
+        </p>
 
         <!-- 1. Ringkasan toko (4 kartu statistik) -->
         <section class="dash-stats" aria-label="Ringkasan toko">

@@ -52,6 +52,22 @@ function foto_kartu_url(string $foto): string
         ? "/uploads/merchandise/" . $thumb
         : foto_url($foto);
 }
+
+/** URL foto beranda custom di uploads/beranda/ (cache-busting ?v=mtime), atau fallback default. */
+function foto_beranda_url(string $namaFile, string $default = ""): string
+{
+    $path = __DIR__ . "/uploads/beranda/" . $namaFile;
+    if (is_file($path)) {
+        return "/uploads/beranda/" . $namaFile . "?v=" . @filemtime($path);
+    }
+    return $default;
+}
+
+$bannerPenuhUrl = foto_beranda_url("banner.webp");
+$fotoPromoBaju  = foto_beranda_url("promo-baju.webp", "/assets/img/beranda/promo-baju.webp");
+$fotoPromoHoodie = foto_beranda_url("promo-hoodie.webp", "/assets/img/beranda/promo-hoodie.webp");
+$fotoPromoTas   = foto_beranda_url("promo-tas.webp", "/assets/img/beranda/promo-tas.webp");
+$preloadLcpUrl  = $bannerPenuhUrl !== "" ? $bannerPenuhUrl : $fotoPromoHoodie;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -65,7 +81,7 @@ function foto_kartu_url(string $foto): string
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Font judul banner (Poppins Bold, di-host sendiri) + gambar produk banner (LCP) -->
     <link rel="preload" href="/assets/fonts/poppins-bold-latin.woff" as="font" type="font/woff" crossorigin>
-    <link rel="preload" as="image" type="image/webp" href="/assets/img/beranda/promo-hoodie.webp" fetchpriority="high">
+    <link rel="preload" as="image" type="image/webp" href="<?= e($preloadLcpUrl) ?>" fetchpriority="high">
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/beranda.css?v=<?= @filemtime(__DIR__ . "/assets/css/beranda.css") ?>">
@@ -88,6 +104,11 @@ require __DIR__ . "/includes/navbar.php";
              badge, dan bentuk dekoratifnya bisa dianimasikan. Gaya & animasi: assets/css/beranda.css bagian 3. -->
         <section class="promo" aria-label="Promo diskon 20% untuk semua produk JTI Merch">
             <div class="promo__card">
+                <?php if ($bannerPenuhUrl !== ""): ?>
+                    <a class="promo__custom" href="<?= e($urlKatalog) ?>">
+                        <img src="<?= e($bannerPenuhUrl) ?>" alt="Banner Promo JTI Merch" fetchpriority="high" decoding="async">
+                    </a>
+                <?php else: ?>
 
                 <!-- Bentuk dekoratif latar: lingkaran sudut yang mengambang pelan -->
                 <div class="promo__deco" aria-hidden="true">
@@ -128,13 +149,13 @@ require __DIR__ . "/includes/navbar.php";
                         <span class="promo__spark promo__spark--3" aria-hidden="true"><img src="/assets/img/beranda/promo-percik.webp" width="275" height="268" alt=""></span>
 
                         <div class="promo__prod promo__prod--baju">
-                            <img src="/assets/img/beranda/promo-baju.webp" width="1483" height="1472" alt="Kaos putih berlogo JTI" fetchpriority="high" decoding="async">
+                            <img src="<?= e($fotoPromoBaju) ?>" width="1483" height="1472" alt="Kaos putih berlogo JTI" fetchpriority="high" decoding="async">
                         </div>
                         <div class="promo__prod promo__prod--hoodie">
-                            <img src="/assets/img/beranda/promo-hoodie.webp" width="1533" height="1509" alt="Hoodie navy berlogo JTI" fetchpriority="high" decoding="async">
+                            <img src="<?= e($fotoPromoHoodie) ?>" width="1533" height="1509" alt="Hoodie navy berlogo JTI" fetchpriority="high" decoding="async">
                         </div>
                         <div class="promo__prod promo__prod--tas">
-                            <img src="/assets/img/beranda/promo-tas.webp" width="1062" height="1050" alt="Tote bag krem berlogo JTI" decoding="async">
+                            <img src="<?= e($fotoPromoTas) ?>" width="1062" height="1050" alt="Tote bag krem berlogo JTI" decoding="async">
                         </div>
 
                         <div class="promo__badge" role="img" aria-label="Diskon 20%">
@@ -153,6 +174,7 @@ require __DIR__ . "/includes/navbar.php";
                     </ul>
 
                 </div>
+                <?php endif; ?>
             </div>
         </section>
 
