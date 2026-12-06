@@ -44,29 +44,31 @@ function send_reset_email(string $toEmail, string $username, string $resetLink):
         "textContent" => $body,
     ]);
 
-    $context = stream_context_create(["http" => [
-        "method"        => "POST",
-        "header"        => "accept: application/json\r\n"
-                         . "content-type: application/json\r\n"
-                         . "api-key: " . $_ENV["SMTP_PASS"] . "\r\n",
-        "content"       => $payload,
-        "timeout"       => 15,
-        "ignore_errors" => true,
-    ]]);
+    // Pakai cURL + paksa IPv4: file_get_contents() sering timeout di VPS
+    // saat mencoba alamat IPv6 (AAAA) Brevo yang tidak punya rute keluar.
+    $ch = curl_init("https://api.brevo.com/v3/smtp/email");
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_HTTPHEADER     => [
+            "accept: application/json",
+            "content-type: application/json",
+            "api-key: " . $_ENV["SMTP_PASS"],
+        ],
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT        => 15,
+    ]);
 
-    $response = @file_get_contents("https://api.brevo.com/v3/smtp/email", false, $context);
+    $response = curl_exec($ch);
+    $curlErr  = curl_error($ch);
+    $status   = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
     if ($response === false) {
-        error_log("Gagal kirim email reset: API Brevo tidak terjangkau.");
+        error_log("Gagal kirim email reset: API Brevo tidak terjangkau ({$curlErr}).");
         return false;
-    }
-
-    // Ambil kode HTTP dari response header terakhir
-    $status = 0;
-    foreach ($http_response_header ?? [] as $header) {
-        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $header, $m)) {
-            $status = (int)$m[1];
-        }
     }
 
     if ($status === 201) {
