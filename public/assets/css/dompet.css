@@ -39,7 +39,7 @@
 .dp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon dompet oranye + judul ---------- */
-.dp-crumb { display: flex; align-items: center; gap: 1.05rem; margin: 0 0 2.5rem; padding-left: 12.25rem; font-size: 1.5rem; font-weight: 400; text-transform: uppercase; }
+.dp-crumb { display: flex; align-items: center; gap: 1.05rem; margin: 0 0 2.5rem; padding-left: 2.45rem; font-size: 1.5rem; font-weight: 400; text-transform: uppercase; }
 .dp-crumb__home { display: block; flex: none; }
 .dp-crumb__home img { width: 1.9rem; height: 1.75rem; transition: transform .3s ease; }
 .dp-crumb__home:hover img { transform: scale(1.12); }
@@ -47,7 +47,7 @@
 .dp-crumb a:hover { color: var(--dp-orange-dk); }
 .dp-crumb__trail { margin: 0; }
 
-.dp-head { display: flex; align-items: center; gap: 2.7rem; margin: 0 0 1.65rem; padding-left: 10.8rem; }
+.dp-head { display: flex; align-items: center; gap: 2.7rem; margin: 0 0 1.65rem; padding-left: 1rem; }
 .dp-head__icon { flex: none; display: grid; place-items: center; width: 8.4rem; height: 8.4rem; border-radius: 50%; background: var(--dp-orange); }
 .dp-head__icon img { width: 5.2rem; height: 4.95rem; }
 .dp-head__title { margin: 0; padding-top: .6rem; font-size: 4.4rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
