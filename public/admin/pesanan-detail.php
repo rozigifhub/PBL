@@ -350,6 +350,11 @@ require __DIR__ . "/../includes/navbar-admin.php";
 
         <!-- ================= KEPALA HALAMAN: breadcrumb + ikon + judul ================= -->
         <header class="pd-head">
+            <!-- Khusus HP (di desktop disembunyikan): satu tautan kembali menggantikan breadcrumb 3 tingkat yang terlalu panjang untuk layar sempit -->
+            <a class="pd-back" href="/admin/pesanan.php">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                <span>Kembali ke Kelola Pesanan</span>
+            </a>
             <nav class="pd-crumb" aria-label="Breadcrumb">
                 <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
                 <span>

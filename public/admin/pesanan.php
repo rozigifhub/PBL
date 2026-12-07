@@ -249,7 +249,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                 <div class="alert alert--error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
 
-            <p>
+            <p class="po-toggle">
                 <?php if ($tampilArsip): ?>
                     <a href="<?= e(url_filter($statusFilter)) ?>">&larr; Kembali ke daftar aktif</a>
                 <?php else: ?>
@@ -307,7 +307,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                         </label>
                         <button type="submit" form="form-pt-bulk" class="pt-bulk" data-pt-bulk disabled>
                             <img src="/assets/img/icon-trash.png" alt="" width="40" height="40">
-                            <span><?= $tampilArsip ? "Pulihkan Yang Dipilih" : "Hapus Yang Dipilih" ?></span>
+                            <span><?= $tampilArsip ? "Pulihkan" : "Hapus" ?><span class="po-extra"> Yang Dipilih</span></span>
                         </button>
                     </div>
                     <p class="pt-note" data-pt-note role="status" hidden></p>

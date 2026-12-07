@@ -231,7 +231,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                         <td data-label="Jumlah" class="is-num">Rp <?= number_format((float)$w["jumlah"], 0, ",", ".") ?></td>
                                         <td data-label="Status">
                                             <div class="wd-stat">
-                                                <span class="wd-status"><?= e($w["status"]) ?></span>
+                                                <span class="wd-status wd-status--<?= ["Diproses" => "wait", "Selesai" => "done", "Ditolak" => "fail"][$w["status"]] ?? "off" ?>"><?= e($w["status"]) ?></span>
                                                 <?php if ($w["diproses_pada"]): ?>
                                                     <small class="wd-sub"><?= e(substr((string)$w["diproses_pada"], 0, 16)) ?><?= $w["admin_username"] ? " · " . e($w["admin_username"]) : "" ?></small>
                                                 <?php endif; ?>

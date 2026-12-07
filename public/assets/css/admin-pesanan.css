@@ -104,6 +104,20 @@
 .po-card .po-link:hover { color: var(--d-orange); }
 
 /* ---------- 7. RESPONSIF ---------- */
+.po-table tr[hidden] { display: none !important; }   /* baris yang disaring pencarian (juga di tampilan kartu mobile) */
+
+/* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan riwayat.css bagian 8, halaman mahasiswa):
+   - Kepala halaman jadi satu "chip" krem berisi breadcrumb + ikon + judul.
+   - Tiap pesanan jadi kartu ringkas (±215px), bukan daftar "label: nilai" (±370px):
+       [checkbox] #no + tanggal ................ badge status
+       nama pembeli (+ NIM)
+       12 item ............................. Bayar [badge]
+       - - - - - - - - - - - - - - - - - - - - - - - -
+       harga ................................ [Detail]
+   - Seluruh kartu bisa diketuk (tautan nomor pesanan diperluas, jadi tetap jalan tanpa JS); checkbox tetap bisa diketuk sendiri.
+   - Pencarian: label disembunyikan secara visual (tetap terbaca pembaca layar), ikon kaca pembesar di dalam kolom.
+   - "Hapus/Pulihkan Yang Dipilih" dipendekkan supaya muat sebaris dengan "Pilih Semua".
+   - Area ketuk >= 44px. Semua aturan pesanan-tools (pt-*) dibatasi ke .dash-pesanan, jadi halaman lain yang memakainya tidak terpengaruh. */
 @media (max-width: 1100px) {
   .po-head { padding-left: 0; }
   .po-crumb { margin-left: 0; }
@@ -111,30 +125,138 @@
 }
 
 @media (max-width: 900px) {
-  .po { width: calc(100% - 2rem); padding: 2.4rem 0 4rem; }
-  .po-crumb { font-size: 1.4rem; }
-  .po-title { gap: 1.6rem; }
-  .po-title__icon { width: 6rem; height: 6rem; }
-  .po-title__icon img { width: 3.6rem; height: 3.6rem; }
-  .po-title h1 { font-size: 2.6rem; }
-  .po-title p { font-size: 1.25rem; }
-  .po-card { margin-top: 2.4rem; padding: 2rem 1.6rem 2.6rem; }
+  .dash-pesanan { --po-pad: 1.4rem; }   /* padding samping kartu */
+  .po { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
 
-  /* Tabel menjadi kartu per pesanan (pola yang sama dengan dashboard) */
-  .po-table-wrap { overflow: visible; margin-top: 1.8rem; }
-  .po-table { min-width: 0; table-layout: auto; }
+  /* Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (latar global punya bentuk-bentuk besar yang menabrak teks di HP) */
+  .po-head { padding: .6rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .po-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
+  .po-crumb img { width: 2.2rem; height: 2.2rem; }
+  .po-crumb a { display: inline-block; padding: 1.2rem 0; }   /* tinggi ketuk lebih besar */
+  .po-title { gap: 1.2rem; }
+  .po-title > div { min-width: 0; }
+  .po-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .po-title__icon img { width: 3rem; height: 3rem; }
+  .po-title h1 { font-size: 1.9rem; }
+  .po-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; text-transform: none; }
+
+  /* Kartu utama */
+  .po-card { margin-top: 1.6rem; padding: 1.6rem var(--po-pad) 2.2rem; }
+  .po-card .alert { margin-bottom: 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+
+  /* "Lihat Arsip" / "Kembali ke daftar aktif": dari tautan teks jadi tombol */
+  .po-toggle { margin: 0 0 1.2rem; }
+  .po-toggle a { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
+                 background: rgba(255, 255, 255, .8); color: var(--d-title); font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+
+  /* Pencarian + filter status */
+  .dash-pesanan .pt-toolbar { gap: 1.2rem; }
+  .dash-pesanan .pt-search__label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); margin: -1px; white-space: nowrap; }
+  .dash-pesanan .pt-search__input { height: 4.8rem; padding: 0 1.4rem 0 4.4rem; border-radius: 1.2rem; font-size: 1.4rem; text-overflow: ellipsis;   /* >= 16px: iOS tidak memperbesar halaman saat kolom difokus */
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350639A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1.4rem center / 2.2rem; }
+
+  /* Filter status: tombol oranye (ikon corong + label + panah), selebar isinya dan rata kiri; ketuk untuk membuka daftar status (pola riwayat.css 8c) */
+  .dash-pesanan .pt-filter { align-self: flex-start; width: auto; }
+  .dash-pesanan .pt-filter__btn { width: auto; min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }
+  .dash-pesanan .pt-filter__btn img { width: 2.6rem; height: 2.6rem; }
+  .dash-pesanan .pt-filter__caret { width: 1.3rem; height: 1.3rem; }
+  /* Daftar status: muncul tepat di bawah tombol, menempel di sisi kiri, lebar mengikuti opsi terpanjang tapi tidak melewati layar */
+  .dash-pesanan .pt-menu { left: 0; right: auto; width: max-content; min-width: 100%; max-width: calc(100vw - 5rem); transform-origin: top left; }
+  .dash-pesanan .pt-menu__item { min-height: 4.6rem; font-size: 1.45rem; white-space: normal; }   /* area ketuk >= 44px; teks boleh turun baris di HP sangat sempit */
+
+  /* Pilih Semua + Hapus/Pulihkan Yang Dipilih */
+  .dash-pesanan .pt-bar { flex-wrap: wrap; gap: .6rem 1.2rem; min-height: 0; margin-top: 1rem; }
+  .dash-pesanan .pt-select { gap: 1.2rem; min-height: 4.4rem; font-size: 1.4rem; }
+  .dash-pesanan .pt-bulk { min-height: 4.4rem; padding: 0 1.4rem; font-size: 1.4rem; }
+  .dash-pesanan .pt-bulk:disabled { opacity: .45; }
+  .dash-pesanan .pt-bulk:not(:disabled) { border: 1px solid rgba(150, 56, 52, .35); background: rgba(150, 56, 52, .1); color: var(--pt-danger); }
+  .po-extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* " Yang Dipilih" disembunyikan secara visual, tetap dibaca pembaca layar */
+
+  /* Checkbox lebih besar (area ketuk ±46px). Keadaan "sebagian terpilih" (indeterminate) ditulis ulang karena ukurannya ikut berubah */
+  .dash-pesanan .pt-check { width: 2.2rem; height: 2.2rem; border-radius: .6rem; }
+  .dash-pesanan .pt-check::before { inset: -.9rem; }
+  .dash-pesanan .pt-check::after { width: 1.2rem; height: .65rem; }
+  .dash-pesanan .pt-check:indeterminate::after { width: 1.1rem; height: 0; border-left: 0; }
+
+  /* Tabel -> kartu per pesanan. Markup tetap <table> (judul kolom tetap terbaca pembaca layar);
+     penempatan sel memakai data-label yang sudah ada di pesanan.php. */
+  .po-table-wrap { overflow: visible; margin-top: 1.4rem; }
+  .po-table { min-width: 0; table-layout: auto; font-size: 1.4rem; }
   .po-table colgroup { display: none; }
   .po-table thead, .po-table thead tr, .po-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* judul kolom disembunyikan secara visual, tetap terbaca pembaca layar */
-  .po-table, .po-table tbody, .po-table tr, .po-table td { display: block; }
-  .po-table tbody tr { padding: 1.2rem 0; border-bottom: .2rem solid var(--po-line); }
-  .po-table tbody tr:hover { background: none; }
-  .po-table td, .po-table td.is-left, .po-table td.is-right { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem;
-                                                                padding: .7rem 0; border: 0; text-align: right; }
-  .po-table td::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .po-who { text-align: right; }
+  .po-table, .po-table tbody, .po-table td { display: block; }
+  .po-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom */
+
+  .po-table tbody tr,
+  .po-table tbody tr:hover { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .5rem 0; padding: 1.3rem 1.4rem 1.2rem;
+                             border: 1px solid var(--d-line); border-radius: 1.4rem; background: rgba(255, 255, 255, .66); transform: none; }
+  .po-table tbody tr.is-selected,
+  .po-table tbody tr.is-selected:hover { border-color: var(--d-orange); background: #FFF0CC; }
+  .po-table td,
+  .po-table td.is-left,
+  .po-table td.is-right { min-width: 0; padding: 0; border: 0; text-align: left; }
+  .po-table td::before { display: none; }
+
+  /* Baris 1-2: [checkbox] no. pesanan + tanggal | badge status */
+  .po-table td.pt-td-check { position: relative; z-index: 2; display: flex; grid-row: 1; grid-column: 1; align-self: center; margin-right: 1.2rem; }   /* z-index: di atas tautan yang diperluas */
+  .po-table td[data-label="No Pesanan"] { grid-row: 1; grid-column: 2; align-self: center; font-size: 1.8rem; line-height: 1.2; }
+  .po-no { padding: .2rem 0; }
   .po-table tbody tr:hover .po-no { transform: none; }
+  /* Tautan nomor pesanan diperluas menutupi seluruh kartu: seluruh kartu bisa diketuk, dan tetap berfungsi tanpa JS */
+  .po-no::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 1.4rem; }
+  .po-no:focus-visible { outline: 0; }
+  .po-no:focus-visible::after { outline: .25rem solid var(--d-navy); outline-offset: -.25rem; }
+  .po-table td[data-label="Tanggal"] { grid-row: 2; grid-column: 2; color: var(--d-muted); font-size: 1.2rem; white-space: nowrap; }   /* "2026-12-03 14:22" tidak boleh putus */
+  .po-table td[data-label="Status Pesanan"] { grid-row: 1 / span 2; grid-column: 3; justify-self: end; }
+  .po-badge { max-width: 12rem; gap: .6rem; padding: .45rem 1.1rem .45rem 1rem; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-align: left; white-space: normal; }   /* status panjang boleh 2 baris daripada menabrak nomor pesanan */
+  .po-badge svg { width: 1.6rem; height: 1.6rem; }
+  .po-table tbody tr:hover .po-badge { transform: none; box-shadow: none; }
+
+  /* Baris 3: nama pembeli + NIM */
+  .po-table td[data-label="Pembeli"] { grid-row: 3; grid-column: 1 / -1; margin-top: .6rem; font-size: 1.5rem; font-weight: 600; }
+  .po-nim { margin-top: .3rem; font-size: 1.15rem; }
+
+  /* Baris 4: jumlah item (kiri) + status pembayaran (kanan) */
+  .po-table td[data-label="Item"] { grid-row: 4; grid-column: 1 / 3; align-self: center; margin-top: .3rem; color: var(--d-muted); font-size: 1.25rem; white-space: nowrap; }
+  .po-table td[data-label="Item"]::after { content: " item"; }
+  .po-table td[data-label="Pembayaran"] { grid-row: 4; grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .7rem; margin-top: .3rem; }
+  .po-table td[data-label="Pembayaran"]::before { display: inline; content: "Bayar"; color: var(--d-muted); font-size: 1.15rem; font-weight: 700; }
+
+  /* Baris 5: harga (kiri) + penanda "Detail" (kanan), dipisah garis putus-putus. Harga membentang selebar kartu (garisnya). */
+  .po-table td[data-label="Harga"] { display: flex; align-items: center; justify-content: space-between; gap: 1rem; grid-row: 5; grid-column: 1 / -1; margin-top: .5rem; padding-top: 1.1rem;
+                                     border-top: 1px dashed var(--d-line); font-size: clamp(1.6rem, 5.6vw, 1.9rem); font-weight: 700; }
+  .po-table td[data-label="Harga"]::after { content: "Detail"; content: "Detail" / ""; flex: none; display: inline-flex; align-items: center; min-height: 4rem; padding: 0 1.8rem; border-radius: .8rem;
+                                            background: var(--d-orange); color: var(--d-navy); font-size: 1.35rem; font-weight: 700; }
+
+  .po-card .dash-empty { margin-top: 1.4rem; padding: 2.2rem 1.4rem; }
 }
 
 @media (max-width: 560px) {
-  .po-title h1 { font-size: 2.2rem; }
+  .po-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .dash-pesanan { --po-pad: 1.1rem; }
+  .po-head { padding: .4rem 1.2rem 1.2rem; }
+  .po-table tbody tr,
+  .po-table tbody tr:hover { padding: 1.2rem 1.2rem 1.1rem; }
+}
+
+@media (max-width: 380px) {
+  /* Layar sempit: badge status hanya di baris 1 (lebih kecil) dan tanggal melebar ke bawahnya, supaya tidak menabrak nomor pesanan */
+  .po-table td[data-label="Status Pesanan"] { grid-row: 1; }
+  .po-table td[data-label="Tanggal"] { grid-column: 2 / -1; }
+  .po-badge { max-width: 11rem; }
+}
+
+@media (max-width: 340px) {
+  .po-title__icon { width: 4.2rem; height: 4.2rem; }
+  .po-table td[data-label="Harga"] { font-size: 1.5rem; }
+  .po-table td[data-label="Harga"]::after { padding: 0 1.4rem; }   /* nominal besar ("Rp. 12.500.000") + penanda Detail harus muat di kartu ±210px */
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek sorot dimatikan; ketukan diberi umpan balik lewat :active */
+@media (hover: none) {
+  .po-table tbody tr:active { background: rgba(255, 235, 188, .8); }
+  .po-card .po-link:hover { color: var(--d-title); }
 }

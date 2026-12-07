@@ -208,7 +208,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                     ? ' data-count="' . $angka . '"' . ($k["uang"] ? ' data-prefix="Rp "' : "")
                     : "";
                 ?>
-                <div class="dash-stat" style="--i:<?= (int)$i ?>">
+                <div class="dash-stat<?= $k["uang"] ? " dash-stat--money" : "" ?>" style="--i:<?= (int)$i ?>">
                     <img class="dash-stat__icon" src="/assets/img/<?= e($k["ikon"]) ?>" alt="" width="113" height="113">
                     <div class="dash-stat__body">
                         <span class="dash-stat__label"><?= e($k["label"]) ?></span>

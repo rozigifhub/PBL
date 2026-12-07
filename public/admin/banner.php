@@ -124,7 +124,7 @@ $bannerPenuhAktif = is_file($dirUpload . "/banner.webp");
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-kategori.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-kategori.css") ?>">
     <style>
-        .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-top: 16px; }
+        .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 18px; margin-top: 16px; }
         .bn-item { background: #fffdf8; border: 1px solid #eadcc6; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
         .bn-item--full { grid-column: 1 / -1; }
         .bn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

@@ -86,6 +86,16 @@
 .lg-pager a:hover { color: var(--d-orange); }
 
 /* ---------- 8. RESPONSIF ---------- */
+.lg-table tr[hidden] { display: none !important; }
+
+/* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan halaman mahasiswa):
+   - Kepala halaman jadi chip krem. Filter objek: tombol oranye rata kiri, jumlah catatan di sebelahnya.
+   - Tiap catatan log jadi kartu ringkas:
+       2026-12-07 06:05:11 ............... [Ubah]
+       superadmin_jti ........... Pesanan #1042
+       Detail aktivitas (boleh beberapa baris)
+       IP: 103.28.12.5
+   - Tombol halaman (Lebih baru / Lebih lama) berukuran >= 44px. */
 @media (max-width: 1100px) {
   .lg-head { padding-left: 0; }
   .lg-crumb { margin-left: 0; }
@@ -93,32 +103,83 @@
 }
 
 @media (max-width: 900px) {
-  .lg { width: calc(100% - 2rem); padding: 2.4rem 0 4rem; }
-  .lg-crumb { font-size: 1.3rem; }
-  .lg-title { gap: 1.4rem; }
-  .lg-title__icon { width: 6rem; height: 6rem; }
-  .lg-title__icon svg { width: 3.4rem; height: 3.4rem; }
-  .lg-title h1 { font-size: 2.2rem; }
-  .lg-title p { font-size: 1rem; }
-  .lg-card { margin-top: 2.4rem; padding: 2rem 1.6rem 2.6rem; }
+  .lg { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
 
-  .lg .pt-filter { width: 100%; }
-  .lg .pt-filter__btn { width: 100%; height: 5rem; font-size: 1.8rem; }
-  .lg .pt-menu { left: 0; right: 0; width: auto; max-width: none; }
+  /* Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (latar global punya bentuk-bentuk besar yang menabrak teks di HP) */
+  .lg-head { padding: .6rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .lg-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
+  .lg-crumb img { width: 2.2rem; height: 2.2rem; }
+  .lg-crumb a { display: inline-block; padding: 1.2rem 0; }   /* tinggi ketuk lebih besar */
+  .lg-title { gap: 1.2rem; }
+  .lg-title > div { min-width: 0; }
+  .lg-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .lg-title__icon img { width: 2.8rem; height: 2.8rem; }
+  .lg-title h1 { font-size: 1.9rem; }
+  .lg-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; text-transform: none; }
 
-  /* Tabel menjadi kartu per permintaan (pola yang sama dengan Kelola Pesanan) */
-  .lg-table-wrap { overflow: visible; margin-top: 1.8rem; }
-  .lg-table { min-width: 0; table-layout: auto; }
+  .lg-title__icon svg { width: 2.8rem; height: 2.8rem; }
+
+  /* Kartu utama */
+  .lg-card { margin-top: 1.6rem; padding: 1.6rem 1.4rem 2.2rem; border-radius: 1.6rem; }
+  .lg-card .alert { margin-bottom: 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+  .lg-card .dash-empty { margin-top: 1.4rem; padding: 2.2rem 1.4rem; }
+
+  .lg-toolbar { gap: 1rem 1.6rem; }
+  .lg-count { font-size: 1.3rem; }
+  /* Filter status: tombol oranye (ikon corong + label + panah), selebar isinya dan rata kiri; ketuk untuk membuka daftar status (pola riwayat.css 8c) */
+  .lg .pt-filter { align-self: flex-start; width: auto; }
+  .lg .pt-filter__btn { width: auto; min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }
+  .lg .pt-filter__btn img { width: 2.6rem; height: 2.6rem; }
+  .lg .pt-filter__caret { width: 1.3rem; height: 1.3rem; }
+  /* Daftar status: muncul tepat di bawah tombol, menempel di sisi kiri, lebar mengikuti opsi terpanjang tapi tidak melewati layar */
+  .lg .pt-menu { left: 0; right: auto; width: max-content; min-width: 100%; max-width: calc(100vw - 5rem); transform-origin: top left; }
+  .lg .pt-menu__item { min-height: 4.6rem; font-size: 1.45rem; white-space: normal; }   /* area ketuk >= 44px; teks boleh turun baris di HP sangat sempit */
+
+  /* Tabel -> kartu. Markup tetap <table>; penempatan sel memakai data-label yang sudah ada di log.php. */
+  .lg-table-wrap { overflow: visible; margin-top: 1.4rem; }
+  .lg-table { min-width: 0; table-layout: auto; font-size: 1.4rem; }
   .lg-table colgroup { display: none; }
   .lg-table thead, .lg-table thead tr, .lg-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* judul kolom disembunyikan secara visual, tetap terbaca pembaca layar */
-  .lg-table, .lg-table tbody, .lg-table tr, .lg-table td { display: block; }
-  .lg-table tbody tr { padding: 1.2rem 0; border-bottom: .2rem solid var(--lg-line); }
-  .lg-table tbody tr:hover { background: none; }
-  .lg-table td { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: .7rem 0; border: 0; text-align: right; }
-  .lg-table td::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .lg-table td.is-left { text-align: right; }
-  }
+  .lg-table, .lg-table tbody, .lg-table td { display: block; }
+  .lg-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom */
+
+  .lg-table tbody tr,
+  .lg-table tbody tr:hover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem 1rem; padding: 1.3rem 1.4rem 1.2rem;
+                             border: 1px solid var(--d-line); border-radius: 1.4rem; background: rgba(255, 255, 255, .66); }
+  .lg-table td,
+  .lg-table .is-num,
+  .lg-table td.is-left { min-width: 0; padding: 0; border: 0; text-align: left; }
+
+  .lg-table td[data-label="Waktu"] { grid-row: 1; grid-column: 1; align-self: center; color: var(--d-muted); font-size: 1.2rem; white-space: nowrap; }
+  .lg-table td[data-label="Aksi"] { grid-row: 1; grid-column: 2; justify-self: end; padding: .3rem 1.2rem; border-radius: 99px; background: var(--d-head); font-size: 1.25rem; line-height: 1.25; }
+  .lg-table td[data-label="Admin"] { grid-row: 2; grid-column: 1; margin-top: .4rem; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+  .lg-table td[data-label="Objek"] { grid-row: 2; grid-column: 2; justify-self: end; margin-top: .4rem; font-size: 1.35rem; text-align: right; }
+  .lg-table td[data-label="Detail"] { grid-row: 3; grid-column: 1 / -1; margin-top: .3rem; padding-top: 1rem; border-top: 1px dashed var(--d-line); font-size: 1.4rem; line-height: 1.45; }
+  .lg-table td[data-label="IP"] { grid-row: 4; grid-column: 1 / -1; color: var(--d-muted); font-size: 1.15rem; overflow-wrap: anywhere; }
+  .lg-table td[data-label="IP"]::before { content: "IP: "; font-weight: 700; }
+  .lg-link { display: inline-flex; align-items: center; min-width: 4.4rem; min-height: 4.4rem; margin-left: 0; }   /* tautan #ID: tinggi ketuk >= 44px */
+
+  .lg-pager { flex-wrap: wrap; gap: 1rem 1.2rem; margin-top: 2rem; font-size: 1.35rem; }
+  .lg-pager a { display: inline-flex; align-items: center; min-height: 4.4rem; padding: 0 1.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
+                  background: rgba(255, 255, 255, .8); text-decoration: none; }
+}
 
 @media (max-width: 560px) {
-  .lg-title h1 { font-size: 1.9rem; }
+  .lg-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .lg-head { padding: .4rem 1.2rem 1.2rem; }
+  .lg-card { padding: 1.4rem 1.1rem 2rem; }
+  .lg-table tbody tr,
+  .lg-table tbody tr:hover { padding: 1.2rem 1.2rem 1.1rem; }
+}
+
+@media (max-width: 340px) {
+  .lg-title__icon { width: 4.2rem; height: 4.2rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek sorot dimatikan */
+@media (hover: none) {
+  .lg-link:hover, .lg-pager a:hover { color: var(--d-title); }
 }

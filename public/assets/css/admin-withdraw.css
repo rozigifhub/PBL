@@ -117,6 +117,21 @@
 .wd-pager a:hover { color: var(--d-orange); }
 
 /* ---------- 8. RESPONSIF ---------- */
+.wd-table tr[hidden] { display: none !important; }
+
+/* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan riwayat.css bagian 8, halaman mahasiswa):
+   - Kepala halaman jadi chip krem. Filter status: tombol oranye rata kiri.
+   - Tiap permintaan withdraw jadi kartu ringkas:
+       #31 ................................ [Diproses]
+       2026-12-06 14:22
+       Nama Mahasiswa
+       NIM · username
+       Transfer ke: BCA 123... (boleh turun baris)
+       - - - - - - - - - - - - - - - - - - - - - - -
+       Rp 1.250.000
+       [ catatan / alasan tolak          ]
+       [  Selesai  ] [   Tolak   ]                    (tombol sama lebar, tinggi >= 46px)
+   - Kolom catatan: font >= 16px (iOS tidak memperbesar halaman saat kolom difokus). */
 @media (max-width: 1100px) {
   .wd-head { padding-left: 0; }
   .wd-crumb { margin-left: 0; }
@@ -124,34 +139,103 @@
 }
 
 @media (max-width: 900px) {
-  .wd { width: calc(100% - 2rem); padding: 2.4rem 0 4rem; }
-  .wd-crumb { font-size: 1.3rem; }
-  .wd-title { gap: 1.4rem; }
-  .wd-title__icon { width: 6rem; height: 6rem; }
-  .wd-title__icon img { width: 3.6rem; height: 3.6rem; }
-  .wd-title h1 { font-size: 2.2rem; }
-  .wd-title p { font-size: 1rem; }
-  .wd-card { margin-top: 2.4rem; padding: 2rem 1.6rem 2.6rem; }
+  .wd { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
 
-  .wd .pt-filter { width: 100%; }
-  .wd .pt-filter__btn { width: 100%; height: 5rem; font-size: 1.8rem; }
-  .wd .pt-menu { left: 0; right: 0; width: auto; max-width: none; }
+  /* Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (latar global punya bentuk-bentuk besar yang menabrak teks di HP) */
+  .wd-head { padding: .6rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .wd-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
+  .wd-crumb img { width: 2.2rem; height: 2.2rem; }
+  .wd-crumb a { display: inline-block; padding: 1.2rem 0; }   /* tinggi ketuk lebih besar */
+  .wd-title { gap: 1.2rem; }
+  .wd-title > div { min-width: 0; }
+  .wd-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .wd-title__icon img { width: 3rem; height: 3rem; }
+  .wd-title h1 { font-size: 1.9rem; }
+  .wd-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; text-transform: none; }
 
-  /* Tabel menjadi kartu per permintaan (pola yang sama dengan Kelola Pesanan) */
-  .wd-table-wrap { overflow: visible; margin-top: 1.8rem; }
-  .wd-table { min-width: 0; table-layout: auto; }
+  /* Kartu utama */
+  .wd-card { margin-top: 1.6rem; padding: 1.6rem 1.4rem 2.2rem; border-radius: 1.6rem; }
+  .wd-card .alert { margin-bottom: 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+  .wd-card .dash-empty { margin-top: 1.4rem; padding: 2.2rem 1.4rem; }
+
+  /* Filter status: tombol oranye (ikon corong + label + panah), selebar isinya dan rata kiri; ketuk untuk membuka daftar status (pola riwayat.css 8c) */
+  .wd .pt-filter { align-self: flex-start; width: auto; }
+  .wd .pt-filter__btn { width: auto; min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }
+  .wd .pt-filter__btn img { width: 2.6rem; height: 2.6rem; }
+  .wd .pt-filter__caret { width: 1.3rem; height: 1.3rem; }
+  /* Daftar status: muncul tepat di bawah tombol, menempel di sisi kiri, lebar mengikuti opsi terpanjang tapi tidak melewati layar */
+  .wd .pt-menu { left: 0; right: auto; width: max-content; min-width: 100%; max-width: calc(100vw - 5rem); transform-origin: top left; }
+  .wd .pt-menu__item { min-height: 4.6rem; font-size: 1.45rem; white-space: normal; }   /* area ketuk >= 44px; teks boleh turun baris di HP sangat sempit */
+
+  /* Tabel -> kartu. Markup tetap <table>; penempatan sel memakai data-label yang sudah ada di withdraw.php. */
+  .wd-table-wrap { overflow: visible; margin-top: 1.4rem; }
+  .wd-table { min-width: 0; table-layout: auto; font-size: 1.4rem; }
   .wd-table colgroup { display: none; }
   .wd-table thead, .wd-table thead tr, .wd-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* judul kolom disembunyikan secara visual, tetap terbaca pembaca layar */
-  .wd-table, .wd-table tbody, .wd-table tr, .wd-table td { display: block; }
-  .wd-table tbody tr { padding: 1.2rem 0; border-bottom: .2rem solid var(--wd-line); }
-  .wd-table tbody tr:hover { background: none; }
-  .wd-table td { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: .7rem 0; border: 0; text-align: right; }
-  .wd-table td::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .wd-who, .wd-stat { text-align: right; }
-  .wd-form { flex: 1 1 auto; max-width: none; margin: 0; }
-  .wd-form__btns { justify-content: flex-end; }
+  .wd-table, .wd-table tbody, .wd-table td { display: block; }
+  .wd-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom */
+
+  .wd-table tbody tr,
+  .wd-table tbody tr:hover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem 1rem; padding: 1.3rem 1.4rem 1.4rem;
+                             border: 1px solid var(--d-line); border-radius: 1.4rem; background: rgba(255, 255, 255, .66); }
+  .wd-table td,
+  .wd-table .is-num { min-width: 0; padding: 0; border: 0; text-align: left; }
+
+  /* Baris 1: #ID (kiri) + status (kanan). Sel lain mengalir ke bawahnya sesuai urutan markup, masing-masing selebar kartu. */
+  .wd-table td[data-label="ID"] { grid-row: 1; grid-column: 1; align-self: center; font-size: 1.8rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .wd-table td[data-label="ID"]::before { content: "#"; }
+  .wd-table td[data-label="Status"] { grid-row: 1; grid-column: 2; justify-self: end; max-width: 19rem; text-align: right; }
+  .wd-table td[data-label="Tanggal"] { grid-column: 1 / -1; color: var(--d-muted); font-size: 1.2rem; white-space: nowrap; }   /* "2026-12-06 14:22" tidak boleh putus */
+  .wd-table td[data-label="Nama"] { grid-column: 1 / -1; margin-top: .6rem; font-size: 1.5rem; font-weight: 600; }
+  .wd-table td[data-label="Jumlah"] { grid-column: 1 / -1; margin-top: .5rem; padding-top: 1.1rem; border-top: 1px dashed var(--d-line);
+                                      font-size: clamp(1.7rem, 5.6vw, 2rem); font-weight: 700; }
+  .wd-table td[data-label="Aksi/Catatan"] { grid-column: 1 / -1; margin-top: .3rem; }
+
+  .wd-sub { margin-top: .3rem; font-size: 1.15rem; }
+  .wd-dest { margin-top: .5rem; font-size: 1.3rem; line-height: 1.4; }
+  .wd-stat .wd-sub { margin-top: .5rem; }
+  .wd-status { display: inline-block; padding: .35rem 1.2rem; border-radius: 99px; background: #E4E1DA; color: #4A4A4A; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+  .wd-status--wait { background: #FFD9A0; color: #7A3E00; }
+  .wd-status--done { background: #ACFAC4; color: #14702F; }
+  .wd-status--fail { background: #FFC9C4; color: #8F1F1B; }
+  .wd-catatan { color: var(--d-muted); font-size: 1.3rem; line-height: 1.4; }
+  .wd-catatan::before { content: "Catatan: "; font-weight: 700; }
+
+  /* Form Selesai / Tolak */
+  .wd-form { max-width: none; margin: 0; gap: 1rem; }
+  .wd-note { height: 4.6rem; padding: 0 1.4rem; border-radius: 1.1rem; background: #fff; font-size: 1.5rem; }
+  .wd-form__btns { gap: 1rem; }
+  .wd-btn { flex: 1 1 0; min-width: 0; height: 4.6rem; padding: 0 1rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 700; }
+
+  .wd-pager { flex-wrap: wrap; gap: 1rem 1.2rem; margin-top: 2rem; font-size: 1.35rem; }
+  .wd-pager a { display: inline-flex; align-items: center; min-height: 4.4rem; padding: 0 1.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
+                  background: rgba(255, 255, 255, .8); text-decoration: none; }
 }
 
 @media (max-width: 560px) {
-  .wd-title h1 { font-size: 1.9rem; }
+  .wd-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .wd-head { padding: .4rem 1.2rem 1.2rem; }
+  .wd-card { padding: 1.4rem 1.1rem 2rem; }
+  .wd-table tbody tr,
+  .wd-table tbody tr:hover { padding: 1.2rem 1.2rem 1.3rem; }
+}
+
+@media (max-width: 380px) {
+  .wd-table td[data-label="Status"] { max-width: 14rem; }   /* info "tanggal · admin" boleh turun baris agar kolom #ID tidak terdesak */
+}
+
+@media (max-width: 340px) {
+  .wd-title__icon { width: 4.2rem; height: 4.2rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat dimatikan (warna & bayangan asli dikembalikan) */
+@media (hover: none) {
+  .wd-note:hover { background: #fff; }
+  .wd-btn--ok:hover, .wd-btn--ok:focus-visible { background: var(--d-orange); border-color: var(--d-orange); box-shadow: none; transform: none; }
+  .wd-btn--no:hover, .wd-btn--no:focus-visible { border-color: var(--d-orange); background: transparent; color: var(--wd-tolak); transform: none; }
+  .wd-btn:active { transform: scale(.97); }
+  .wd-pager a:hover { color: var(--d-title); }
 }
