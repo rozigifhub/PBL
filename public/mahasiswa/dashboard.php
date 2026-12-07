@@ -82,7 +82,7 @@ $kelasStatus = [
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-mhs">
 <?php
 $mhsActive = "dashboard";
 require __DIR__ . "/../includes/navbar.php";

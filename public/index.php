@@ -87,7 +87,7 @@ $preloadLcpUrl  = $bannerPenuhUrl !== "" ? $bannerPenuhUrl : $fotoPromoHoodie;
     <link rel="stylesheet" href="/assets/css/beranda.css?v=<?= @filemtime(__DIR__ . "/assets/css/beranda.css") ?>">
     <script src="/assets/js/beranda.js?v=<?= @filemtime(__DIR__ . "/assets/js/beranda.js") ?>" defer></script>
 </head>
-<body class="page-beranda">
+<body class="page-beranda bg-mhs">
 <?php
 // Navbar global (sama dengan semua halaman lain): menu lengkap + LOGIN untuk tamu.
 $mhsActive = "beranda";

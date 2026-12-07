@@ -351,7 +351,7 @@ if ($pesanan !== false) {
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-detail.css") ?>">
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "pesanan";
 require __DIR__ . "/../includes/navbar.php";

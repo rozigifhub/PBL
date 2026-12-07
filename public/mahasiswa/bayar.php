@@ -76,7 +76,7 @@ if ($saldo > 0 && $_SERVER["REQUEST_METHOD"] !== "POST") {
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/bayar.css?v=<?= @filemtime(__DIR__ . "/../assets/css/bayar.css") ?>">
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "";
 require __DIR__ . "/../includes/navbar.php";

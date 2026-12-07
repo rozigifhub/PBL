@@ -54,6 +54,15 @@ body {
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
                  background: #FDF9F1 url('../img/bg-global.webp') center center / cover no-repeat; }
 }
+/* LATAR KHUSUS AKUN MAHASISWA: gambar baru (Group 8606 (1).png -> assets/img/bg-mahasiswa.webp).
+   Aktif hanya bila <body> punya class `bg-mhs` (dipasang di index.php + semua halaman mahasiswa/*.php).
+   Halaman Admin, Login, Register, Lupa Password tidak diubah: tetap memakai bg-global.webp di atas.
+   Untuk kembali ke latar lama, cukup hapus blok ini. */
+body.bg-mhs { background-image: url('../img/bg-mahasiswa.webp'); }
+@supports (-webkit-touch-callout: none) {
+  body.bg-mhs { background-image: none; }
+  body.bg-mhs::before { background: #FDF9F1 url('../img/bg-mahasiswa.webp') center center / cover no-repeat; }
+}
 a { color: inherit; }
 img { display: block; }
 

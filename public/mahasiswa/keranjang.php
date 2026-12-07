@@ -293,7 +293,7 @@ $flash = take_flash();
     <link rel="stylesheet" href="/assets/css/keranjang.css?v=<?= @filemtime(__DIR__ . "/../assets/css/keranjang.css") ?>">
     <script src="/assets/js/keranjang.js?v=<?= @filemtime(__DIR__ . "/../assets/js/keranjang.js") ?>" defer></script>
 </head>
-<body class="page-keranjang">
+<body class="page-keranjang bg-mhs">
 <?php
 $mhsActive = "keranjang";
 require __DIR__ . "/../includes/navbar.php";

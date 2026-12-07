@@ -144,7 +144,7 @@ $kelasBadge = [
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/riwayat.js?v=<?= @filemtime(__DIR__ . "/../assets/js/riwayat.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-mhs">
 <?php
 $mhsActive = "pesanan";
 require __DIR__ . "/../includes/navbar.php";

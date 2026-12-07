@@ -83,7 +83,7 @@ function foto_thumb_url(string $foto): string
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <script src="/assets/js/katalog.js" defer></script>
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "produk";
 require __DIR__ . "/../includes/navbar.php";

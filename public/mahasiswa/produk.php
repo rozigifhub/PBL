@@ -142,7 +142,7 @@ $formAttr = ($produk !== false && $ada && $sudahLogin) ? ' form="form-keranjang"
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <script src="/assets/js/produk-detail.js?v=<?= @filemtime(__DIR__ . "/../assets/js/produk-detail.js") ?>" defer></script>
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "produk";
 require __DIR__ . "/../includes/navbar.php";

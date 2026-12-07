@@ -154,7 +154,7 @@ $menunggu = $stmt->fetchAll();
     <link rel="stylesheet" href="/assets/css/dompet.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dompet.css") ?>">
     <script src="/assets/js/dompet.js?v=<?= @filemtime(__DIR__ . "/../assets/js/dompet.js") ?>" defer></script>
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "";
 require __DIR__ . "/../includes/navbar.php";
