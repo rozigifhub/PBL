@@ -352,7 +352,7 @@ $fotoSaatIni  = $editRow ? foto_tabel_url((string)$editRow["foto"]) : "";
     <link rel="stylesheet" href="/assets/css/admin-merchandise.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-merchandise.css") ?>">
     <script src="/assets/js/admin-merchandise.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-merchandise.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "produk";
 $adminNavRingkas = true;   // desain Kelola Produk: 4 menu + ikon akun saja

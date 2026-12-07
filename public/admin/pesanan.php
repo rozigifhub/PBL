@@ -186,7 +186,7 @@ $labelFilter = $statusFilter !== "" ? $statusFilter : "Semua";
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/admin-pesanan.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-pesanan.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "pesanan";
 $adminNavRingkas = true;   // desain Kelola Pesanan: 4 menu + ikon akun saja

@@ -123,7 +123,7 @@ $idEdit = $editRow ? (int)$editRow["id_kategori"] : 0;
     <link rel="stylesheet" href="/assets/css/admin-kategori.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-kategori.css") ?>">
     <script src="/assets/js/admin-kategori.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-kategori.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "kategori";
 $adminNavRingkas = true;   // desain Kelola Kategori: 4 menu + ikon akun saja

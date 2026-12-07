@@ -94,7 +94,7 @@ $labelFilter = $opsiFilter[$filterEntitas];
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/admin-log.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-log.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "log";
 $adminNavRingkas = true;

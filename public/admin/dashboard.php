@@ -166,7 +166,7 @@ try {
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <script src="/assets/js/admin-dashboard.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-dashboard.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive = "dashboard";
 $adminNavRingkas = true;   // 4 menu + ikon profil saja (tanpa ikon Cari & Pesanan), sama seperti halaman admin lain

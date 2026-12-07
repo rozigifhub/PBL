@@ -307,7 +307,7 @@ if (!function_exists("foto_thumb_url")) {
     <link rel="stylesheet" href="/assets/css/admin-pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-pesanan-detail.css") ?>">
     <script src="/assets/js/admin-pesanan-detail.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-pesanan-detail.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "pesanan";
 $adminNavRingkas = true;   // desain Kelola Pesanan / Detail Pesanan: 4 menu + ikon akun saja

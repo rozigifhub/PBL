@@ -132,7 +132,7 @@ $opsiFilter = ["Semua", "Selesai", "Ditolak"];
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/admin-withdraw.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-withdraw.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "withdraw";
 $adminNavRingkas = true;

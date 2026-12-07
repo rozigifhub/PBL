@@ -142,7 +142,7 @@ $bannerPenuhAktif = is_file($dirUpload . "/banner.webp");
         .bn-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0d799; color: #6e4e00; font-size: 0.88rem; }
     </style>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "dashboard";
 $adminNavRingkas = true;

@@ -166,7 +166,7 @@ foreach (($data["penjualan"] ?? []) as $r) {
     <link rel="stylesheet" href="/assets/css/admin-laporan.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-laporan.css") ?>">
     <script src="/assets/js/admin-laporan.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-laporan.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "laporan";
 $adminNavRingkas = true;
