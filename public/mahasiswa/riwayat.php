@@ -370,13 +370,6 @@ require __DIR__ . "/../includes/navbar.php";
             <?php endif; ?>
 
         </section>
-
-        <!-- Menu cepat (paling bawah): sama dengan dashboard -->
-        <nav class="dash-quick" aria-label="Menu cepat">
-            <a class="dash-quick__main" href="katalog.php">Lihat Katalog</a>
-            <a href="dashboard.php">Lihat Dashboard</a>
-            <a href="profil.php">Kelola Profil</a>
-        </nav>
     </div>
 </main>
 

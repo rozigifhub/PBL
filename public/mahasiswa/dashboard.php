@@ -233,12 +233,6 @@ require __DIR__ . "/../includes/navbar.php";
             <?php endif; ?>
         </section>
 
-        <!-- 4. Menu cepat -->
-        <nav class="dash-quick" aria-label="Menu cepat">
-            <a class="dash-quick__main" href="katalog.php">Lihat Katalog</a>
-            <a href="riwayat.php">Riwayat Pesanan</a>
-            <a href="profil.php">Kelola Profil</a>
-        </nav>
 
     </div>
 </main>
