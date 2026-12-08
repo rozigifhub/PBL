@@ -24,6 +24,11 @@ $statusFilter = in_array($_GET["status"] ?? "", $daftarStatus, true)
     ? $_GET["status"]
     : "";
 
+$daftarTipe = ["Ready Stock", "Pre Order"];
+$tipeFilter = in_array($_GET["tipe"] ?? "", $daftarTipe, true)
+    ? $_GET["tipe"]
+    : "";
+
 // "Hapus" di sini = arsipkan: pesanan hilang dari daftar aktif, tapi datanya
 // (pembayaran, mutasi dompet, laporan) tidak disentuh. Tersedia tautan "Arsip" untuk memulihkan.
 $tampilArsip = isset($_GET["arsip"]);
@@ -70,12 +75,64 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
             }
             redirect("pesanan.php" . ($arsipkan ? "" : "?arsip=1"));
+        } elseif ($action === "siap_diambil_po") {
+            // Tandai massal semua pesanan PO yang sudah Diproses, Lunas 100%, dan masuk hari pengambilan
+            try {
+                $pdo->beginTransaction();
+
+                $stmt = $pdo->prepare("
+                    SELECT set_config('app.admin_id', :admin, true),
+                           set_config('app.aktor', :aktor, true)
+                ");
+                $stmt->execute([
+                    ":admin" => (string)$_SESSION["id_akun"],
+                    ":aktor" => "admin:" . ($_SESSION["username"] ?? ""),
+                ]);
+
+                $stmt = $pdo->prepare("
+                    UPDATE pesanan p
+                    SET status_pesanan = 'Siap Diambil'
+                    WHERE p.diarsipkan = FALSE
+                      AND p.tipe_pesanan = 'Pre Order'
+                      AND p.status_pesanan = 'Diproses'
+                      AND p.tanggal_ambil IS NOT NULL
+                      AND p.tanggal_ambil <= CURRENT_DATE
+                      AND (
+                          SELECT COALESCE(SUM(pb.jumlah_bayar), 0)
+                          FROM pembayaran pb
+                          WHERE pb.id_pesanan = p.id_pesanan
+                            AND pb.status_bayar = 'Berhasil'
+                      ) >= p.total_harga
+                    RETURNING p.id_pesanan
+                ");
+                $stmt->execute();
+                $terkena = $stmt->fetchAll(PDO::FETCH_COLUMN);
+                $pdo->commit();
+
+                foreach ($terkena as $pid) {
+                    catat_log_admin($pdo, "Status", "Pesanan", (int)$pid, "Diproses → Siap Diambil (massal PO)");
+                }
+
+                if ($terkena) {
+                    set_flash("sukses", count($terkena) . " pesanan Pre Order diubah ke Siap Diambil.");
+                } else {
+                    set_flash("gagal", "Tidak ada pesanan Pre Order yang memenuhi syarat (Diproses, Lunas, dan masuk hari pengambilan).");
+                }
+            } catch (PDOException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log("Tandai massal PO siap diambil gagal: " . $e->getMessage());
+                set_flash("gagal", "Terjadi kesalahan database. Coba lagi.");
+            }
+            redirect(url_filter($statusFilter, false, $tipeFilter));
         }
     }
 }
 
 $sql = "
     SELECT p.id_pesanan, p.tanggal_pesanan, p.total_harga, p.status_pesanan,
+           p.tipe_pesanan, p.tanggal_ambil,
            a.username, m.nama AS nama_mhs, m.nim,
            (SELECT COALESCE(SUM(d.jumlah), 0)
             FROM detail_pesanan d
@@ -95,6 +152,10 @@ if ($statusFilter !== "") {
     $sql .= " AND p.status_pesanan = :status";
     $params[":status"] = $statusFilter;
 }
+if ($tipeFilter !== "") {
+    $sql .= " AND p.tipe_pesanan = :tipe";
+    $params[":tipe"] = $tipeFilter;
+}
 $sql .= " ORDER BY p.id_pesanan DESC";
 
 $stmt = $pdo->prepare($sql);
@@ -102,6 +163,21 @@ $stmt->execute($params);
 $pesanan = $stmt->fetchAll();
 
 $jumlahArsip = (int)$pdo->query("SELECT COUNT(*) FROM pesanan WHERE diarsipkan = TRUE")->fetchColumn();
+$jumlahPoSiap = $tampilArsip ? 0 : (int)$pdo->query("
+    SELECT COUNT(*)
+    FROM pesanan p
+    WHERE p.diarsipkan = FALSE
+      AND p.tipe_pesanan = 'Pre Order'
+      AND p.status_pesanan = 'Diproses'
+      AND p.tanggal_ambil IS NOT NULL
+      AND p.tanggal_ambil <= CURRENT_DATE
+      AND (
+          SELECT COALESCE(SUM(pb.jumlah_bayar), 0)
+          FROM pembayaran pb
+          WHERE pb.id_pesanan = p.id_pesanan
+            AND pb.status_bayar = 'Berhasil'
+      ) >= p.total_harga
+")->fetchColumn();
 
 $flash = take_flash();
 
@@ -147,12 +223,15 @@ function format_rupiah(float $angka): string
     return "Rp. " . number_format($angka, 0, ",", ".");
 }
 
-/** Alamat opsi filter. Status dikodekan agar spasi ("Menunggu Pembayaran") aman di URL; $arsip mempertahankan mode arsip. */
-function url_filter(string $status = "", bool $arsip = false): string
+/** Alamat opsi filter. Status & tipe dikodekan agar spasi aman di URL; $arsip mempertahankan mode arsip. */
+function url_filter(string $status = "", bool $arsip = false, string $tipe = ""): string
 {
     $q = [];
     if ($status !== "") {
         $q["status"] = $status;
+    }
+    if ($tipe !== "") {
+        $q["tipe"] = $tipe;
     }
     if ($arsip) {
         $q["arsip"] = 1;
@@ -181,6 +260,16 @@ $labelFilter = $statusFilter !== "" ? $statusFilter : "Semua";
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-tools.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-tools.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-pesanan.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-pesanan.css") ?>">
+    <style>
+        .po-subbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+        .po-tipe-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+        .po-tipe-tab { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; text-decoration: none; color: #14264d; background: #f3ede0; border: 1px solid #dfd3bd; }
+        .po-tipe-tab.is-active { background: #14264d; color: #fff; border-color: #14264d; }
+        .po-tag-po { display: inline-block; margin-top: 3px; padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: .02em; background: #ede9fe; color: #5b21b6; }
+        .po-tgl-ambil { display: block; margin-top: 2px; font-size: 0.72rem; color: #64748b; }
+        .po-btn-massal { padding: 6px 13px; border-radius: 999px; border: 0; background: #16a34a; color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .po-btn-massal:hover { background: #15803d; }
+    </style>
     <!-- Tanpa JS dropdown tidak bisa dibuka; tampilkan menunya terus supaya filter tetap terjangkau -->
     <noscript><style>.pt-menu { position: static; opacity: 1; visibility: visible; transform: none; margin-top: .8rem; }</style></noscript>
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
@@ -249,13 +338,32 @@ require __DIR__ . "/../includes/navbar-admin.php";
                 <div class="alert alert--error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
 
-            <p class="po-toggle">
-                <?php if ($tampilArsip): ?>
-                    <a href="<?= e(url_filter($statusFilter)) ?>">&larr; Kembali ke daftar aktif</a>
-                <?php else: ?>
-                    <a href="<?= e(url_filter($statusFilter, true)) ?>">Lihat Arsip (<?= $jumlahArsip ?>)</a>
-                <?php endif; ?>
-            </p>
+            <div class="po-subbar">
+                <div class="po-tipe-tabs" role="navigation" aria-label="Filter jenis pesanan">
+                    <a class="po-tipe-tab<?= $tipeFilter === "" ? " is-active" : "" ?>" href="<?= e(url_filter($statusFilter, $tampilArsip, "")) ?>">Semua Jenis</a>
+                    <a class="po-tipe-tab<?= $tipeFilter === "Ready Stock" ? " is-active" : "" ?>" href="<?= e(url_filter($statusFilter, $tampilArsip, "Ready Stock")) ?>">Ready Stock</a>
+                    <a class="po-tipe-tab<?= $tipeFilter === "Pre Order" ? " is-active" : "" ?>" href="<?= e(url_filter($statusFilter, $tampilArsip, "Pre Order")) ?>">Pre Order</a>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <?php if (!$tampilArsip && $jumlahPoSiap > 0): ?>
+                        <?php $konfirmPo = json_encode("Tandai {$jumlahPoSiap} pesanan Pre Order (sudah Diproses, Lunas, dan masuk hari pengambilan) menjadi Siap Diambil?", JSON_UNESCAPED_UNICODE); ?>
+                        <form method="POST" onsubmit="return confirm(<?= e($konfirmPo) ?>)">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="action" value="siap_diambil_po">
+                            <button type="submit" class="po-btn-massal">Tandai PO Siap Diambil (<?= $jumlahPoSiap ?>)</button>
+                        </form>
+                    <?php endif; ?>
+
+                    <p class="po-toggle" style="margin:0">
+                        <?php if ($tampilArsip): ?>
+                            <a href="<?= e(url_filter($statusFilter, false, $tipeFilter)) ?>">&larr; Kembali ke daftar aktif</a>
+                        <?php else: ?>
+                            <a href="<?= e(url_filter($statusFilter, true, $tipeFilter)) ?>">Lihat Arsip (<?= $jumlahArsip ?>)</a>
+                        <?php endif; ?>
+                    </p>
+                </div>
+            </div>
 
             <div class="pt" data-pt data-pt-mode="server" data-pt-label="<?= e($statusFilter) ?>">
 
@@ -276,7 +384,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                         <div class="pt-menu" id="pt-filter-menu" role="menu" aria-labelledby="pt-filter-btn" data-pt-menu>
                             <?php foreach ($opsiFilter as $nilai => $label): ?>
                                 <?php $aktif = ((string)$nilai === $statusFilter); ?>
-                                <a class="pt-menu__item" role="menuitemradio" aria-checked="<?= $aktif ? "true" : "false" ?>" href="<?= e(url_filter((string)$nilai, $tampilArsip)) ?>"><?= e($label) ?></a>
+                                <a class="pt-menu__item" role="menuitemradio" aria-checked="<?= $aktif ? "true" : "false" ?>" href="<?= e(url_filter((string)$nilai, $tampilArsip, $tipeFilter)) ?>"><?= e($label) ?></a>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -292,8 +400,8 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                 Tidak ada pesanan<?= $statusFilter !== "" ? " dengan status tersebut." : "." ?>
                             <?php endif; ?>
                         </p>
-                        <?php if ($statusFilter !== ""): ?>
-                            <p><a href="<?= e(url_filter("", $tampilArsip)) ?>">Tampilkan semua pesanan</a></p>
+                        <?php if ($statusFilter !== "" || $tipeFilter !== ""): ?>
+                            <p><a href="<?= e(url_filter("", $tampilArsip, "")) ?>">Tampilkan semua pesanan</a></p>
                         <?php endif; ?>
                     </div>
 
@@ -341,6 +449,12 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                         </td>
                                         <td data-label="No Pesanan">
                                             <a class="po-no" href="<?= e($urlDetail) ?>" aria-label="Detail pesanan nomor <?= (int)$p["id_pesanan"] ?>">#<?= (int)$p["id_pesanan"] ?></a>
+                                            <?php if (($p["tipe_pesanan"] ?? "") === "Pre Order"): ?>
+                                                <br><span class="po-tag-po">Pre Order</span>
+                                                <?php if (!empty($p["tanggal_ambil"])): ?>
+                                                    <small class="po-tgl-ambil">Ambil <?= e(date("d-m-Y", strtotime((string)$p["tanggal_ambil"]))) ?></small>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
                                         </td>
                                         <td data-label="Tanggal" class="is-left is-num"><?= e(substr($p["tanggal_pesanan"], 0, 16)) ?></td>
                                         <td data-label="Pembeli" class="is-left">
