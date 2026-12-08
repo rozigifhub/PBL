@@ -28,17 +28,17 @@
 .cart-panel { background: var(--k-card); border-radius: 1.5rem; box-shadow: var(--k-shadow); }
 
 /* ---------- 3. JEJAK HALAMAN & JUDUL ---------- */
-.cart-crumb { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.5rem; padding-left: 1.5rem; font-size: 1.5rem; text-transform: uppercase; line-height: 1.2; }
+.cart-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; padding-left: 2.8rem; font-size: 1.5rem; font-weight: 500; text-transform: uppercase; line-height: 1.2; }
 .cart-crumb a { color: inherit; text-underline-offset: .3rem; }
 .cart-crumb a:hover { color: var(--k-name); }
-.cart-crumb [aria-current] { font-weight: 700; }
-.cart-crumb__home { flex: none; width: 2rem; height: 2rem; margin-right: .5rem; }
+.cart-crumb [aria-current] { font-weight: 500; }
+.cart-crumb__home { flex: none; width: 2.7rem; height: 2.7rem; margin-right: 0; }
 
-.cart-head { display: flex; align-items: center; gap: 2.5rem; margin: 0 0 2.4rem; padding-left: 1.1rem; }
-.cart-head__icon { flex: none; display: grid; place-items: center; width: 7.1rem; height: 7.1rem; border-radius: 50%; background: var(--k-orange); color: #fff; }
-.cart-head__icon svg { width: 3.8rem; height: 3.8rem; }
+.cart-head { display: flex; align-items: center; gap: 2.4rem; margin: 0 0 2.4rem; padding-left: 2.8rem; }
+.cart-head__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--k-orange); color: #fff; box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.cart-head__icon svg { width: 4rem; height: 4rem; }
 .cart-head__title { margin: 0; font-size: 2.6rem; line-height: 1.1; text-transform: uppercase; }
-.cart-head__sub { margin: .8rem 0 0; color: #2A4580; font-size: 1.35rem; font-weight: 500; line-height: 1.4; }
+.cart-head__sub { margin: .6rem 0 0; color: #2A4580; font-size: 1.35rem; font-weight: 500; line-height: 1.4; }
 
 /* Pesan dari backend (flash) */
 .cart-flash { margin: 0 0 2rem; padding: 1.2rem 1.8rem; border-radius: .9rem; font-size: 1.4rem; font-weight: 500; line-height: 1.4; }
@@ -235,7 +235,7 @@
   .cart-crumb a { display: inline-flex; align-items: center; min-height: 4.4rem; }                      /* area ketuk 44px */
   .cart-crumb__home { width: 2.2rem; height: 2.2rem; margin-right: .2rem; }
   .cart-head { gap: 1.2rem; margin: 0; padding: 0; }
-  .cart-head__icon { width: 4.8rem; height: 4.8rem; }
+  .cart-head__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
   .cart-head__icon svg { width: 2.7rem; height: 2.7rem; }
   .cart-head__title { font-size: 1.9rem; }
   .cart-head__sub { margin-top: .3rem; color: #2A4580; font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
@@ -356,4 +356,8 @@
   .cart-stepper__btn:hover:not(:disabled) { background: #D9D9D9; }
   .cart-check:hover { border-color: #9C9C9C; }
   .cart-check:checked:hover, .cart-check:indeterminate:hover { border-color: var(--k-title); }
+}
+/* Header halaman: rapatkan ke tepi kiri di layar sedang, sama seperti riwayat.php */
+@media (max-width: 1100px) {
+  .cart-crumb, .cart-head { padding-left: 0; }
 }

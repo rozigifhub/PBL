@@ -29,16 +29,16 @@
 .by a { color: inherit; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon dompet + judul ---------- */
-.by-head { margin-left: -6.4rem; }   /* ikon & judul menjorok ke kiri dari kartu, sesuai desain */
+.by-head { padding-left: 2.8rem; }   /* sama dengan header halaman mahasiswa lain (riwayat.php) */
 
-.by-crumb { display: flex; align-items: center; gap: .8rem; margin: 0 0 1.9rem 1.3rem; font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
-.by-crumb img { flex: none; width: 2.2rem; height: 2.2rem; }
+.by-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
+.by-crumb img { flex: none; width: 2.7rem; height: 2.7rem; }
 .by-crumb a { text-underline-offset: .3rem; transition: color .2s ease; }
 .by-crumb a:hover { color: var(--by-orange); }
 
-.by-title { display: flex; align-items: center; gap: 2.1rem; }
-.by-title__icon { flex: none; display: grid; place-items: center; width: 9rem; height: 9rem; border-radius: 50%; background: var(--by-orange); }
-.by-title__icon img { width: 4.7rem; height: auto; }
+.by-title { display: flex; align-items: center; gap: 2.4rem; }
+.by-title__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--by-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.by-title__icon img { width: 3.9rem; height: auto; }
 .by-title h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
 .by-title p  { margin: .6rem 0 0; color: var(--by-sub); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 
@@ -89,12 +89,13 @@
 /* ---------- 6. RESPONSIF ---------- */
 @media (max-width: 1000px) {
   .by-head, .by-crumb { margin-left: 0; }
+  .by-head { padding-left: 0; }
 }
 @media (max-width: 760px) {
   .by__inner { width: calc(100% - 2.4rem); padding-top: 2.4rem; }
   .by-crumb { flex-wrap: wrap; font-size: 1.3rem; }
   .by-title { gap: 1.4rem; }
-  .by-title__icon { width: 6.4rem; height: 6.4rem; }
+  .by-title__icon { width: 6.4rem; height: 6.4rem; box-shadow: none; }
   .by-title__icon img { width: 3.3rem; }
   .by-title h1 { font-size: 1.9rem; }
   .by-card__title { margin: 0 1.2rem; padding: 0 1rem; font-size: 2rem; }

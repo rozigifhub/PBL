@@ -56,18 +56,18 @@
 .mp .alert { margin: 0 0 2.4rem; font-size: 1.5rem; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon heksagon + judul ---------- */
-.mp-head { margin-bottom: 2.1rem; padding-left: 10.7rem; }
+.mp-head { margin-bottom: 2.1rem; padding-left: 2.8rem; }
 
-.mp-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 2.15rem 1rem; color: var(--mp-title); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
+.mp-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; color: var(--mp-title); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
 .mp-crumb img { flex: none; width: 2.7rem; height: 2.7rem; }
 .mp-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
 .mp-crumb a:hover { color: var(--mp-orange); }
 
-.mp-title { display: flex; align-items: center; gap: 2.7rem; }
-.mp-title > div { padding-top: .4rem; }
-.mp-title__icon { flex: none; display: grid; place-items: center; width: 8.5rem; height: 8.5rem; border-radius: 50%;
+.mp-title { display: flex; align-items: center; gap: 2.4rem; }
+.mp-title > div { padding-top: 0; }
+.mp-title__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%;
                   background: var(--mp-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
-.mp-title__icon img { width: 8rem; height: 8rem; }   /* icon-package.png (128 px) dipakai 1:1 seperti di Figma: kardus putih hampir memenuhi lingkaran */
+.mp-title__icon img { width: 7rem; height: 7rem; }   /* icon-package.png (128 px) dipakai 1:1 seperti di Figma: kardus putih hampir memenuhi lingkaran */
 .mp-title h1 { margin: 0; color: var(--mp-title); font-size: 2.6rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
 .mp-title p  { margin: .6rem 0 0; color: var(--mp-sub); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
 

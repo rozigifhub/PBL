@@ -39,19 +39,19 @@
 .dp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon dompet oranye + judul ---------- */
-.dp-crumb { display: flex; align-items: center; gap: 1.05rem; margin: 0 0 2.5rem; padding-left: 2.45rem; font-size: 1.5rem; font-weight: 400; text-transform: uppercase; }
+.dp-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; padding-left: 2.8rem; font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
 .dp-crumb__home { display: block; flex: none; }
-.dp-crumb__home img { width: 1.9rem; height: 1.75rem; transition: transform .3s ease; }
+.dp-crumb__home img { width: 2.7rem; height: 2.53rem; transition: transform .3s ease; }
 .dp-crumb__home:hover img { transform: scale(1.12); }
 .dp-crumb a { text-underline-offset: .25rem; transition: color .3s ease; }
 .dp-crumb a:hover { color: var(--dp-orange-dk); }
 .dp-crumb__trail { margin: 0; }
 
-.dp-head { display: flex; align-items: center; gap: 1.6rem; margin: 0 0 1.65rem; padding-left: 1rem; }
-.dp-head__icon { flex: none; display: grid; place-items: center; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: var(--dp-orange); }
-.dp-head__icon img { width: 3.5rem; height: 3.33rem; }
-.dp-head__title { margin: 0; padding-top: .6rem; font-size: 2.6rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
-.dp-head__sub { margin: .375rem 0 0; color: var(--dp-blue); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+.dp-head { display: flex; align-items: center; gap: 2.4rem; margin: 0 0 1.65rem; padding-left: 2.8rem; }
+.dp-head__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--dp-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.dp-head__icon img { width: 4.6rem; height: 4.38rem; }
+.dp-head__title { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
+.dp-head__sub { margin: .6rem 0 0; color: var(--dp-blue); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
 
 /* ---------- 3. GRID DUA KOLOM & KARTU DASAR ----------
    Kiri: Saldo Anda (Withdraw) di atas, Metode Pembayaran (Top Up) di bawah.  Kanan: Riwayat Mutasi, memanjang ke bawah. */
@@ -235,8 +235,8 @@
   .dp-grid { grid-template-columns: minmax(0, 1fr); }
   .dp-col { gap: 2.4rem; }
   .dp-card--mutasi { margin-top: 0; }
-  .dp-crumb { padding-left: 2rem; }
-  .dp-head { padding-left: 1.2rem; }
+  .dp-crumb { padding-left: 0; }
+  .dp-head { padding-left: 0; }
   .dp-card--mutasi .dp-card__head { --pt: 2.8rem; --pb: 1.3rem; }
 }
 
@@ -260,7 +260,7 @@
   .dp-crumb a.dp-crumb__home { margin-left: -.6rem; padding: 1rem .9rem 1rem .6rem; }   /* area ketuk 44px; ikon tetap sejajar tepi kiri */
   .dp-crumb__home img { width: 2.2rem; height: 2.03rem; }
   .dp-head { gap: 1.2rem; margin: 0; padding: 0; }
-  .dp-head__icon { width: 4.8rem; height: 4.8rem; }
+  .dp-head__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
   .dp-head__icon img { width: 2.8rem; height: 2.67rem; }
   .dp-head__title { padding-top: 0; font-size: 1.9rem; }
   .dp-head__sub { margin-top: .3rem; color: var(--dp-blue); font-size: 1.25rem; font-weight: 500; text-wrap: balance; }

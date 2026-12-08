@@ -37,18 +37,18 @@
 .pf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + avatar + judul ---------- */
-.pf-head { padding-left: 1rem; animation: rise .6s var(--pf-ease) both; }
+.pf-head { padding-left: 2.8rem; animation: rise .6s var(--pf-ease) both; }
 
-.pf-crumb { display: flex; align-items: center; gap: 1rem; margin: 0 0 2.2rem 1.4rem; font-size: 1.5rem; font-weight: 400; text-transform: uppercase; }
-.pf-crumb img { width: 2rem; height: 2rem; }
+.pf-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.4rem; font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
+.pf-crumb img { width: 2.7rem; height: 2.7rem; }
 .pf-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
 .pf-crumb a:hover { color: var(--pf-orange-dk); }
 
-.pf-title { display: flex; align-items: center; gap: 1.6rem; }
-.pf-title__icon { flex: none; display: grid; place-items: center; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: var(--pf-orange); }
-.pf-title__icon img { width: auto; height: 3.6rem; }
+.pf-title { display: flex; align-items: center; gap: 2.4rem; }
+.pf-title__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--pf-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.pf-title__icon img { width: auto; height: 4.7rem; }
 .pf-title h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
-.pf-title p  { margin: .5rem 0 0; color: var(--pf-ink); font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+.pf-title p  { margin: .6rem 0 0; color: var(--pf-ink); font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
 
 /* ---------- 3. NOTIFIKASI (flash & pesan error dari backend) ---------- */
 .pf-alert { margin: 0; padding: 1.2rem 1.8rem; border: .1rem solid; border-radius: 1rem; font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
@@ -203,7 +203,7 @@ textarea.pf-input { height: 8rem; min-height: 8rem; padding: 2.7rem 2.2rem; resi
   .pf-crumb img { width: 2.2rem; height: 2.2rem; }
   .pf-crumb a { display: inline-block; padding: 1rem 0; }                 /* tinggi ketuk lebih besar */
   .pf-title { gap: 1.2rem; }
-  .pf-title__icon { width: 4.8rem; height: 4.8rem; }
+  .pf-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
   .pf-title__icon img { height: 2.9rem; }
   .pf-title h1 { font-size: 1.9rem; }
   .pf-title p { margin-top: .3rem; color: var(--pf-ink); font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
