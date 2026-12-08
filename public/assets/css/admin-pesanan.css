@@ -23,7 +23,7 @@
 .po-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 2. KEPALA HALAMAN: breadcrumb + ikon + judul ---------- */
-.po-head { padding-left: 8.4rem; animation: rise .6s var(--po-ease) both; }
+.po-head { padding-left: 4.4rem; animation: rise .6s var(--po-ease) both; }
 
 .po-crumb { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.6rem 1.6rem; color: var(--d-title); font-size: 1.6rem; font-weight: 500; text-transform: uppercase; }
 .po-crumb img { width: 2.7rem; height: 2.7rem; }
