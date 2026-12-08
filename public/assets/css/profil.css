@@ -44,9 +44,9 @@
 .pf-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
 .pf-crumb a:hover { color: var(--pf-orange-dk); }
 
-.pf-title { display: flex; align-items: center; gap: 2.7rem; }
-.pf-title__icon { flex: none; display: grid; place-items: center; width: 8.4rem; height: 8.4rem; border-radius: 50%; background: var(--pf-orange); }
-.pf-title__icon img { width: auto; height: 5.4rem; }
+.pf-title { display: flex; align-items: center; gap: 1.6rem; }
+.pf-title__icon { flex: none; display: grid; place-items: center; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: var(--pf-orange); }
+.pf-title__icon img { width: auto; height: 3.6rem; }
 .pf-title h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
 .pf-title p  { margin: .5rem 0 0; color: var(--pf-ink); font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
 
