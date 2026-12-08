@@ -52,9 +52,9 @@
   .catalog__title, .dp-head__title, .cart-head__title, .co-head__title,
   .rw-title h1, .pf-title h1, .mp-title h1 { padding-top: 0; }
 
-  /* Sub-judul yang aslinya abu-abu terang: digelapkan sedikit karena kini berada di atas pill krem */
+  /* Sub-judul katalog & dompet: biru sama dengan judul (#2A4580) */
   .catalog__subtitle,
-  .dp-head__sub { color: var(--hp-sub); }
+  .dp-head__sub { color: #2A4580; }
 }
 
 /* ---------- 3. HALAMAN BAYAR: tidak punya chip di HP, jadi pill aktif di semua lebar ---------- */

@@ -38,7 +38,7 @@
 .cart-head__icon { flex: none; display: grid; place-items: center; width: 7.1rem; height: 7.1rem; border-radius: 50%; background: var(--k-orange); color: #fff; }
 .cart-head__icon svg { width: 3.8rem; height: 3.8rem; }
 .cart-head__title { margin: 0; font-size: 2.5rem; line-height: 1.1; text-transform: uppercase; }
-.cart-head__sub { margin: .8rem 0 0; color: #707070; font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+.cart-head__sub { margin: .8rem 0 0; color: #2A4580; font-size: 1.35rem; font-weight: 500; line-height: 1.4; }
 
 /* Pesan dari backend (flash) */
 .cart-flash { margin: 0 0 2rem; padding: 1.2rem 1.8rem; border-radius: .9rem; font-size: 1.4rem; font-weight: 500; line-height: 1.4; }
@@ -238,7 +238,7 @@
   .cart-head__icon { width: 4.8rem; height: 4.8rem; }
   .cart-head__icon svg { width: 2.7rem; height: 2.7rem; }
   .cart-head__title { font-size: 1.9rem; }
-  .cart-head__sub { margin-top: .3rem; color: var(--k-ink2); font-size: 1.15rem; line-height: 1.35; text-wrap: balance; }
+  .cart-head__sub { margin-top: .3rem; color: #2A4580; font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
   .cart-flash { margin: 0 0 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
 
   /* Bilah bawah memerlukan .cart-layout berupa blok biasa: sticky pada item grid hanya bergerak di dalam sel gridnya sendiri */

@@ -51,7 +51,7 @@
 .dp-head__icon { flex: none; display: grid; place-items: center; width: 8.4rem; height: 8.4rem; border-radius: 50%; background: var(--dp-orange); }
 .dp-head__icon img { width: 5.2rem; height: 4.95rem; }
 .dp-head__title { margin: 0; padding-top: .6rem; font-size: 4.4rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
-.dp-head__sub { margin: .375rem 0 0; color: var(--dp-sub); font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.dp-head__sub { margin: .375rem 0 0; color: var(--dp-blue); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
 
 /* ---------- 3. GRID DUA KOLOM & KARTU DASAR ----------
    Kiri: Saldo Anda (Withdraw) di atas, Metode Pembayaran (Top Up) di bawah.  Kanan: Riwayat Mutasi, memanjang ke bawah. */
@@ -263,7 +263,7 @@
   .dp-head__icon { width: 4.8rem; height: 4.8rem; }
   .dp-head__icon img { width: 2.8rem; height: 2.67rem; }
   .dp-head__title { padding-top: 0; font-size: 1.9rem; }
-  .dp-head__sub { margin-top: .3rem; color: var(--dp-ink-2); font-size: 1.15rem; font-weight: 500; text-wrap: balance; }
+  .dp-head__sub { margin-top: .3rem; color: var(--dp-blue); font-size: 1.25rem; font-weight: 500; text-wrap: balance; }
 
   /* 9b. Kartu & judul kartu */
   .dp-grid { gap: 1.6rem; }
