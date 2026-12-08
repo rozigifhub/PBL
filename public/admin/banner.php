@@ -122,25 +122,7 @@ $bannerPenuhAktif = is_file($dirUpload . "/banner.webp");
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
-    <link rel="stylesheet" href="/assets/css/admin-kategori.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-kategori.css") ?>">
-    <style>
-        .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 18px; margin-top: 16px; }
-        .bn-item { background: #fffdf8; border: 1px solid #eadcc6; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-        .bn-item--full { grid-column: 1 / -1; }
-        .bn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-        .bn-head h2 { margin: 0; font-size: 1rem; color: #14264d; }
-        .bn-badge { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-        .bn-badge--custom { background: #e3f7eb; color: #166534; }
-        .bn-badge--default { background: #f1f5f9; color: #475569; }
-        .bn-ket { margin: 0; font-size: 0.86rem; color: #5b6478; line-height: 1.45; }
-        .bn-preview { background: #f8f2e6; border: 1px dashed #d6c5aa; border-radius: 10px; min-height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; }
-        .bn-item--full .bn-preview { min-height: 180px; }
-        .bn-preview img { max-width: 100%; max-height: 220px; object-fit: contain; display: block; border-radius: 6px; }
-        .bn-preview--kosong { color: #7b8499; font-size: 0.88rem; text-align: center; }
-        .bn-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
-        .bn-actions input[type="file"] { flex: 1 1 180px; font-size: 0.85rem; }
-        .bn-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0d799; color: #6e4e00; font-size: 0.88rem; }
-    </style>
+    <link rel="stylesheet" href="/assets/css/admin-banner.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-banner.css") ?>">
 </head>
 <body class="page-dashboard bg-admin">
 <?php
@@ -149,14 +131,23 @@ $adminNavRingkas = true;
 require __DIR__ . "/../includes/navbar-admin.php";
 ?>
 
-<main class="dash dash-kategori">
-    <div class="kt">
+<!-- Ikon dipakai ulang (Choose File) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="bn-ic-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+</svg>
 
-        <header class="kt-head">
-            <nav class="kt-crumb" aria-label="Breadcrumb">
+<main class="dash dash-banner">
+    <div class="bn">
+
+        <header class="bn-head">
+            <nav class="bn-crumb" aria-label="Breadcrumb">
+                <img src="/assets/img/withdraw-ic-home.png" alt="" width="172" height="172">
                 <span><a href="/admin/dashboard.php">Dashboard</a> / <a href="/admin/banner.php" aria-current="page">Foto Beranda</a></span>
             </nav>
-            <div class="kt-title">
+            <div class="bn-title">
+                <span class="bn-title__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v9M8 8.5l4 4 4-4M3.5 13.5V19a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-5.5M3.5 13.5H8l1 2.5h6l1-2.5h4.5"/></svg>
+                </span>
                 <div>
                     <h1>Kelola Foto Beranda</h1>
                     <p>Ganti banner penuh atau 3 foto produk di halaman utama (<a href="/" target="_blank" rel="noopener">lihat beranda</a>)</p>
@@ -164,7 +155,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
             </div>
         </header>
 
-        <section class="kt-card" aria-label="Pengaturan foto beranda">
+        <section class="bn-card" aria-label="Pengaturan foto beranda">
 
             <?php if ($flash): ?>
                 <div class="alert <?= ($flash["type"] ?? "") === "sukses" ? "alert--success" : "alert--error" ?>" role="<?= ($flash["type"] ?? "") === "sukses" ? "status" : "alert" ?>">
@@ -193,7 +184,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                     $konfirmReset = json_encode("Kembalikan \"" . $slot["judul"] . "\" ke tampilan default?", JSON_UNESCAPED_UNICODE);
                     ?>
                     <article class="bn-item<?= $kunci === "banner" ? " bn-item--full" : "" ?>">
-                        <div class="bn-head">
+                        <div class="bn-item__head">
                             <h2><?= e($slot["judul"]) ?></h2>
                             <span class="bn-badge <?= $adaCustom ? "bn-badge--custom" : "bn-badge--default" ?>">
                                 <?= $adaCustom ? "Custom Aktif" : "Default" ?>
@@ -202,27 +193,37 @@ require __DIR__ . "/../includes/navbar-admin.php";
                         <p class="bn-ket"><?= e($slot["ket"]) ?></p>
 
                         <div class="bn-preview">
-                            <?php if ($srcPreview !== ""): ?>
-                                <img src="<?= e($srcPreview) ?>" alt="<?= e($slot["judul"]) ?>" loading="lazy">
-                            <?php else: ?>
-                                <span class="bn-preview--kosong">Belum ada Banner Penuh — beranda menggunakan banner HTML bawaan.</span>
+                            <img src="<?= e($srcPreview) ?>" alt="<?= e($slot["judul"]) ?>" loading="lazy"<?= $srcPreview === "" ? " hidden" : "" ?>>
+                            <?php if ($srcPreview === ""): ?>
+                                <span class="bn-kosong">Belum ada Banner Penuh — beranda menggunakan banner HTML bawaan.</span>
                             <?php endif; ?>
                         </div>
 
-                        <form class="bn-actions" method="POST" enctype="multipart/form-data">
-                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                            <input type="hidden" name="action" value="upload">
-                            <input type="hidden" name="slot" value="<?= e($kunci) ?>">
-                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Pilih foto <?= e($slot["judul"]) ?>">
-                            <button class="kt-btn kt-btn--edit" type="submit">Simpan Foto</button>
-                        </form>
+                        <div class="bn-actions">
+                            <form class="bn-file" method="POST" enctype="multipart/form-data" id="form-upload-<?= e($kunci) ?>">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="action" value="upload">
+                                <input type="hidden" name="slot" value="<?= e($kunci) ?>">
+                                <input type="file" id="foto-<?= e($kunci) ?>" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Pilih foto <?= e($slot["judul"]) ?>">
+                                <label class="bn-file__btn" for="foto-<?= e($kunci) ?>">
+                                    <svg aria-hidden="true"><use href="#bn-ic-upload"/></svg>Choose File
+                                </label>
+                                <span class="bn-fname" aria-live="polite">Belum ada file dipilih</span>
+                            </form>
+
+                            <div class="bn-btns">
+                                <?php if ($adaCustom): ?>
+                                    <button class="bn-btn bn-btn--reset" type="submit" form="form-reset-<?= e($kunci) ?>">Reset</button>
+                                <?php endif; ?>
+                                <button class="bn-btn bn-btn--upload" type="submit" form="form-upload-<?= e($kunci) ?>">Upload Foto</button>
+                            </div>
+                        </div>
 
                         <?php if ($adaCustom): ?>
-                            <form method="POST" onsubmit="return confirm(<?= e($konfirmReset) ?>)">
+                            <form method="POST" id="form-reset-<?= e($kunci) ?>" onsubmit="return confirm(<?= e($konfirmReset) ?>)">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="action" value="reset">
                                 <input type="hidden" name="slot" value="<?= e($kunci) ?>">
-                                <button class="kt-btn kt-btn--hapus" type="submit">Reset ke Default</button>
                             </form>
                         <?php endif; ?>
                     </article>
@@ -232,6 +233,36 @@ require __DIR__ . "/../includes/navbar-admin.php";
         </section>
     </div>
 </main>
+
+<script>
+// Pratinjau lokal + nama file saat memilih foto (belum tersimpan sampai tombol Upload Foto ditekan).
+document.querySelectorAll(".bn-item").forEach(function (item) {
+    var input = item.querySelector('input[type="file"]');
+    var nama  = item.querySelector(".bn-fname");
+    var img   = item.querySelector(".bn-preview img");
+    var kosong = item.querySelector(".bn-kosong");
+    var awal  = img.getAttribute("src") || "";
+    var blobUrl = null;
+    if (!input || !img) { return; }
+
+    input.addEventListener("change", function () {
+        var f = input.files && input.files[0];
+        if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+        if (!f) {
+            nama.textContent = "Belum ada file dipilih";
+            item.classList.remove("is-pending");
+            if (awal) { img.src = awal; } else { img.hidden = true; if (kosong) { kosong.hidden = false; } }
+            return;
+        }
+        nama.textContent = f.name;
+        item.classList.add("is-pending");
+        blobUrl = URL.createObjectURL(f);
+        img.src = blobUrl;
+        img.hidden = false;
+        if (kosong) { kosong.hidden = true; }
+    });
+});
+</script>
 
 </body>
 </html>

@@ -1,0 +1,100 @@
+/* =========================================================
+   KELOLA FOTO BERANDA ADMIN  (admin/banner.php)
+   Dimuat SETELAH style.css, dashboard.css, dan admin-dashboard.css.
+   Semua kelas berawalan "bn-" (bn = banner). Satuan rem seperti CSS lain.
+   Ukuran kotak pratinjau (beige) SENGAJA dipertahankan seperti versi lama.
+   ========================================================= */
+
+.dash-banner { --bn-ease: cubic-bezier(.2, .7, .2, 1); --bn-beige: #F3EAD6; --bn-line: #E6D8BC; --bn-danger: #8F1F1B; }
+
+.bn { width: min(108rem, 100% - 4rem); margin: 0 auto; padding: 4rem 0 7rem; }
+
+/* ---------- Kepala halaman ---------- */
+.bn-head { padding-left: 2.2rem; animation: rise .6s var(--bn-ease) both; }
+
+.bn-crumb { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.6rem 1rem; color: var(--d-title); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
+.bn-crumb img { width: 2.3rem; height: 2.3rem; }
+.bn-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
+.bn-crumb a:hover { color: var(--d-orange); }
+
+.bn-title { display: flex; align-items: center; gap: 1.8rem; }
+.bn-title__icon { flex: none; display: grid; place-items: center; width: 8.6rem; height: 8.6rem; border-radius: 50%; background: var(--d-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.bn-title__icon svg { width: 4.8rem; height: 4.8rem; stroke: #fff; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bn-title h1 { margin: 0; color: var(--d-title); font-size: 3rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.bn-title p  { margin: .6rem 0 0; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; line-height: 1.35; text-transform: uppercase; }
+.bn-title p a { color: inherit; text-underline-offset: .25rem; }
+.bn-title p a:hover { color: var(--d-orange); }
+
+/* ---------- Kartu utama (krem) ---------- */
+.bn-card { margin-top: 2.6rem; padding: 1.8rem; border-radius: 1.8rem; background: var(--d-card); box-shadow: var(--d-shadow); animation: rise .6s var(--bn-ease) .1s both; }
+.bn-card .alert { margin: .4rem .4rem 1.4rem; font-size: 1.5rem; }
+
+.bn-note { margin: 0 .2rem 1.4rem; padding: 1rem 1.4rem; border-radius: 1rem; background: #FFF8E6; border: .1rem solid #F0D799; color: #6E4E00; font-size: 1.3rem; line-height: 1.45; }
+
+/* ---------- Susunan: banner penuh di atas, 3 foto produk sejajar ---------- */
+.bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
+
+/* ---------- Kotak putih per slot ---------- */
+.bn-item { display: flex; flex-direction: column; gap: .8rem; padding: 1.5rem 1.6rem 1.7rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 .2rem .8rem rgba(20, 38, 77, .06); }
+.bn-item--full { grid-column: 1 / -1; }
+
+.bn-item__head { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; flex-wrap: wrap; }
+.bn-item__head h2 { margin: 0; color: var(--d-title); font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+.bn-item--full .bn-item__head h2 { font-size: 2.1rem; }
+
+.bn-badge { padding: .3rem 1.1rem; border-radius: 99px; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.bn-badge--custom  { background: #E3F7EB; color: #166534; }
+.bn-badge--default { background: #EEF1F8; color: var(--d-title); }
+
+.bn-ket { margin: 0; color: var(--d-muted); font-size: 1.1rem; line-height: 1.45; }
+.bn-item--full .bn-ket { font-size: 1.35rem; }
+
+/* ---------- Kotak pratinjau beige (ukuran sama seperti versi lama) ---------- */
+.bn-preview { display: flex; align-items: center; justify-content: center; min-height: 15rem; padding: 1rem; overflow: hidden;
+              border-radius: 1.2rem; background: var(--bn-beige); box-shadow: inset 0 0 0 .1rem var(--bn-line); }
+.bn-item--full .bn-preview { min-height: 18rem; }
+.bn-preview img { display: block; max-width: 100%; max-height: 22rem; object-fit: contain; border-radius: .6rem; }
+.bn-preview [hidden] { display: none; }
+.bn-kosong { color: #7B8499; font-size: 1.3rem; text-align: center; }
+
+/* ---------- Baris tombol ---------- */
+.bn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.2rem; margin-top: .4rem; }
+.bn-item--full .bn-actions { justify-content: space-between; }
+
+.bn-file { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.bn-file input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }   /* tetap bisa difokus & dibaca pembaca layar */
+.bn-file__btn { display: inline-flex; align-items: center; gap: .6rem; height: 3.2rem; padding: 0 1.2rem; border-radius: .8rem; background: #E9ECF3; color: var(--d-title);
+                font: 500 1.35rem/1 var(--font); cursor: pointer; white-space: nowrap; transition: background .2s, transform .2s var(--bn-ease); }
+.bn-file__btn svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bn-file__btn:hover { background: #DCE1EE; transform: translateY(-.1rem); }
+.bn-file input:focus-visible + .bn-file__btn { outline: .25rem solid var(--d-navy); outline-offset: .2rem; }
+.bn-fname { min-width: 0; max-width: 24rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--d-muted); font-size: 1.15rem; }
+.bn-item--full .bn-fname { max-width: 46rem; }
+.bn-item.is-pending .bn-fname { color: var(--d-title); font-weight: 700; }
+
+.bn-btns { display: flex; align-items: center; gap: .8rem; }
+.bn-btn { display: inline-flex; align-items: center; justify-content: center; height: 3.2rem; padding: 0 1.8rem; border: .2rem solid var(--d-orange); border-radius: .8rem;
+          font: 500 1.5rem/1 var(--font); white-space: nowrap; cursor: pointer; transition: transform .25s var(--bn-ease), box-shadow .25s, background .2s, color .2s, border-color .2s; }
+.bn-btn:active { transform: scale(.96); box-shadow: none; }
+.bn-btn:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: .2rem; }
+
+.bn-btn--upload { background: var(--d-orange); color: #fff; box-shadow: 0 .3rem .9rem rgba(255, 159, 28, .3); }
+.bn-btn--upload:hover { background: #FFAA3D; border-color: #FFAA3D; box-shadow: 0 .5rem 1.3rem rgba(255, 159, 28, .45); transform: translateY(-.15rem); }
+
+.bn-btn--reset { background: transparent; color: #A85400; padding: 0 1.2rem; font-size: 1.3rem; }
+.bn-btn--reset:hover { border-color: var(--bn-danger); background: #FBE3DD; color: var(--bn-danger); transform: translateY(-.15rem); }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1100px) { .bn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .bn { width: calc(100% - 2.4rem); padding-top: 2.4rem; }
+  .bn-head { padding-left: 0; }
+  .bn-title { gap: 1.2rem; }
+  .bn-title__icon { width: 6.4rem; height: 6.4rem; }
+  .bn-title__icon svg { width: 3.6rem; height: 3.6rem; }
+  .bn-title h1 { font-size: 2.4rem; }
+  .bn-grid { grid-template-columns: minmax(0, 1fr); }
+  .bn-item--full .bn-actions { justify-content: flex-start; }
+}
+@media (hover: none) { .bn-btn:hover, .bn-file__btn:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bn-head, .bn-card { animation: none; } .bn-btn, .bn-file__btn { transition: none; } }
