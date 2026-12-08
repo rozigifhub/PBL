@@ -68,7 +68,7 @@
 .mp-title__icon { flex: none; display: grid; place-items: center; width: 8.5rem; height: 8.5rem; border-radius: 50%;
                   background: var(--mp-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
 .mp-title__icon img { width: 8rem; height: 8rem; }   /* icon-package.png (128 px) dipakai 1:1 seperti di Figma: kardus putih hampir memenuhi lingkaran */
-.mp-title h1 { margin: 0; color: var(--mp-title); font-size: 4.3rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.mp-title h1 { margin: 0; color: var(--mp-title); font-size: 2.6rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
 .mp-title p  { margin: .6rem 0 0; color: var(--mp-sub); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
 
 /* ---------- 3. GRID & KARTU DASAR ----------

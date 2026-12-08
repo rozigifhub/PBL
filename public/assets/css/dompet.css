@@ -50,7 +50,7 @@
 .dp-head { display: flex; align-items: center; gap: 2.7rem; margin: 0 0 1.65rem; padding-left: 1rem; }
 .dp-head__icon { flex: none; display: grid; place-items: center; width: 8.4rem; height: 8.4rem; border-radius: 50%; background: var(--dp-orange); }
 .dp-head__icon img { width: 5.2rem; height: 4.95rem; }
-.dp-head__title { margin: 0; padding-top: .6rem; font-size: 4.4rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
+.dp-head__title { margin: 0; padding-top: .6rem; font-size: 2.6rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
 .dp-head__sub { margin: .375rem 0 0; color: var(--dp-blue); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
 
 /* ---------- 3. GRID DUA KOLOM & KARTU DASAR ----------
