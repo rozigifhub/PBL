@@ -235,7 +235,7 @@ require __DIR__ . "/../includes/navbar.php";
                         </div>
 
                         <div class="dp-actions">
-                            <p class="dp-hint">Saldo langsung ditahan, lalu Anda diarahkan ke WhatsApp admin dengan pesan yang sudah terisi. Jika ditolak, saldo kembali otomatis.</p>
+                            <p class="dp-hint">Saldo langsung ditahan, lalu Anda diarahkan ke WhatsApp admin dengan pesan yang sudah terisi. Jika ditolak, saldo akan kembali otomatis.</p>
                             <!-- Tombol kirim asli (type="submit") — dulu "Ajukan Withdraw" -->
                             <button type="submit" class="dp-btn dp-btn--wd">
                                 <img src="/assets/img/dompet-ic-wallet-white.png" alt="">
