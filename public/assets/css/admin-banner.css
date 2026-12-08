@@ -41,6 +41,8 @@
 .bn-item__head { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; flex-wrap: wrap; }
 .bn-item__head h2 { margin: 0; color: var(--d-title); font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
 .bn-item--full .bn-item__head h2 { font-size: 2.1rem; }
+/* Kartu foto produk: badge selalu di bawah judul (konsisten di ketiga kartu); Banner Penuh tetap badge di kanan */
+.bn-item:not(.bn-item--full) .bn-item__head { flex-direction: column; align-items: flex-start; gap: .8rem; }
 
 .bn-badge { padding: .3rem 1.1rem; border-radius: 99px; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
 .bn-badge--custom  { background: #E3F7EB; color: #166534; }
