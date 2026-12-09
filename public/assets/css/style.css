@@ -13,12 +13,13 @@
 /* ---------- 1. TOKEN DESAIN: warna & ukuran, ubah di sini ---------- */
 :root {
   --c-navy:   #14264D;  /* navbar */
-  --c-orange: #FF9F1C;  /* link & fokus input */
+  --c-orange: #FF9F1C;  /* fokus input & aksen (dipakai juga halaman lain) */
+  --c-link:   #A85A00;  /* link oranye pada kartu (kontras 5:1 di atas putih) */
   --c-btn:    #FFB755;  /* tombol submit */
   --c-cream:  #F7EBD4;  /* warna dasar halaman */
   --c-maroon: #963834;  /* pesan error */
   --c-text:   #111;
-  --c-muted:  #8F8F8F;
+  --c-muted:  #5F5F5F;  /* teks abu pada kartu */
   --c-border: #B1B1B1;
   --c-icon:   #9B9B9B;
   --font: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -99,7 +100,17 @@ img { display: block; }
 .input-box svg { flex: none; width: 2.3rem; height: 2.3rem; margin: 0 1.1rem 0 .9rem; }
 .input-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--c-text);
                    font: inherit; font-size: 1.45rem; }
-.input-box input::placeholder { color: #A9A9A9; opacity: 1; }
+.input-box input::placeholder { color: var(--c-muted); opacity: 1; }
+
+/* Tombol lihat/sembunyikan password: di dalam .input-box, di kanan input (ikon mata <-> mata dicoret, lewat aria-pressed) */
+.toggle-pw { flex: none; align-self: stretch; display: grid; place-items: center; width: 4.6rem; margin-right: -.6rem; padding: 0;
+             border: 0; border-radius: .5rem; background: transparent; color: var(--c-muted); cursor: pointer; transition: color .2s; }
+.toggle-pw:hover { color: var(--c-navy); }
+.toggle-pw:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: -.2rem; }
+.toggle-pw__show, .toggle-pw__hide { display: flex; }
+.toggle-pw__hide, .toggle-pw[aria-pressed="true"] .toggle-pw__show { display: none; }
+.toggle-pw[aria-pressed="true"] .toggle-pw__hide { display: flex; }
+.input-box .toggle-pw svg { margin: 0; }
 
 /* ---------- 6. TOMBOL SUBMIT ---------- */
 .btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 1.4rem;
@@ -128,7 +139,7 @@ img { display: block; }
 .switch { display: flex; align-items: center; justify-content: center; gap: 1.2rem; width: 42rem; max-width: 100%;
           margin: 2.4rem auto 0; color: var(--c-muted); font-size: 1.15rem; text-transform: uppercase; }
 .switch::before, .switch::after { content: ""; flex: none; width: 6.7rem; border-top: 1px solid #000; }
-.switch a { color: var(--c-orange); text-decoration: none; }
+.switch a { color: var(--c-link); text-decoration: none; }
 .switch a:hover { text-decoration: underline; }
 
 /* ---------- 8. ANIMASI ---------- */
@@ -197,6 +208,14 @@ body.page-login .switch::after,
 body.page-register .switch::before,
 body.page-register .switch::after { width: calc(6.7 * var(--u)); }
 
-/* Judul bagian pada register ("Registrasi", "Data Mahasiswa") ikut diskalakan */
-body.page-register .form__title { margin: 0 0 calc(4 * var(--u)); font-size: calc(2.1 * var(--u)); }
+/* Tombol lihat/sembunyikan password ikut diskalakan (selector sengaja sespesifik aturan .input-box svg di atas) */
+body.page-login .input-box .toggle-pw,
+body.page-register .input-box .toggle-pw { width: calc(4.6 * var(--u)); margin-right: calc(-.6 * var(--u)); border-radius: calc(.5 * var(--u)); }
+body.page-login .input-box .toggle-pw svg,
+body.page-register .input-box .toggle-pw svg { margin: 0; }
+
+/* Judul bagian pada register ("Registrasi", "Data Mahasiswa"): lebih besar dari label kolom (.field__label 2.1) + garis bawah,
+   supaya jelas beda dengan label. */
+body.page-register .form__title { margin: 0 0 calc(3.2 * var(--u)); padding-bottom: calc(1.2 * var(--u)); font-size: calc(2.9 * var(--u));
+                                  letter-spacing: .1em; color: var(--c-navy); border-bottom: max(2px, calc(.3 * var(--u))) solid var(--c-navy); }
 body.page-register .field + .form__title { margin-top: calc(3 * var(--u)); }

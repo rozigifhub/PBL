@@ -106,7 +106,7 @@ require_once __DIR__ . "/includes/components.php";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php require __DIR__ . "/includes/favicon.php"; ?>
-    <title>Login - Merchandise Kampus</title>
+    <title>Masuk - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . "/assets/css/style.css") ?>">
     <link rel="stylesheet" href="assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/assets/css/navbar-mahasiswa.css") ?>">
@@ -124,7 +124,7 @@ require_once __DIR__ . "/includes/components.php";
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
 
             <?php if (is_string($kodeGuard) && isset($pesanGuard[$kodeGuard])): ?>
-                <div role="alert" style="background-color: #ffe6e6; color: #cc0000; padding: 10px; border: 1px solid #cc0000; border-radius: 5px; text-align: center; margin-bottom: 15px; font-weight: bold;">
+                <div class="alert alert--error" role="alert">
                     <?= htmlspecialchars($pesanGuard[$kodeGuard]) ?>
                 </div>
             <?php endif; ?>
@@ -138,16 +138,16 @@ require_once __DIR__ . "/includes/components.php";
 
             <?php
             // name="login" = nama field yang dibaca login.php (username ATAU email)
-            field("Username", "login", "ENTER USERNAME", ["icon" => "user", "value" => $login ?? "", "attrs" => 'autocomplete="username"']);
-            field("Password", "password", "ENTER PASSWORD", ["type" => "password", "icon" => "lock", "attrs" => 'autocomplete="current-password"']);
+            field("Username atau Email", "login", "Masukkan username atau email", ["icon" => "user", "value" => $login ?? "", "attrs" => 'autocomplete="username"']);
+            field("Password", "password", "Masukkan password", ["type" => "password", "icon" => "lock", "attrs" => 'autocomplete="current-password"']);
             ?>
 
             <button class="btn" type="submit">
-                <span>Submit</span><?= icon("arrow") ?><span class="spinner"></span>
+                <span>Masuk</span><?= icon("arrow") ?><span class="spinner"></span>
             </button>
         </form>
 
-        <p class="switch">Tidak punya akun? <a href="register.php">Register</a></p>
+        <p class="switch">Tidak punya akun? <a href="register.php">Daftar</a></p>
         <p class="switch"><a href="lupa_password.php">Lupa password?</a></p>
     </section>
 </main>

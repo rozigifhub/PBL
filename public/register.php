@@ -152,7 +152,7 @@ require_once __DIR__ . "/includes/components.php";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php require __DIR__ . "/includes/favicon.php"; ?>
-    <title>Register - Merchandise Kampus</title>
+    <title>Daftar - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . "/assets/css/style.css") ?>">
     <link rel="stylesheet" href="assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/assets/css/navbar-mahasiswa.css") ?>">
@@ -176,24 +176,24 @@ require_once __DIR__ . "/includes/components.php";
             <h2 class="form__title">Registrasi</h2>
             <?php
             // Nama field (parameter ke-2) harus sama dengan $_POST[...] di register.php
-            field("Username", "username", "ENTER USERNAME", ["icon" => "user", "value" => $username ?? "", "attrs" => 'autocomplete="username"']);
-            field("Email", "email", "ENTER EMAIL", ["type" => "email", "value" => $email ?? "", "attrs" => 'autocomplete="email"']);
-            field("Password", "password", "ENTER PASSWORD", ["type" => "password", "icon" => "lock", "attrs" => 'minlength="8" autocomplete="new-password"']);
+            field("Username", "username", "Masukkan username", ["icon" => "user", "value" => $username ?? "", "attrs" => 'autocomplete="username"']);
+            field("Email", "email", "Masukkan email", ["type" => "email", "icon" => "mail", "value" => $email ?? "", "attrs" => 'autocomplete="email"']);
+            field("Password", "password", "Masukkan password", ["type" => "password", "icon" => "lock", "attrs" => 'minlength="8" autocomplete="new-password"']);
             ?>
 
             <h2 class="form__title">Data Mahasiswa</h2>
             <?php
-            field("NIM", "nim", "ENTER NIM", ["value" => $nim ?? "", "attrs" => 'inputmode="numeric"']);
-            field("Nama Lengkap", "nama", "ENTER NAMA", ["value" => $nama ?? "", "attrs" => 'autocomplete="name"']);
-            field("No. HP", "no_hp", "ENTER NO. HP", ["type" => "tel", "value" => $no_hp ?? "", "attrs" => 'autocomplete="tel"']);
+            field("NIM", "nim", "Masukkan NIM", ["icon" => "id", "value" => $nim ?? "", "attrs" => 'inputmode="numeric"']);
+            field("Nama Lengkap", "nama", "Masukkan nama lengkap", ["icon" => "profile", "value" => $nama ?? "", "attrs" => 'autocomplete="name"']);
+            field("No. HP", "no_hp", "Masukkan nomor HP", ["type" => "tel", "icon" => "phone", "value" => $no_hp ?? "", "attrs" => 'autocomplete="tel"']);
             ?>
 
             <button class="btn" type="submit">
-                <span>Submit</span><?= icon("arrow") ?><span class="spinner"></span>
+                <span>Daftar</span><?= icon("arrow") ?><span class="spinner"></span>
             </button>
         </form>
 
-        <p class="switch">Sudah punya akun? <a href="login.php">Login</a></p>
+        <p class="switch">Sudah punya akun? <a href="login.php">Masuk</a></p>
     </section>
 </main>
 
