@@ -99,15 +99,6 @@ require __DIR__ . "/../includes/navbar.php";
             </div>
 
             <div class="catalog__tools">
-                <p class="catalog__links" style="margin:0">
-                    <?php if ($sudahLogin): ?>
-                        <a href="/mahasiswa/dashboard.php">Dashboard</a> |
-                        <a href="/logout.php">Logout</a>
-                    <?php else: ?>
-                        <a href="<?= e($loginNext) ?>">Login</a> |
-                        <a href="/register.php">Register</a>
-                    <?php endif; ?>
-                </p>
                 <div class="search" role="search">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                     <input id="cari-produk" type="search" placeholder="Cari produk..." aria-label="Cari produk" autocomplete="off">

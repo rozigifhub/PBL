@@ -93,7 +93,7 @@
 
 .cart-item__info { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: .6rem; min-width: 0; padding: .6rem 0 .4rem; }
 .cart-item__name { margin: 0; color: var(--k-name); font-size: 1.5rem; font-weight: 700; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
-.cart-item__cat { margin: 0; color: var(--k-muted); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.cart-item__cat { margin: 0; color: var(--k-muted); font-size: max(12px, .8rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 /* Ukuran dari kolom merchandise.ukuran — hanya informasi, bukan pilihan */
 .cart-item__size { margin: 0; padding: .45rem 1.2rem; border: .1rem solid #D6D1C4; border-radius: .7rem; background: #EBE7DC; color: #6A6A6A;
                    font-size: 1.4rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }

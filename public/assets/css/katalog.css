@@ -23,9 +23,6 @@
 .catalog__title { margin: 0; color: var(--c-title); font-size: 2.6rem; line-height: 1.1; text-transform: uppercase; }
 .catalog__subtitle { margin: .8rem 0 0; color: var(--c-title); font-size: .95rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
 .catalog__tools { display: flex; flex-direction: column; align-items: flex-end; gap: 1rem; }
-.catalog__links { color: var(--c-muted); font-size: 1rem; }
-.catalog__links a { color: var(--c-title); font-weight: 700; text-decoration: none; }
-.catalog__links a:hover { text-decoration: underline; }
 
 .search { position: relative; width: 26rem; max-width: 100%; }
 .search svg { position: absolute; left: 1.3rem; top: 50%; width: 1.4rem; height: 1.4rem; color: var(--c-muted); transform: translateY(-50%); }
@@ -61,14 +58,17 @@
 .pcard--habis .pcard__photo img { filter: grayscale(1); opacity: .55; }
 
 .badge { position: absolute; top: .9rem; padding: .3rem .8rem; border-radius: 99px; background: rgba(255, 255, 255, .92);
-         font-size: .75rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .12); }
-.badge--kat { left: .9rem; color: var(--c-navy); }
+         font-size: max(12px, .75rem); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .12); }
+.badge--kat { left: .9rem; max-width: calc(100% - 1.8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-navy); }
+/* Desktop: bila ada badge "Pre Order" di kanan, nama kategori yang panjang dipotong (...) supaya dua badge tidak saling menimpa.
+   Dengan teks min. 12px badge ini lebih lebar dari sebelumnya. (Di HP badge PO ada di bawah foto, jadi tidak perlu.) */
+@media (min-width: 901px) { .pcard__photo:has(.badge--po) .badge--kat { max-width: calc(100% - 1.8rem - 10.6rem); } }
 .badge--po  { right: .9rem; left: auto; background: rgba(109, 40, 217, .92); color: #fff; }
 
-.pcard__po { margin: .25rem 0 0; color: #6D28D9; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }
+.pcard__po { margin: .25rem 0 0; color: #6D28D9; font-size: max(12px, .78rem); font-weight: 700; letter-spacing: .02em; }
 
 .pcard__name  { margin: .9rem 0 0; overflow: hidden; color: var(--c-name); font-size: 1.5rem; line-height: 1.2; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.pcard__meta  { margin: .2rem 0 0; color: #BFBFBF; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.pcard__meta  { margin: .2rem 0 0; color: #BFBFBF; font-size: max(12px, .8rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .pcard__price { margin: .5rem 0 0; color: var(--c-price); font-size: 1.7rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 
 /* Baris ukuran + harga (kiri) dan label stok "Tersedia" (kanan) */
@@ -81,13 +81,14 @@
 .pcard__actions form { display: flex; flex: 1; min-width: 0; margin: 0; }
 
 .pbtn { display: flex; align-items: center; justify-content: center; gap: .4rem; height: 2.9rem; padding: 0 .9rem; border: 1px solid transparent; border-radius: 99px;
-        font: 700 .9rem var(--font); letter-spacing: .02em; text-decoration: none; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+        font: 700 .9rem var(--font); font-size: max(12px, .9rem); letter-spacing: .02em; text-decoration: none; text-transform: uppercase; white-space: nowrap; cursor: pointer;
         transition: transform .15s, box-shadow .2s, background .2s; }
 .pbtn img { flex: none; height: 2.1rem; width: auto; }
+.pbtn--cta img { filter: brightness(0) saturate(100%) invert(12%) sepia(38%) saturate(1941%) hue-rotate(196deg) brightness(102%) contrast(97%); }   /* ikon keranjang (PNG putih) diwarnai navy #14264D, senada teksnya */
 .pbtn:active { transform: scale(.95); }
 .pbtn--ghost { flex: none; color: var(--c-name); background: transparent; border-color: var(--c-name); }
 .pbtn--ghost:hover { background: var(--c-name); color: #fff; }
-.pbtn--cta { flex: 1; min-width: 0; color: #fff; background: var(--c-cta); }
+.pbtn--cta { flex: 1; min-width: 0; color: var(--c-navy, #14264D); background: var(--c-cta); }   /* teks navy #14264D di atas oranye */
 .pbtn--cta:hover { background: #FFAA3D; box-shadow: 0 .4rem 1rem rgba(255, 159, 28, .45); transform: translateY(-.1rem); }
 .pbtn--cta.is-loading { opacity: .7; cursor: wait; pointer-events: none; }
 .pbtn--off { flex: 1; min-width: 0; color: #fff; background: #B8B8B8; cursor: not-allowed; }
@@ -103,7 +104,7 @@
 
 /* ---------- 6. RESPONSIF (HP & tablet) ----------
    Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini:
-   - <= 900px : judul, subjudul, cari & tautan login digabung jadi SATU kartu krem. Latar global punya lingkaran navy besar
+   - <= 900px : judul, subjudul & kolom cari digabung jadi SATU kartu krem. Latar global punya lingkaran navy besar
                 yang di HP/tablet jatuh tepat di belakang judul, sehingga teks biru tua di atasnya tak terbaca.
    - <= 900px : kartu produk ringkas buatan CSS: 2 kolom (<= 560px) atau 3 kolom. Bingkai gambar (card-frame.webp) berukuran
                 tetap (kartu 25.44rem x 30.6rem) sehingga tak bisa dikecilkan ke kolom sempit; tinggi tombolnya pun tak bisa
@@ -122,8 +123,6 @@
   .search svg { left: 1.5rem; width: 1.8rem; height: 1.8rem; }
   .search input { height: 4.6rem; padding: 0 1.6rem 0 4.6rem; font-size: max(1.4rem, 16px); }   /* >= 16px: iOS tidak zoom saat fokus */
   .search input { scroll-margin-top: calc(var(--nav-h) + 1.6rem); }                            /* tautan #cari-produk jangan tertutup navbar yang sticky */
-  .catalog__links { order: 2; margin: 0; font-size: 1.25rem; }
-  .catalog__links a { display: inline-flex; align-items: center; min-height: 4rem; padding: 0 .4rem; }
 
   .chips { margin: 1.8rem 0 2rem; }
   .chip { display: inline-flex; align-items: center; min-height: 4.2rem; padding: 0 1.8rem; font-size: 1.3rem; }
