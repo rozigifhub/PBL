@@ -135,6 +135,8 @@ $kelasBadge = [
     <title>Riwayat Pesanan - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-tools.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-tools.css") ?>">
@@ -355,14 +357,11 @@ require __DIR__ . "/../includes/navbar.php";
 
                     <!-- Checkbox baris memakai atribut form="form-pt-bulk"; "Hapus"/"Pulihkan Yang Dipilih" mengirim form ini. -->
                     <?php
-                    $konfirmBulkRw = json_encode(
-                        $tampilTersembunyi
-                            ? "Pulihkan pesanan yang dipilih ke riwayat?"
-                            : "Sembunyikan pesanan yang dipilih dari riwayat? Bisa dipulihkan lagi kapan saja.",
-                        JSON_UNESCAPED_UNICODE
-                    );
+                    $konfirmBulkRw = $tampilTersembunyi
+                        ? "Pulihkan pesanan yang dipilih ke riwayat?"
+                        : "Sembunyikan pesanan yang dipilih dari riwayat? Bisa dipulihkan lagi kapan saja.";
                     ?>
-                    <form id="form-pt-bulk" method="POST" hidden onsubmit="return confirm(<?= e($konfirmBulkRw) ?>)">
+                    <form id="form-pt-bulk" method="POST" hidden data-konfirmasi="<?= e($konfirmBulkRw) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="<?= $tampilTersembunyi ? "pulihkan_terpilih" : "sembunyikan_terpilih" ?>">
                     </form>
@@ -374,5 +373,6 @@ require __DIR__ . "/../includes/navbar.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

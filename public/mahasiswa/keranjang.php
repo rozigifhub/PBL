@@ -289,6 +289,8 @@ $flash = take_flash();
     <title>Keranjang Belanja - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/keranjang.css?v=<?= @filemtime(__DIR__ . "/../assets/css/keranjang.css") ?>">
     <script src="/assets/js/keranjang.js?v=<?= @filemtime(__DIR__ . "/../assets/js/keranjang.js") ?>" defer></script>
@@ -501,5 +503,6 @@ require __DIR__ . "/../includes/navbar.php";
     <div class="cart-toast" data-toast role="status" aria-live="polite"></div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

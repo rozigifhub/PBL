@@ -347,6 +347,8 @@ $fotoSaatIni  = $editRow ? foto_tabel_url((string)$editRow["foto"]) : "";
     <title>Kelola Produk - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-merchandise.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-merchandise.css") ?>">
@@ -551,7 +553,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                 <?php
                                 $idP     = (int)$p["id_merchandise"];
                                 $namaP   = (string)$p["nama_merchandise"];
-                                $konfirm = json_encode("Hapus produk \"{$namaP}\"?", JSON_UNESCAPED_UNICODE);
+                                $konfirm = "Hapus produk \"{$namaP}\"?";
                                 ?>
                                 <tr style="--i:<?= (int)$i ?>"<?= $idP === $idEdit ? ' class="is-editing"' : "" ?>>
                                     <td data-label="Foto">
@@ -568,7 +570,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                                 <?= svg_ikon_edit() ?><span>Edit</span>
                                             </a>
 
-                                            <form class="mp-del" method="POST" onsubmit="return confirm(<?= e($konfirm) ?>)">
+                                            <form class="mp-del" method="POST" data-konfirmasi="<?= e($konfirm) ?>" data-konfirmasi-jenis="bahaya">
                                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id_merchandise" value="<?= $idP ?>">
@@ -590,5 +592,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

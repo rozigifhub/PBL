@@ -120,6 +120,8 @@ $bannerPenuhAktif = is_file($dirUpload . "/banner.webp");
     <title>Kelola Foto Beranda - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-banner.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-banner.css") ?>">
@@ -181,7 +183,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                     $srcPreview = $adaCustom
                         ? "/uploads/beranda/" . $slot["file"] . "?v=" . @filemtime($pathCustom)
                         : $slot["default"];
-                    $konfirmReset = json_encode("Kembalikan \"" . $slot["judul"] . "\" ke tampilan default?", JSON_UNESCAPED_UNICODE);
+                    $konfirmReset = "Kembalikan \"" . $slot["judul"] . "\" ke tampilan default?";
                     ?>
                     <article class="bn-item<?= $kunci === "banner" ? " bn-item--full" : "" ?>">
                         <div class="bn-item__head">
@@ -220,7 +222,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                         </div>
 
                         <?php if ($adaCustom): ?>
-                            <form method="POST" id="form-reset-<?= e($kunci) ?>" onsubmit="return confirm(<?= e($konfirmReset) ?>)">
+                            <form method="POST" id="form-reset-<?= e($kunci) ?>" data-konfirmasi="<?= e($konfirmReset) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="action" value="reset">
                                 <input type="hidden" name="slot" value="<?= e($kunci) ?>">
@@ -264,5 +266,6 @@ document.querySelectorAll(".bn-item").forEach(function (item) {
 });
 </script>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

@@ -256,6 +256,8 @@ $labelFilter = $statusFilter !== "" ? $statusFilter : "Semua";
     <title>Kelola Pesanan - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-tools.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-tools.css") ?>">
@@ -347,8 +349,8 @@ require __DIR__ . "/../includes/navbar-admin.php";
 
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                     <?php if (!$tampilArsip && $jumlahPoSiap > 0): ?>
-                        <?php $konfirmPo = json_encode("Tandai {$jumlahPoSiap} pesanan Pre Order (sudah Diproses, Lunas, dan masuk hari pengambilan) menjadi Siap Diambil?", JSON_UNESCAPED_UNICODE); ?>
-                        <form method="POST" onsubmit="return confirm(<?= e($konfirmPo) ?>)">
+                        <?php $konfirmPo = "Tandai {$jumlahPoSiap} pesanan Pre Order (sudah Diproses, Lunas, dan masuk hari pengambilan) menjadi Siap Diambil?"; ?>
+                        <form method="POST" data-konfirmasi="<?= e($konfirmPo) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="action" value="siap_diambil_po">
                             <button type="submit" class="po-btn-massal">Tandai PO Siap Diambil (<?= $jumlahPoSiap ?>)</button>
@@ -484,12 +486,11 @@ require __DIR__ . "/../includes/navbar-admin.php";
 
                 <!-- Checkbox baris memakai atribut form="form-pt-bulk"; "Hapus"/"Pulihkan Yang Dipilih" mengirim form ini. -->
                 <?php
-                $konfirmBulk = json_encode(
-                    $tampilArsip ? "Pulihkan pesanan yang dipilih?" : "Hapus (arsipkan) pesanan yang dipilih? Data tetap tersimpan dan bisa dipulihkan lewat Arsip.",
-                    JSON_UNESCAPED_UNICODE
-                );
+                $konfirmBulk = $tampilArsip
+                    ? "Pulihkan pesanan yang dipilih?"
+                    : "Hapus (arsipkan) pesanan yang dipilih? Data tetap tersimpan dan bisa dipulihkan lewat Arsip.";
                 ?>
-                <form id="form-pt-bulk" method="POST" hidden onsubmit="return confirm(<?= e($konfirmBulk) ?>)">
+                <form id="form-pt-bulk" method="POST" hidden data-konfirmasi="<?= e($konfirmBulk) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="<?= $tampilArsip ? "pulihkan_terpilih" : "arsipkan_terpilih" ?>">
                 </form>
@@ -500,5 +501,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

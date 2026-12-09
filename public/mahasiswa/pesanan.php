@@ -347,6 +347,8 @@ if ($pesanan !== false) {
     <title>Pesanan #<?= $id ?> - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-detail.css") ?>">
@@ -675,7 +677,7 @@ require __DIR__ . "/../includes/navbar.php";
                             Batas refund: <b><?= e($batasRefund->format("d M Y H:i")) ?></b>.
                         </p>
                     </div>
-                    <form class="mp-aksi__tombol" method="POST" onsubmit="return confirm('Batalkan pesanan ini dan refund ke dompet?');">
+                    <form class="mp-aksi__tombol" method="POST" data-konfirmasi="Batalkan pesanan ini dan refund ke dompet?" data-konfirmasi-jenis="bahaya">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="refund">
                         <label class="mp-aksi__alasan-label" for="alasan-pilihan">Alasan refund <span aria-hidden="true">*</span></label>
@@ -737,5 +739,6 @@ require __DIR__ . "/../includes/navbar.php";
 
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>
