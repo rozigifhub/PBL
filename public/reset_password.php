@@ -104,50 +104,95 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 ?>
+<?php
+require_once __DIR__ . "/includes/components.php";
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php require __DIR__ . "/includes/favicon.php"; ?>
     <title>Reset Password - Merchandise Kampus</title>
+    <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . "/assets/css/style.css") ?>">
+    <link rel="stylesheet" href="assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/assets/css/navbar-mahasiswa.css") ?>">
+    <link rel="stylesheet" href="assets/css/lupa-password.css?v=<?= @filemtime(__DIR__ . "/assets/css/lupa-password.css") ?>">
+    <script src="assets/js/auth.js" defer></script>
 </head>
-<body>
+<body class="page-lupa page-reset">
 
-    <h1>Reset Password</h1>
+<?php require __DIR__ . "/includes/navbar.php"; ?>
 
-    <?php if ($sukses): ?>
+<main class="auth">
+    <section class="card">
+        <img class="card__logo" src="assets/img/logo-jti.webp" alt="Logo JTI">
 
-        <p>Password berhasil diubah. Silakan login dengan password baru.</p>
-        <a href="login.php">Login</a>
+        <?php if ($sukses): ?>
 
-    <?php elseif ($tokenOK): ?>
+            <!-- KONDISI 1: PASSWORD BERHASIL DIUBAH (logika $sukses tidak diubah) -->
+            <div class="form lupa lupa--sukses" role="status">
+                <div class="lupa__icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5 13.5 23 25 10"/></svg>
+                </div>
 
-        <?php if ($error !== ""): ?>
-            <p><?= htmlspecialchars($error) ?></p>
+                <h2 class="form__title">Password Diperbarui</h2>
+                <p class="lupa__desc">
+                    Password berhasil diubah. Silakan masuk dengan password baru Anda.
+                </p>
+
+                <a class="btn" href="login.php"><span>Masuk ke Akun</span><?= icon("arrow") ?></a>
+            </div>
+
+        <?php elseif ($tokenOK): ?>
+
+            <!-- KONDISI 2: FORM PASSWORD BARU (logika $tokenOK tidak diubah; $error tampil sebagai alert di atas judul) -->
+            <form class="form" method="POST" data-auth>
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+
+                <?php if ($error !== ""): ?>
+                    <div class="alert alert--error" role="alert"><?= htmlspecialchars($error) ?></div>
+                <?php endif; ?>
+
+                <h2 class="form__title">Reset Password</h2>
+                <p class="lupa__desc">
+                    Buat password baru, minimal <strong>8 karakter</strong>.
+                </p>
+
+                <?php
+                // Nama field (parameter ke-2) harus sama dengan $_POST["password"] & $_POST["password_konfirmasi"] di bagian atas file ini.
+                // minlength="8" hanya di kolom pertama (sama seperti sebelumnya); tombol lihat/sembunyikan dibuat otomatis oleh field() untuk type=password.
+                field("Password Baru", "password", "Masukkan password baru", ["type" => "password", "icon" => "lock", "attrs" => 'minlength="8" autocomplete="new-password"']);
+                field("Konfirmasi Password", "password_konfirmasi", "Ulangi password baru", ["type" => "password", "icon" => "lock", "attrs" => 'autocomplete="new-password"']);
+                ?>
+
+                <button class="btn" type="submit">
+                    <span>Simpan Password</span><?= icon("arrow") ?><span class="spinner"></span>
+                </button>
+            </form>
+
+            <p class="switch"><a href="login.php">Kembali ke Login</a></p>
+
+        <?php else: ?>
+
+            <!-- KONDISI 3: TOKEN TIDAK VALID / KEDALUWARSA (isi pesan tetap dari $error) -->
+            <div class="form lupa lupa--gagal">
+                <div class="lupa__icon lupa__icon--gagal" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7.5v11"/><circle cx="16" cy="24" r="1.7" fill="currentColor" stroke="none"/></svg>
+                </div>
+
+                <h2 class="form__title">Reset Gagal</h2>
+                <p class="lupa__desc" role="alert"><?= htmlspecialchars($error) ?></p>
+
+                <a class="btn" href="lupa_password.php"><span>Minta Tautan Baru</span><?= icon("arrow") ?></a>
+            </div>
+
+            <p class="switch"><a href="login.php">Kembali ke Login</a></p>
+
         <?php endif; ?>
-
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
-            <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
-
-            <label>Password Baru</label><br>
-            <input type="password" name="password" required minlength="8">
-
-            <br><br>
-
-            <label>Konfirmasi Password Baru</label><br>
-            <input type="password" name="password_konfirmasi" required>
-
-            <br><br>
-            <button type="submit">Simpan Password Baru</button>
-        </form>
-
-    <?php else: ?>
-
-        <p><?= htmlspecialchars($error) ?></p>
-        <a href="lupa_password.php">Minta tautan baru</a>
-
-    <?php endif; ?>
+    </section>
+</main>
 
 </body>
 </html>
