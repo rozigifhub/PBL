@@ -1,0 +1,63 @@
+/* =========================================================
+   FOOTER GLOBAL  (includes/footer.php)
+   Tahap uji coba: dimuat hanya di index.php dan mahasiswa/dashboard.php.
+   Dimuat PALING AKHIR (setelah style.css, navbar-mahasiswa.css, dan CSS halaman), memakai token dari style.css:
+   --c-navy (latar, sama dengan navbar), --c-btn (hover / halaman aktif, sama dengan link navbar), --font (Roboto).
+   Ukuran memakai rem seperti navbar, jadi ikut mengecil/membesar bersama halaman. Teks terkecil 1.25rem (>= 12px di semua lebar layar).
+   ========================================================= */
+
+/* ---------- 1. FOOTER MENEMPEL DI BAWAH LAYAR ----------
+   Tanpa bagian ini, .home (beranda) dan .dash (dashboard) sudah memakai min-height: calc(100vh - var(--nav-h)),
+   sehingga footer selalu terdorong ke bawah layar walau kontennya pendek.
+   Dengan body berupa kolom flex, <main> mengisi sisa tinggi layar: konten pendek -> footer rapat di dasar layar,
+   konten panjang -> footer mengikuti di bawah konten. Latar bergambar (body, termasuk lapisan khusus iOS di style.css) tidak disentuh.
+   Selector :has() membuat aturan ini hanya aktif di halaman yang benar-benar memasang footer. */
+body:has(> .site-footer) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body:has(> .site-footer) > main { flex: 1 0 auto; min-height: 0; }
+
+/* ---------- 2. FOOTER ---------- */
+/* z-index 1 (di bawah navbar yang 10): dekorasi di <main> tidak menimpa footer, dan footer tidak menutupi panel menu navbar. */
+.site-footer { position: relative; z-index: 1; flex: none; background: var(--c-navy); color: #fff; font-family: var(--font); font-size: 1.3rem; }
+.site-footer a:focus-visible { outline: .25rem solid var(--c-btn); outline-offset: .3rem; border-radius: .4rem; }
+
+/* Tiga kolom: logo + tagline (kiri) | tautan (tengah) | kontak (rata ke tepi kanan). Lebar isi mengikuti kontainer beranda (.home__inner). */
+.site-footer__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.6rem 4rem;
+                      width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 1.8rem 0 1.4rem; }
+.site-footer__contact { justify-self: end; }
+
+/* Kolom kiri: logo (file yang sama dengan navbar) + tagline.
+   margin-left negatif = ruang kosong di tepi kiri gambar logo (27px dari 119px tinggi = .227 x tinggi), supaya ikon logo sejajar dengan teks & garis di bawahnya. */
+.site-footer__logo { height: 4.8rem; width: auto; max-width: 100%; margin-left: -1.09rem; }
+.site-footer__tagline { margin: .3rem 0 0; font-size: 1.3rem; line-height: 1.3; }
+
+/* Kolom tengah: gaya tautan sama dengan .navbar__link (putih, 400, garis bawah offset .4rem, hover oranye) */
+.site-footer__links { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.site-footer__link { display: inline-block; padding: .1rem 0; color: #fff; font-size: 1.4rem; text-underline-offset: .4rem; transition: color .2s; }
+.site-footer__link:hover,
+.site-footer__link[aria-current="page"] { color: var(--c-btn); }
+
+/* Kolom kanan: judul + teks kontak */
+.site-footer__title { margin: 0 0 .5rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.site-footer__text { margin: 0; font-size: 1.35rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Garis tipis + hak cipta (warna garis & teks redup sama dengan yang dipakai panel menu navbar HP) */
+.site-footer__bottom { width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 1rem 0 1.1rem; border-top: 1px solid rgba(255, 255, 255, .14); }
+.site-footer__copy { margin: 0; color: rgba(255, 255, 255, .7); font-size: 1.25rem; line-height: 1.4; text-align: center; }
+
+/* ---------- 3. RESPONSIF (batas 900px sama dengan navbar) ---------- */
+@media (max-width: 900px) {
+  /* Kolom menumpuk ke bawah: logo + tagline, tautan sebaris, kontak. */
+  .site-footer__inner { grid-template-columns: 1fr; align-items: start; gap: 0; padding: 1.6rem 0 .8rem; }
+  .site-footer__contact { justify-self: stretch; }
+  .site-footer__logo { height: 4.6rem; margin-left: -1.04rem; }   /* tinggi sama dengan logo navbar di HP */
+  .site-footer__tagline { margin-top: .4rem; }
+
+  .site-footer__nav,
+  .site-footer__contact { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .site-footer__links { flex-direction: row; flex-wrap: wrap; gap: 0 2.6rem; }
+  .site-footer__link { display: inline-flex; align-items: center; min-height: 4rem; padding: 0; }   /* area ketuk >= 44px (4rem = 48px di HP) */
+
+  .site-footer__title { margin-bottom: .4rem; }
+  .site-footer__text + .site-footer__text { margin-top: .2rem; }
+  .site-footer__bottom { padding: .9rem 0 1.3rem; }
+}

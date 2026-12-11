@@ -85,6 +85,7 @@ $preloadLcpUrl  = $bannerPenuhUrl !== "" ? $bannerPenuhUrl : $fotoPromoHoodie;
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/beranda.css?v=<?= @filemtime(__DIR__ . "/assets/css/beranda.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/assets/css/footer.css") ?>">
     <script src="/assets/js/beranda.js?v=<?= @filemtime(__DIR__ . "/assets/js/beranda.js") ?>" defer></script>
 </head>
 <body class="page-beranda bg-mhs">
@@ -298,5 +299,6 @@ require __DIR__ . "/includes/navbar.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body>
 </html>
