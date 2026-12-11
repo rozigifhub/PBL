@@ -14,7 +14,7 @@
 //                                tiap item ke /mahasiswa/katalog.php?kategori=ID (fitur filter di katalog.php sudah ada)
 //   Kolom 3  TAUTAN CEPAT     -> 6 tautan tetap, semuanya halaman yang sudah ada
 //   Kolom 4  HUBUNGI KAMI     -> alamat, email, telepon, jam operasional: MASIH PLACEHOLDER, isi di $ftrKontak
-//   Baris bawah               -> copyright (kiri) + badge pembayaran/pengiriman (kanan, MASIH PLACEHOLDER teks)
+//   Baris bawah               -> copyright (kiri) + logo QRIS dan logo "Ambil di Kampus" (kanan)
 //
 // Semua ikon adalah SVG buatan sendiri (garis/outline) yang ditaruh sekali di "sprite" di bawah, lalu dipanggil
 // dengan <use href="#ftr-ic-...">. Tidak ada file gambar ikon, font ikon, maupun CDN.
@@ -67,9 +67,13 @@ $ftrSosial = [
     ["facebook",  "Facebook",  "https://www.facebook.com/HimpunanMahasiswaTeknologiInformasi/#"],
 ];
 
-// ---------- Baris bawah: badge info pembayaran & pengiriman ----------
-// TODO: ganti dengan logo / nama metode resmi setelah asetnya ada (sengaja belum diisi nama metode apa pun).
-$ftrBadge = ["[isi info pembayaran]", "[isi info pengiriman]"];
+// ---------- Baris bawah: logo pembayaran & pengiriman ----------
+// [file gambar, teks alternatif, kelas tambahan, lebar, tinggi (px asli, hanya untuk rasio gambar)]
+// QRIS = SVG hitam, jadi di footer diberi "chip" putih (lihat .site-footer__badge--qris di footer.css).
+$ftrBadge = [
+    ["/assets/img/logo-qris.svg",             "Pembayaran QRIS",                   "qris",   174, 66],
+    ["/assets/img/logo-ambil-di-kampus.webp", "Pengambilan barang: Ambil di Kampus", "kampus", 600, 217],
+];
 ?>
 <footer class="site-footer">
 
@@ -166,8 +170,10 @@ $ftrBadge = ["[isi info pembayaran]", "[isi info pengiriman]"];
         <div class="site-footer__pay">
             <span class="site-footer__pay-label">Pembayaran &amp; Pengiriman</span>
             <ul class="site-footer__badges">
-                <?php foreach ($ftrBadge as $ftrIsiBadge): ?>
-                    <li class="site-footer__badge"><?= htmlspecialchars($ftrIsiBadge) ?></li>
+                <?php foreach ($ftrBadge as [$ftrGambar, $ftrAlt, $ftrKelas, $ftrLebar, $ftrTinggi]): ?>
+                    <li class="site-footer__badge site-footer__badge--<?= htmlspecialchars($ftrKelas) ?>">
+                        <img src="<?= htmlspecialchars($ftrGambar) ?>" alt="<?= htmlspecialchars($ftrAlt) ?>" width="<?= (int)$ftrLebar ?>" height="<?= (int)$ftrTinggi ?>" loading="lazy">
+                    </li>
                 <?php endforeach; ?>
             </ul>
         </div>
