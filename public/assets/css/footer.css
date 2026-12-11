@@ -1,9 +1,11 @@
 /* =========================================================
-   FOOTER GLOBAL  (includes/footer.php)
-   Tahap uji coba: dimuat hanya di index.php dan mahasiswa/dashboard.php.
+   FOOTER GLOBAL  (includes/footer.php)  - desain 4 kolom + baris bawah
+   Tahap uji coba: dimuat hanya di index.php (mahasiswa/dashboard.php ikut memakainya karena memanggil include yang sama).
    Dimuat PALING AKHIR (setelah style.css, navbar-mahasiswa.css, dan CSS halaman), memakai token dari style.css:
-   --c-navy (latar, sama dengan navbar), --c-btn (hover / halaman aktif, sama dengan link navbar), --font (Roboto).
-   Ukuran memakai rem seperti navbar, jadi ikut mengecil/membesar bersama halaman. Teks terkecil 1.25rem (>= 12px di semua lebar layar).
+   --c-navy (latar, sama dengan navbar), --c-orange (#FF9F1C: judul kolom, ikon, garis atas), --font (Roboto).
+   Ukuran memakai rem seperti navbar, jadi ikut mengecil/membesar bersama halaman. Teks terkecil 1.25rem:
+   html minimal 10px (layar desktop) atau 12px (<= 900px), jadi teks footer tidak pernah di bawah 12px.
+   Ikon: SVG garis (outline) dari sprite di footer.php; ukuran dalam px supaya tetap 20-22px di semua lebar layar.
    ========================================================= */
 
 /* ---------- 1. FOOTER MENEMPEL DI BAWAH LAYAR ----------
@@ -15,49 +17,89 @@
 body:has(> .site-footer) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 body:has(> .site-footer) > main { flex: 1 0 auto; min-height: 0; }
 
-/* ---------- 2. FOOTER ---------- */
-/* z-index 1 (di bawah navbar yang 10): dekorasi di <main> tidak menimpa footer, dan footer tidak menutupi panel menu navbar. */
-.site-footer { position: relative; z-index: 1; flex: none; background: var(--c-navy); color: #fff; font-family: var(--font); font-size: 1.3rem; }
-.site-footer a:focus-visible { outline: .25rem solid var(--c-btn); outline-offset: .3rem; border-radius: .4rem; }
+/* ---------- 2. KERANGKA ---------- */
+/* z-index 1 (di bawah navbar yang 10): dekorasi di <main> tidak menimpa footer, dan footer tidak menutupi panel menu navbar.
+   Garis oranye tipis di tepi atas = pemisah dari konten (sama dengan desain acuan). */
+.site-footer { position: relative; z-index: 1; flex: none; background: var(--c-navy); color: #E4E8F1; font-family: var(--font); font-size: 1.3rem;
+               border-top: .3rem solid var(--c-orange); }
+.site-footer a { text-decoration: none; }   /* style.css / browser memberi garis bawah ke <a>; footer tidak memakainya */
+.site-footer a:focus-visible { outline: .25rem solid var(--c-orange); outline-offset: .3rem; border-radius: .4rem; }
 
-/* Tiga kolom: logo + tagline (kiri) | tautan (tengah) | kontak (rata ke tepi kanan). Lebar isi mengikuti kontainer beranda (.home__inner). */
-.site-footer__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.6rem 4rem;
-                      width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 1.8rem 0 1.4rem; }
-.site-footer__contact { justify-self: end; }
+/* Sprite SVG: hanya gudang bentuk ikon, tidak boleh memakan tempat. */
+.site-footer__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* Kolom kiri: logo (file yang sama dengan navbar) + tagline.
-   margin-left negatif = ruang kosong di tepi kiri gambar logo (27px dari 119px tinggi = .227 x tinggi), supaya ikon logo sejajar dengan teks & garis di bawahnya. */
-.site-footer__logo { height: 4.8rem; width: auto; max-width: 100%; margin-left: -1.09rem; }
-.site-footer__tagline { margin: .3rem 0 0; font-size: 1.3rem; line-height: 1.3; }
+/* Teks bantu pembaca layar (label "Alamat:", "Email:", dst) - tidak terlihat di layar. */
+.site-footer__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Kolom tengah: gaya tautan sama dengan .navbar__link (putih, 400, garis bawah offset .4rem, hover oranye) */
-.site-footer__links { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-.site-footer__link { display: inline-block; padding: .1rem 0; color: #fff; font-size: 1.4rem; text-underline-offset: .4rem; transition: color .2s; }
+/* Empat kolom: logo + sosial (agak lebar) | kategori | tautan cepat | kontak. Lebar isi mengikuti kontainer beranda (.home__inner). */
+.site-footer__inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 2.4rem 4rem;
+                      width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 3rem 0 2.4rem; }
+
+/* ---------- 3. IKON (SVG garis, oranye) ---------- */
+/* Satu aturan untuk semua ikon: tanpa isi, garis bulat ujungnya, warna oranye #FF9F1C. */
+.site-footer__ic { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+                   color: var(--c-orange); }
+/* Panah kecil (>) di depan item daftar: kotak 20px sama seperti ikon lain, tapi bentuknya kecil dan ruang kosong kanan-kirinya dipangkas. */
+.site-footer__ic--panah { stroke-width: 2.2; margin-inline: -.3rem -.1rem; }
+
+/* ---------- 4. KOLOM 1: LOGO + TAGLINE + SOSIAL MEDIA ---------- */
+/* margin-left negatif = ruang kosong di tepi kiri gambar logo (27px dari 119px tinggi = .227 x tinggi), supaya ikon logo sejajar dengan teks di bawahnya. */
+.site-footer__logo { display: block; height: 5rem; width: auto; max-width: 100%; margin-left: -1.14rem; }
+.site-footer__tagline { margin: .9rem 0 0; max-width: 34rem; font-size: 1.3rem; line-height: 1.5; }
+
+/* Tombol bulat bergaris oranye; area klik minimal 40x40px di semua layar. Hover/fokus: terisi oranye, ikon jadi navy. */
+.site-footer__social { display: flex; flex-wrap: wrap; gap: 1.1rem; margin: 1.8rem 0 0; padding: 0; list-style: none; }
+.site-footer__social-link { display: grid; place-items: center; width: max(40px, 3.8rem); height: max(40px, 3.8rem); border: 1.5px solid var(--c-orange); border-radius: 50%;
+                            color: var(--c-orange); transition: background-color .2s, color .2s; }
+.site-footer__social-link .site-footer__ic { width: 22px; height: 22px; color: inherit; }
+.site-footer__social-link:hover,
+.site-footer__social-link:focus-visible { background: var(--c-orange); color: var(--c-navy); }
+
+/* ---------- 5. KOLOM 2-4: JUDUL + DAFTAR ---------- */
+.site-footer__title { margin: 0 0 1.2rem; color: var(--c-orange); font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; line-height: 1.25; }
+
+.site-footer__links,
+.site-footer__list { display: flex; flex-direction: column; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.site-footer__list { gap: 1rem; }
+
+/* Tautan: putih keabuan tanpa garis bawah (style.css memberi garis bawah ke semua <a>), hover oranye. Panah kecil bergeser sedikit ke kanan saat hover. */
+.site-footer__link { display: inline-flex; align-items: center; gap: .6rem; color: #E4E8F1; font-size: 1.3rem; line-height: 1.4; text-decoration: none; transition: color .2s; }
+.site-footer__link span { min-width: 0; overflow-wrap: anywhere; }
+.site-footer__link .site-footer__ic--panah { transition: transform .2s; }
 .site-footer__link:hover,
-.site-footer__link[aria-current="page"] { color: var(--c-btn); }
+.site-footer__link[aria-current="page"] { color: var(--c-orange); }
+.site-footer__link:hover .site-footer__ic--panah { transform: translateX(.3rem); }
 
-/* Kolom kanan: judul + teks kontak */
-.site-footer__title { margin: 0 0 .5rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
-.site-footer__text { margin: 0; font-size: 1.35rem; line-height: 1.5; overflow-wrap: anywhere; }
+/* Kontak: ikon + teks sejajar baris pertama */
+.site-footer__item { display: flex; align-items: flex-start; gap: 1rem; font-size: 1.3rem; line-height: 1.5; }
+.site-footer__item .site-footer__ic { margin-top: calc((1.5em - 20px) / 2); }
+.site-footer__text { margin: 0; font-size: 1.3rem; line-height: 1.5; overflow-wrap: anywhere; }
+.site-footer__contact { font-style: normal; }
 
-/* Garis tipis + hak cipta (warna garis & teks redup sama dengan yang dipakai panel menu navbar HP) */
-.site-footer__bottom { width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 1rem 0 1.1rem; border-top: 1px solid rgba(255, 255, 255, .14); }
-.site-footer__copy { margin: 0; color: rgba(255, 255, 255, .7); font-size: 1.25rem; line-height: 1.4; text-align: center; }
+/* ---------- 6. BARIS BAWAH ---------- */
+/* Garis tipis, lalu copyright di kiri dan badge pembayaran/pengiriman di kanan. */
+.site-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.4rem;
+                       width: min(102rem, 100% - 2.4rem); margin: 0 auto; padding: 1.4rem 0 1.6rem; border-top: 1px solid rgba(255, 255, 255, .14); }
+.site-footer__copy { margin: 0; color: rgba(255, 255, 255, .7); font-size: 1.25rem; line-height: 1.4; }
+.site-footer__pay { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+.site-footer__pay-label { color: rgba(255, 255, 255, .7); font-size: 1.25rem; line-height: 1.4; }
+.site-footer__badges { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+/* Garis putus-putus = penanda "masih placeholder"; ganti dengan logo / label resmi bila asetnya sudah ada. */
+.site-footer__badge { padding: .4rem 1rem; border: 1px dashed rgba(255, 255, 255, .45); border-radius: .6rem; color: rgba(255, 255, 255, .85); font-size: 1.25rem; line-height: 1.3; }
 
-/* ---------- 3. RESPONSIF (batas 900px sama dengan navbar) ---------- */
+/* ---------- 7. RESPONSIF (batas 900px sama dengan navbar) ---------- */
+/* Tablet: kolom jadi 2 x 2. */
 @media (max-width: 900px) {
-  /* Kolom menumpuk ke bawah: logo + tagline, tautan sebaris, kontak. */
-  .site-footer__inner { grid-template-columns: 1fr; align-items: start; gap: 0; padding: 1.6rem 0 .8rem; }
-  .site-footer__contact { justify-self: stretch; }
+  .site-footer__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6rem 3rem; padding: 2.6rem 0 2rem; }
   .site-footer__logo { height: 4.6rem; margin-left: -1.04rem; }   /* tinggi sama dengan logo navbar di HP */
-  .site-footer__tagline { margin-top: .4rem; }
+  .site-footer__links { gap: 0; }
+  .site-footer__links .site-footer__link { min-height: 3.4rem; }  /* area ketuk >= 40px di layar sentuh (1rem = 12px di sini) */
+}
 
+/* HP: empat kolom menumpuk satu per satu, dipisah garis tipis. */
+@media (max-width: 600px) {
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 2.2rem 0 1.4rem; }
   .site-footer__nav,
-  .site-footer__contact { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid rgba(255, 255, 255, .1); }
-  .site-footer__links { flex-direction: row; flex-wrap: wrap; gap: 0 2.6rem; }
-  .site-footer__link { display: inline-flex; align-items: center; min-height: 4rem; padding: 0; }   /* area ketuk >= 44px (4rem = 48px di HP) */
-
-  .site-footer__title { margin-bottom: .4rem; }
-  .site-footer__text + .site-footer__text { margin-top: .2rem; }
-  .site-footer__bottom { padding: .9rem 0 1.3rem; }
+  .site-footer__contact { margin-top: 1.8rem; padding-top: 1.6rem; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .site-footer__bottom { flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.2rem 0 1.6rem; }
 }
