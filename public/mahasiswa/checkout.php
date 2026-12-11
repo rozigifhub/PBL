@@ -300,6 +300,7 @@ if (!function_exists("foto_thumb_url")) {
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/checkout.css?v=<?= @filemtime(__DIR__ . "/../assets/css/checkout.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
 <body class="bg-mhs">
 <?php
@@ -474,6 +475,8 @@ require __DIR__ . "/../includes/navbar.php";
 
 </div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

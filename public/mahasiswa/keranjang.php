@@ -293,6 +293,7 @@ $flash = take_flash();
     <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/keranjang.css?v=<?= @filemtime(__DIR__ . "/../assets/css/keranjang.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/keranjang.js?v=<?= @filemtime(__DIR__ . "/../assets/js/keranjang.js") ?>" defer></script>
 </head>
 <body class="page-keranjang bg-mhs">
@@ -502,6 +503,8 @@ require __DIR__ . "/../includes/navbar.php";
     <!-- Pesan singkat dari aksi AJAX (jumlah disesuaikan, gagal simpan, dll.) -->
     <div class="cart-toast" data-toast role="status" aria-live="polite"></div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 <?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>

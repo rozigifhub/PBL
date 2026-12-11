@@ -152,6 +152,7 @@ $menunggu = $stmt->fetchAll();
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dompet.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dompet.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/dompet.js?v=<?= @filemtime(__DIR__ . "/../assets/js/dompet.js") ?>" defer></script>
 </head>
 <body class="bg-mhs">
@@ -404,6 +405,8 @@ require __DIR__ . "/../includes/navbar.php";
 
 </div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

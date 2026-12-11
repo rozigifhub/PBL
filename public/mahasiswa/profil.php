@@ -90,6 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/profil.css?v=<?= @filemtime(__DIR__ . "/../assets/css/profil.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/profil.js?v=<?= @filemtime(__DIR__ . "/../assets/js/profil.js") ?>" defer></script>
 </head>
 <body class="bg-mhs">
@@ -219,6 +220,8 @@ require __DIR__ . "/../includes/navbar.php";
 
     </div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

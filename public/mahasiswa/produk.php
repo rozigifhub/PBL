@@ -140,6 +140,7 @@ $formAttr = ($produk !== false && $ada && $sudahLogin) ? ' form="form-keranjang"
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/produk-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/produk-detail.css") ?>">
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/produk-detail.js?v=<?= @filemtime(__DIR__ . "/../assets/js/produk-detail.js") ?>" defer></script>
 </head>
 <body class="bg-mhs">
@@ -408,6 +409,8 @@ require __DIR__ . "/../includes/navbar.php";
         </nav>
     <?php endif; ?>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

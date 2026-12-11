@@ -352,6 +352,7 @@ if ($pesanan !== false) {
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-detail.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
 <body class="bg-mhs">
 <?php
@@ -738,6 +739,8 @@ require __DIR__ . "/../includes/navbar.php";
     </nav>
 
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 <?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>

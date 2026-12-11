@@ -1,6 +1,6 @@
 /* =========================================================
    FOOTER GLOBAL  (includes/footer.php)  - desain 4 kolom + baris bawah
-   Tahap uji coba: dimuat hanya di index.php (mahasiswa/dashboard.php ikut memakainya karena memanggil include yang sama).
+   Dimuat di index.php dan semua halaman mahasiswa (mahasiswa/*.php). Halaman admin & login/register tidak memakainya.
    Dimuat PALING AKHIR (setelah style.css, navbar-mahasiswa.css, dan CSS halaman), memakai token dari style.css:
    --c-navy (latar, sama dengan navbar), --c-orange (#FF9F1C: judul kolom, ikon, garis atas), --font (Roboto).
    Ukuran memakai rem seperti navbar, jadi ikut mengecil/membesar bersama halaman. Teks terkecil 1.25rem:

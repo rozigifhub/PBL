@@ -1,8 +1,8 @@
 <?php
-// FOOTER GLOBAL — desain 4 kolom + baris bawah (tahap uji coba: baru dipasang di index.php).
+// FOOTER GLOBAL — desain 4 kolom + baris bawah. Dipasang di index.php dan semua halaman mahasiswa (mahasiswa/*.php).
 //
 // Pemakaian di halaman: satu baris require, SESUDAH </main> dan SEBELUM </body>.
-//   require __DIR__ . "/includes/footer.php";        // dari subfolder: __DIR__ . "/../includes/footer.php"
+//   require __DIR__ . "/includes/footer.php";        // dari subfolder (mahasiswa/): __DIR__ . "/../includes/footer.php"
 //
 // Butuh CSS di <head> halaman pemanggil: assets/css/style.css, navbar-mahasiswa.css, LALU assets/css/footer.css.
 // Butuh variabel $pdo (koneksi dari config/database.php) untuk daftar kategori; tanpa $pdo footer tetap tampil,
@@ -21,8 +21,13 @@
 //
 // Semua variabel di file ini berawalan "ftr" supaya tidak bertabrakan dengan variabel halaman / navbar.
 
-// $mhsActive di-set oleh halaman pemanggil sebelum navbar (beranda | dashboard | produk | pesanan | dompet | profil).
+// $mhsActive di-set oleh halaman pemanggil sebelum navbar (beranda | dashboard | produk | pesanan | keranjang).
+// Halaman Dompet dan Kelola Akun mengisinya "" (tidak ada menu navbar-nya), jadi untuk keduanya penanda halaman aktif
+// di footer diambil dari nama file. $mhsActive TIDAK diubah, supaya navbar tetap seperti semula.
 $ftrAktif = $mhsActive ?? "";
+if ($ftrAktif === "") {
+    $ftrAktif = ["dompet.php" => "dompet", "profil.php" => "profil"][basename((string)($_SERVER["SCRIPT_NAME"] ?? ""))] ?? "";
+}
 
 // ---------- Kolom 2: kategori asli dari database ----------
 $ftrKategori = [];
