@@ -1,6 +1,6 @@
 /**
  * Kelola Pesanan admin (admin/pesanan.php) — interaksi kecil, tanpa mengubah data.
- * Pencarian, dropdown filter status, dan "Pilih Semua" ada di assets/js/pesanan-tools.js (dimuat lebih dulu).
+ * Dropdown filter status dan "Pilih Semua" ada di assets/js/pesanan-tools.js (dimuat lebih dulu).
  * Semua fitur bersifat tambahan: tanpa JS, tautan nomor pesanan tetap berfungsi.
  *
  * 1. Baris tabel: seluruh baris bisa diklik untuk membuka detail pesanan (Ctrl/Cmd + klik = tab baru).

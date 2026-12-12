@@ -33,6 +33,10 @@
 .cart-crumb a:hover { color: var(--k-name); }
 .cart-crumb [aria-current] { font-weight: 500; }
 .cart-crumb__home { flex: none; width: 2.7rem; height: 2.7rem; margin-right: 0; }
+.cart-crumb__homelink { display: flex; align-items: center; flex: none; }
+.cart-crumb__home { transition: transform .3s ease; }
+.cart-crumb__homelink:hover .cart-crumb__home { transform: scale(1.12); }
+.cart-crumb__homelink:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; border-radius: .4rem; }
 
 .cart-head { display: flex; align-items: center; gap: 2.4rem; margin: 0 0 2.4rem; padding-left: 2.8rem; }
 .cart-head__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--k-orange); color: #fff; box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
@@ -234,6 +238,7 @@
   .cart-crumb { gap: .6rem; margin: 0 0 1rem; padding: 0; border-bottom: 1px solid var(--k-line-m); font-size: 1.15rem; }
   .cart-crumb a { display: inline-flex; align-items: center; min-height: 4.4rem; }                      /* area ketuk 44px */
   .cart-crumb__home { width: 2.2rem; height: 2.2rem; margin-right: .2rem; }
+  .cart-crumb a.cart-crumb__homelink { padding: 0 .8rem; margin: 0 -1rem 0 -.8rem; }   /* area ketuk lebih lebar; margin negatif menjaga posisi ikon & teks seperti semula */
   .cart-head { gap: 1.2rem; margin: 0; padding: 0; }
   .cart-head__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
   .cart-head__icon svg { width: 2.7rem; height: 2.7rem; }

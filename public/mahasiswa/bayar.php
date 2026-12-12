@@ -96,7 +96,7 @@ $teks = [
     <!-- ===== KEPALA HALAMAN: breadcrumb + ikon dompet oranye + judul + sub-judul ===== -->
     <header class="by-head">
         <nav class="by-crumb" aria-label="Breadcrumb">
-            <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+            <a class="by-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
             <span>
                 <a href="/mahasiswa/dashboard.php">Dashboard</a> /
                 <a href="/mahasiswa/riwayat.php">Riwayat Pesanan</a> /

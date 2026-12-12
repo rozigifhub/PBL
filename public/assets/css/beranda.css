@@ -234,12 +234,19 @@
 .flash__titles { display: flex; align-items: baseline; gap: .9rem; min-width: 0; padding-bottom: 1.45rem; }
 .flash__title { margin: 0; color: var(--c-name); font-size: 3.25rem; font-weight: 700; line-height: 1; }
 .flash__sub { margin: 0; color: #9B9B9B; font-size: 1.25rem; font-weight: 700; }
-.flash__all { display: inline-flex; align-items: center; gap: .9rem; margin: 0 .2rem 0 auto; padding-bottom: 1.55rem;
-              color: var(--c-cta); font-size: 1.25rem; font-weight: 700; text-decoration: none; text-transform: uppercase; }
-.flash__all span { text-decoration: underline; text-underline-offset: .3rem; }
+/* Tombol "Lihat Semua": berbentuk pill/oval (krem lembut + garis tepi oranye tipis), sama gaya dengan "Lihat Semua" di Detail Produk.
+   margin-bottom (bukan padding-bottom) supaya latar oval hanya selebar teks dan sejajar dengan judul Flash Sale. */
+.flash__all { position: relative; display: inline-flex; align-items: center; gap: .9rem; margin: 0 .2rem 1rem auto; padding: .6rem 1.6rem;
+              border: .15rem solid rgba(255, 159, 28, .55); border-radius: 99rem; background: rgba(253, 247, 233, .9);
+              color: var(--c-cta); font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-decoration: none; text-transform: uppercase;
+              transition: background .25s, border-color .25s, box-shadow .25s, transform .15s; }
+/* Area ketuk diperluas tanpa mengubah ukuran oval yang terlihat */
+.flash__all::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
 .flash__all svg { width: 2.4rem; height: 1.2rem; transition: transform .25s var(--ease); }
+.flash__all:hover { background: #FFF1D4; border-color: var(--c-cta); box-shadow: 0 .3rem .9rem rgba(255, 159, 28, .3); }
 .flash__all:hover svg { transform: translateX(.6rem); }
-.flash__all:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; border-radius: .4rem; }
+.flash__all:active { transform: scale(.97); box-shadow: none; }
+.flash__all:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; }
 
 /* Ikon petir berdenyut sebentar setiap beberapa detik */
 @keyframes bolt-pulse {
@@ -331,11 +338,12 @@
 
   /* Judul Flash Sale: ikon petir + judul di kiri, "Lihat Semua" di kanan, satu baris */
   .flash { margin-top: 1.6rem; }
-  .flash__head { flex-wrap: nowrap; align-items: center; gap: .8rem; }
+  .flash__head { flex-wrap: nowrap; align-items: center; gap: .8rem; min-height: 4.4rem; }   /* tinggi baris tetap seperti sebelum tombol jadi oval */
   .flash__bolt { width: 4.4rem; height: 4.4rem; }
   .flash__titles { flex: 1 1 auto; padding-bottom: 0; }
   .flash__title { font-size: 2.6rem; white-space: nowrap; }
-  .flash__all { flex: none; margin: 0; padding: 0; min-height: 4.4rem; font-size: 1.15rem; white-space: nowrap; }
+  .flash__all { flex: none; margin: 0; padding: .5rem 1.2rem; font-size: 1.15rem; white-space: nowrap; }
+  .flash__all::after { inset: -1rem -.4rem; }   /* area ketuk tetap >= 44px walau ovalnya lebih pendek */
   .flash__all svg { flex: none; width: 2rem; height: 1rem; }
 
   /* Carousel: melebar sampai tepi layar (margin negatif = padding sisi .home__inner) */
@@ -378,12 +386,12 @@
 @media (max-width: 400px) {
   .flash__bolt { width: 3.8rem; height: 3.8rem; }
   .flash__title { font-size: 2.3rem; }
-  .flash__all { gap: .6rem; font-size: 1.05rem; }
+  .flash__all { gap: .6rem; padding: .45rem 1rem; font-size: 1.05rem; }
   .flash__all svg { width: 1.8rem; }
 }
 @media (max-width: 340px) {
   .flash__title { font-size: 2.1rem; }
-  .flash__all svg { display: none; }   /* layar 320px: panah dibuang, teks "Lihat Semua" tetap ada & berunderline */
+  .flash__all svg { display: none; }   /* layar 320px: panah dibuang, teks "Lihat Semua" tetap ada di dalam oval */
 }
 
 /* Layar sentuh: :hover "menempel" setelah ketukan (kartu tetap terangkat, tombol tetap membesar), jadi efeknya dimatikan */
@@ -396,4 +404,6 @@
   .promo__prod:hover { transform: none; filter: drop-shadow(0 calc(16 * var(--d)) calc(20 * var(--d)) rgba(70, 50, 15, .17)); }
   .promo__cta:hover { transform: rotate(1.7deg); background: var(--c-pill); box-shadow: 0 calc(22 * var(--px)) calc(34 * var(--px)) rgba(160, 90, 0, .26); }
   .fbtn:hover, .hm-summary__main:hover { transform: none; box-shadow: none; background: var(--c-cta); }
+  .flash__all:hover { background: rgba(253, 247, 233, .9); border-color: rgba(255, 159, 28, .55); box-shadow: none; }
+  .flash__all:hover svg { transform: none; }
 }

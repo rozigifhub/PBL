@@ -35,6 +35,10 @@
 .by-crumb img { flex: none; width: 2.7rem; height: 2.7rem; }
 .by-crumb a { text-underline-offset: .3rem; transition: color .2s ease; }
 .by-crumb a:hover { color: var(--by-orange); }
+.by-crumb__home { display: block; flex: none; }
+.by-crumb__home img { display: block; transition: transform .3s ease; }
+.by-crumb__home:hover img { transform: scale(1.12); }
+.by-crumb__home:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; border-radius: .4rem; }
 
 .by-title { display: flex; align-items: center; gap: 2.4rem; }
 .by-title__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--by-orange); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }

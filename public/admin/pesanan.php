@@ -4,10 +4,9 @@
  * Admin — daftar semua pesanan (dengan filter status).
  * Klik nomor pesanan untuk detail: ubah status & kelola pengiriman.
  *
- * Tampilan mengikuti desain UI/UX (navbar admin, kolom pencarian, tombol filter "Semua" + dropdown status,
+ * Tampilan mengikuti desain UI/UX (navbar admin, tombol filter "Semua" + dropdown status,
  * checkbox "Pilih Semua", kartu tabel); auth, query, dan filter status tetap dari tim backend.
- * Filter status tetap dijalankan query di atas (opsi dropdown = tautan ?status=...); pencarian nama pembeli
- * menyaring baris di browser (assets/js/pesanan-tools.js).
+ * Filter status tetap dijalankan query di atas (opsi dropdown = tautan ?status=...).
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -369,15 +368,9 @@ require __DIR__ . "/../includes/navbar-admin.php";
 
             <div class="pt" data-pt data-pt-mode="server" data-pt-label="<?= e($statusFilter) ?>">
 
-                <!-- Toolbar: pencarian nama pembeli (kiri) + tombol filter "Semua" dengan dropdown status (kanan).
+                <!-- Toolbar: tombol filter "Semua" dengan dropdown status (kanan).
                      Tiap opsi = tautan ?status=..., jadi data tetap difilter oleh query backend di atas. -->
                 <div class="pt-toolbar">
-                    <div class="pt-search">
-                        <label class="pt-search__label" for="pt-cari">Nama Pembeli</label>
-                        <span class="pt-search__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
-                        <input class="pt-search__input" type="search" id="pt-cari" name="cari" placeholder="Masukkan nama pembeli.." autocomplete="off" data-pt-search>
-                    </div>
-
                     <div class="pt-filter" data-pt-dropdown>
                         <button type="button" class="pt-filter__btn" id="pt-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-filter-menu" data-pt-trigger>
                             <img src="/assets/img/icon-filter.png" alt="" width="48" height="48">
@@ -446,7 +439,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                             <tbody>
                                 <?php foreach ($pesanan as $i => $p): ?>
                                     <?php $urlDetail = "/admin/pesanan-detail.php?id=" . (int)$p["id_pesanan"]; ?>
-                                    <tr style="--i:<?= (int)$i ?>" data-href="<?= e($urlDetail) ?>" data-id="<?= (int)$p["id_pesanan"] ?>" data-search="<?= e(($p["nama_mhs"] ?? $p["username"]) . " " . ($p["nim"] ?? "")) ?>">
+                                    <tr style="--i:<?= (int)$i ?>" data-href="<?= e($urlDetail) ?>" data-id="<?= (int)$p["id_pesanan"] ?>">
                                         <td class="pt-td-check">
                                             <input class="pt-check" type="checkbox" name="ids[]" form="form-pt-bulk" value="<?= (int)$p["id_pesanan"] ?>" data-pt-row-check aria-label="Pilih pesanan nomor <?= (int)$p["id_pesanan"] ?>">
                                         </td>
@@ -474,12 +467,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
-                    </div>
-
-                    <!-- Muncul (diatur JS) bila pencarian nama pembeli tidak menemukan pesanan -->
-                    <div class="dash-empty" data-pt-empty hidden>
-                        <p data-pt-empty-text>Tidak ada pesanan.</p>
-                        <p><button type="button" class="po-link" data-pt-reset>Hapus pencarian</button></p>
                     </div>
 
                 <?php endif; ?>

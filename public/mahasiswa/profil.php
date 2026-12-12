@@ -116,7 +116,7 @@ require __DIR__ . "/../includes/navbar.php";
         <!-- Kepala halaman: breadcrumb + avatar oranye + judul -->
         <header class="pf-head">
             <nav class="pf-crumb" aria-label="Breadcrumb">
-                <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+                <a class="pf-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
                 <span><a href="/mahasiswa/dashboard.php">Dashboard</a> / <a href="/mahasiswa/profil.php" aria-current="page">Kelola Akun</a></span>
             </nav>
             <div class="pf-title">

@@ -1,6 +1,6 @@
 /* =========================================================
    PESANAN TOOLS  (dipakai mahasiswa/riwayat.php dan admin/pesanan.php)
-   Komponen bersama untuk toolbar daftar pesanan: kolom pencarian, tombol filter
+   Komponen bersama untuk toolbar daftar pesanan: tombol filter
    "Semua" + dropdown status, baris "Pilih Semua / Hapus Yang Dipilih", checkbox.
    Dimuat SETELAH dashboard.css (token --d-*) dan SEBELUM riwayat.css / admin-pesanan.css.
    Semua class berawalan "pt-" supaya tidak bentrok dengan halaman lain.
@@ -17,19 +17,8 @@
 /* Teks untuk pembaca layar saja */
 .pt-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- 1. TOOLBAR: pencarian (kiri) + tombol filter (kanan) ---------- */
-.pt-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 2.4rem; padding-left: var(--pt-gutter); }
-
-.pt-search { flex: 0 1 39.1rem; min-width: 0; }
-.pt-search__label { display: block; margin: 0 0 .6rem; color: var(--d-title); font-size: 1.5rem; font-weight: 700; line-height: 1.2; text-transform: uppercase; }
-.pt-search__input { display: block; width: 100%; height: 4.4rem; padding: 0 1.2rem; border: .1rem solid #C9C5BB; border-radius: .6rem; background: #fff; color: var(--d-title);
-                    font: 500 1.5rem var(--font); -webkit-appearance: none; appearance: none; transition: border-color .2s, box-shadow .2s; }
-.pt-search { position: relative; }
-.pt-search__icon { position: absolute; left: -5.2rem; bottom: 0; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; padding: .4rem; color: var(--d-title); pointer-events: none; }
-.pt-search__icon svg { display: block; transform: scaleX(-1); }   /* dibalik horizontal: gagang di kiri bawah */
-.pt-search__input::placeholder { color: #757575; opacity: 1; font-weight: 400; }
-.pt-search__input:hover { border-color: #A9A397; }
-.pt-search__input:focus { outline: 0; border-color: var(--d-orange); box-shadow: 0 0 0 .3rem rgba(255, 159, 28, .3); }
+/* ---------- 1. TOOLBAR: tombol filter (kanan) ---------- */
+.pt-toolbar { display: flex; align-items: flex-end; justify-content: flex-end; gap: 2.4rem; padding-left: var(--pt-gutter); }
 
 /* ---------- 2. TOMBOL FILTER + DROPDOWN KUSTOM ---------- */
 .pt-filter { position: relative; flex: none; }
@@ -102,7 +91,7 @@
 .pt-table tbody tr.is-selected:hover { background: rgba(255, 183, 85, .26); }
 
 /* Animasi masuk bawaan baris hanya perlu sekali saat halaman dibuka; setelah itu dimatikan supaya baris yang muncul lagi
-   saat pencarian/filter tidak berkedip. Animasi .is-enter (riwayat.css) tetap berjalan saat filter status diganti. */
+   saat filter tidak berkedip. Animasi .is-enter (riwayat.css) tetap berjalan saat filter status diganti. */
 .pt-table.pt-settled tbody tr:not(.is-enter) { animation: none; }
 
 /* ---------- 6. RESPONSIF ---------- */
@@ -112,11 +101,6 @@
 
 @media (max-width: 900px) {
   .pt-toolbar { flex-direction: column; align-items: stretch; gap: 1.6rem; padding-left: 0; }
-  .pt-search { flex: none; width: 100%; }
-  .pt-search__label { font-size: 1.4rem; }
-  .pt-search__icon { left: .4rem; bottom: 0; width: 4.6rem; height: 4.6rem; }
-  .pt-search__input { padding-left: 5rem; }
-  .pt-search__input { height: 4.6rem; font-size: 1.5rem; }
   .pt-filter { width: 100%; }
   .pt-filter__btn { width: 100%; height: 5rem; font-size: 1.8rem; }
   .pt-menu { left: 0; right: 0; width: auto; max-width: none; }

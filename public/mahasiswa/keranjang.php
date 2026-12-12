@@ -310,7 +310,7 @@ require __DIR__ . "/../includes/navbar.php";
 
         <!-- Jejak halaman -->
         <nav class="cart-crumb" aria-label="Jejak halaman">
-            <svg class="cart-crumb__home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8 1.8 11.9h3V21h5.4v-5.6h3.6V21h5.4v-9.1h3L12 2.8z"/></svg>
+            <a class="cart-crumb__homelink" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><svg class="cart-crumb__home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8 1.8 11.9h3V21h5.4v-5.6h3.6V21h5.4v-9.1h3L12 2.8z"/></svg></a>
             <a href="/mahasiswa/dashboard.php">Dashboard</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Keranjang</span>

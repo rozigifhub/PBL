@@ -4,7 +4,7 @@
      - style.css             -> token dasar, animasi "rise"
      - navbar-mahasiswa.css  -> gaya navbar mahasiswa
      - dashboard.css         -> token .dash (--d-*), .dash-empty, latar fixed
-     - pesanan-tools.css     -> pencarian, tombol filter + dropdown, checkbox, "Pilih Semua" (class pt-*)
+     - pesanan-tools.css     -> tombol filter + dropdown, checkbox, "Pilih Semua" (class pt-*)
    File ini hanya berisi tambahan khusus halaman ini, semua berawalan "rw-"
    (rw = riwayat) supaya tidak bentrok dengan halaman lain.
    Satuan rem (1rem = 16px di layar 1920), seperti file CSS lain.
@@ -29,6 +29,10 @@
 .rw-crumb img { width: 2.7rem; height: 2.7rem; }
 .rw-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
 .rw-crumb a:hover { color: var(--d-orange); }
+.rw-crumb__home { display: block; flex: none; }
+.rw-crumb__home img { display: block; transition: transform .3s ease; }
+.rw-crumb__home:hover img { transform: scale(1.12); }
+.rw-crumb__home:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; border-radius: .4rem; }
 
 .rw-title { display: flex; align-items: center; gap: 2.4rem; }
 .rw-title__icon { flex: none; display: grid; place-items: center; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: var(--d-orange); color: #fff;
@@ -65,7 +69,7 @@
 .rw-table tbody tr { transition: background .2s ease, transform .2s ease; }
 .rw-table tbody tr:hover { background: rgba(255, 235, 188, .65); transform: translateY(-.2rem); }
 .rw-table.is-clickable tbody tr[data-href] { cursor: pointer; }
-.rw-table tr[hidden] { display: none !important; }   /* baris yang disaring pencarian/filter (juga di tampilan kartu mobile) */
+.rw-table tr[hidden] { display: none !important; }   /* baris yang disaring filter (juga di tampilan kartu mobile) */
 
 /* Muncul berurutan (maks. 10 baris pertama yang diberi jeda). Kelas .is-enter dipasang JS; fill-mode "backwards" supaya efek hover tetap jalan setelahnya */
 .rw-table tbody tr.is-enter { animation: rwRow .45s var(--rw-ease) backwards; animation-delay: calc(min(var(--i, 0), 10) * .04s); }
@@ -105,7 +109,7 @@
 .rw-btn:active { transform: scale(.97); box-shadow: none; }
 .rw-btn:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: .25rem; }
 
-/* ---------- 7. KOSONG (belum ada pesanan / pencarian atau filter tanpa hasil) ---------- */
+/* ---------- 7. KOSONG (belum ada pesanan / filter tanpa hasil) ---------- */
 .rw-empty { margin: 3.6rem 0 0; }
 .rw-empty .rw-link { padding: 0; border: 0; background: none; color: var(--d-title); font: 700 1.5rem var(--font); text-decoration: underline; text-underline-offset: .3rem; cursor: pointer; }
 .rw-empty .rw-link:hover { color: var(--d-orange); }
@@ -119,8 +123,7 @@
        nama produk (+N lainnya, N item)
        - - - - - - - - - - - - - - - - - - - - - - - -
        harga ....................................... [Detail]
-   - Filter status tetap berupa tombol oranye "Semua" + dropdown (sama seperti desktop), tepat di bawah kolom pencarian, jadi tidak perlu menggeser ke samping.
-   - Pencarian: label disembunyikan secara visual (tetap terbaca pembaca layar), ikon kaca pembesar di dalam kolom.
+   - Filter status tetap berupa tombol oranye "Semua" + dropdown (sama seperti desktop), jadi tidak perlu menggeser ke samping.
    - "Hapus/Pulihkan Yang Dipilih" dipendekkan supaya muat sebaris dengan "Pilih Semua".
    - Checkbox pesanan yang belum boleh disembunyikan tidak ditampilkan (tooltip "title" tidak ada di layar sentuh).
    - Area ketuk >= 44px. Semua aturan di bawah dibatasi ke .dash-riwayat, jadi pesanan-tools.css (dipakai juga admin) tidak terpengaruh. */
@@ -138,6 +141,7 @@
   .rw-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
   .rw-crumb img { width: 2.2rem; height: 2.2rem; }
   .rw-crumb a { display: inline-block; padding: 1rem 0; }   /* tinggi ketuk lebih besar */
+  .rw-crumb a.rw-crumb__home { margin: -.6rem 0 -.6rem -.6rem; padding: 1rem .9rem 1rem .6rem; }   /* area ketuk 44px+; margin negatif menjaga tinggi breadcrumb & posisi ikon seperti semula */
   .rw-title { gap: 1.2rem; }
   .rw-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
   .rw-title__icon svg { width: 2.8rem; height: 2.8rem; }
@@ -154,13 +158,10 @@
   .rw-toggle a { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
                  background: rgba(255, 255, 255, .8); color: var(--d-title); font-size: 1.35rem; font-weight: 700; text-decoration: none; }
 
-  /* 8c. Pencarian + filter status */
+  /* 8c. Filter status */
   .dash-riwayat .pt-toolbar { gap: 1.2rem; }
-  .dash-riwayat .pt-search__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .dash-riwayat .pt-search__input { height: 4.8rem; padding: 0 1.4rem 0 4.4rem; border-radius: 1.2rem; font-size: 1.4rem;   /* >= 16px: iOS tidak memperbesar halaman saat kolom difokus */
-    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350639A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1.4rem center / 2.2rem; }
 
-  /* Filter status: tombol oranye (ikon corong + label + panah) di bawah kolom pencarian; ketuk untuk membuka daftar status.
+  /* Filter status: tombol oranye (ikon corong + label + panah) ketuk untuk membuka daftar status.
      Markup & JS (pesanan-tools.js) sama dengan desktop; di sini hanya ukurannya dipasang untuk layar sentuh. Tombol selebar isinya dan rata kiri. */
   .dash-riwayat .pt-filter { align-self: flex-start; width: auto; }
   .dash-riwayat .pt-filter__btn { width: auto; min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }

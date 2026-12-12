@@ -439,7 +439,7 @@ require __DIR__ . "/../includes/navbar.php";
                 <span>Kembali ke Riwayat Pesanan</span>
             </a>
             <nav class="mp-crumb" aria-label="Breadcrumb">
-                <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+                <a class="mp-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
                 <!-- Teks breadcrumb mengikuti Figma. "Kelola Pesanan" mengarah ke Riwayat Pesanan (daftar pesanan mahasiswa) -->
                 <span>
                     <a href="/mahasiswa/dashboard.php">Dashboard</a> /

@@ -4,7 +4,7 @@
      - style.css            -> token dasar, .alert, animasi "rise"
      - dashboard.css        -> token .dash (--d-*), .dash-empty
      - admin-dashboard.css  -> gaya navbar admin (menu + ikon akun)
-     - pesanan-tools.css    -> pencarian, tombol filter + dropdown, checkbox, "Pilih Semua" (class pt-*, sama dengan halaman mahasiswa)
+     - pesanan-tools.css    -> tombol filter + dropdown, checkbox, "Pilih Semua" (class pt-*, sama dengan halaman mahasiswa)
    File ini hanya berisi tambahan khusus halaman ini, semua berawalan "po-"
    (po = pesanan-order) supaya tidak bentrok dengan halaman lain.
    Satuan rem (1rem = 16px di layar 1920), seperti file CSS lain.
@@ -104,7 +104,7 @@
 .po-card .po-link:hover { color: var(--d-orange); }
 
 /* ---------- 7. RESPONSIF ---------- */
-.po-table tr[hidden] { display: none !important; }   /* baris yang disaring pencarian (juga di tampilan kartu mobile) */
+.po-table tr[hidden] { display: none !important; }   /* baris yang disaring filter (juga di tampilan kartu mobile) */
 
 /* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan riwayat.css bagian 8, halaman mahasiswa):
    - Kepala halaman jadi satu "chip" krem berisi breadcrumb + ikon + judul.
@@ -115,7 +115,6 @@
        - - - - - - - - - - - - - - - - - - - - - - - -
        harga ................................ [Detail]
    - Seluruh kartu bisa diketuk (tautan nomor pesanan diperluas, jadi tetap jalan tanpa JS); checkbox tetap bisa diketuk sendiri.
-   - Pencarian: label disembunyikan secara visual (tetap terbaca pembaca layar), ikon kaca pembesar di dalam kolom.
    - "Hapus/Pulihkan Yang Dipilih" dipendekkan supaya muat sebaris dengan "Pilih Semua".
    - Area ketuk >= 44px. Semua aturan pesanan-tools (pt-*) dibatasi ke .dash-pesanan, jadi halaman lain yang memakainya tidak terpengaruh. */
 @media (max-width: 1100px) {
@@ -149,11 +148,8 @@
   .po-toggle a { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; border: 1px solid var(--d-chip); border-radius: 99rem;
                  background: rgba(255, 255, 255, .8); color: var(--d-title); font-size: 1.35rem; font-weight: 700; text-decoration: none; }
 
-  /* Pencarian + filter status */
+  /* Filter status */
   .dash-pesanan .pt-toolbar { gap: 1.2rem; }
-  .dash-pesanan .pt-search__label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); margin: -1px; white-space: nowrap; }
-  .dash-pesanan .pt-search__input { height: 4.8rem; padding: 0 1.4rem 0 4.4rem; border-radius: 1.2rem; font-size: 1.4rem; text-overflow: ellipsis;   /* >= 16px: iOS tidak memperbesar halaman saat kolom difokus */
-    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350639A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1.4rem center / 2.2rem; }
 
   /* Filter status: tombol oranye (ikon corong + label + panah), selebar isinya dan rata kiri; ketuk untuk membuka daftar status (pola riwayat.css 8c) */
   .dash-pesanan .pt-filter { align-self: flex-start; width: auto; }
