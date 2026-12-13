@@ -4,9 +4,9 @@
  * Riwayat pesanan mahasiswa (terbaru dulu).
  * Tiap baris menuju detail: pesanan.php?id=...
  *
- * Tampilan mengikuti desain UI/UX (kartu krem, tombol filter "Semua" + dropdown status,
+ * Tampilan mengikuti desain UI/UX (kartu krem, kolom pencarian, tombol filter "Semua" + dropdown status,
  * checkbox "Pilih Semua", tabel bergaya kartu); auth, query, dan variabel looping tetap dari tim backend.
- * Filter status menyaring baris di browser (assets/js/pesanan-tools.js), jadi tidak ada query tambahan.
+ * Pencarian & filter status menyaring baris di browser (assets/js/pesanan-tools.js), jadi tidak ada query tambahan.
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -221,9 +221,15 @@ require __DIR__ . "/../includes/navbar.php";
 
                 <div class="pt" data-pt data-pt-mode="client">
 
-                    <!-- Toolbar: tombol filter "Semua" dengan dropdown status (kanan).
+                    <!-- Toolbar: pencarian nama pesanan (kiri) + tombol filter "Semua" dengan dropdown status (kanan).
                          Tiap opsi membawa daftar status (data-filter) yang dicocokkan JS dengan data-status pada baris tabel. -->
                     <div class="pt-toolbar">
+                        <div class="pt-search">
+                            <label class="pt-search__label" for="pt-cari">Nama Pesanan</label>
+                            <span class="pt-search__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+                            <input class="pt-search__input" type="search" id="pt-cari" name="cari" placeholder="Masukkan nama pesanan.." autocomplete="off" data-pt-search>
+                        </div>
+
                         <div class="pt-filter" data-pt-dropdown>
                             <button type="button" class="pt-filter__btn" id="pt-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-filter-menu" data-pt-trigger>
                                 <img src="/assets/img/icon-filter.png" alt="" width="48" height="48">
@@ -277,7 +283,7 @@ require __DIR__ . "/../includes/navbar.php";
                                      Satu iterasi = satu <tr>. Kalau looping-mu diganti (while / nama variabel lain),
                                      ganti baris foreach dan endforeach saja; isi <tr> di bawah memakai $p["..."] yang sama
                                      seperti kode lama (id_pesanan, tanggal_pesanan, total_harga, status_pesanan, status_bayar).
-                                     data-status WAJIB tetap ada di <tr>: dipakai filter status,
+                                     data-status WAJIB tetap ada di <tr>: dipakai filter status. data-search = teks yang dicari kolom pencarian,
                                      data-id + checkbox = pilihan "Pilih Semua" / "Hapus Yang Dipilih". -->
                                 <?php foreach ($pesanan as $p): ?>
                                     <?php
@@ -290,7 +296,7 @@ require __DIR__ . "/../includes/navbar.php";
                                     // Hanya pesanan Selesai/Dibatalkan yang boleh disembunyikan (lihat sembunyikan_pesanan_mahasiswa.sql).
                                     $bisaSembunyi = $tampilTersembunyi || in_array($p["status_pesanan"], ["Selesai", "Dibatalkan"], true);
                                     ?>
-                                    <tr data-href="<?= e($urlDetail) ?>" data-status="<?= e($p["status_pesanan"]) ?>" data-id="<?= $idPesanan ?>">
+                                    <tr data-href="<?= e($urlDetail) ?>" data-status="<?= e($p["status_pesanan"]) ?>" data-id="<?= $idPesanan ?>" data-search="<?= e(($p["nama_produk"] ?? "") . " #" . $idPesanan) ?>">
 
                                         <!-- Checkbox pilih baris (kolom paling kiri). Nonaktif bila belum Selesai/Dibatalkan:
                                              pesanan yang masih berjalan tidak boleh disembunyikan dari riwayat. -->
@@ -344,7 +350,7 @@ require __DIR__ . "/../includes/navbar.php";
                         </table>
                     </div>
 
-                    <!-- Muncul (diatur JS) bila filter status tidak menemukan pesanan -->
+                    <!-- Muncul (diatur JS) bila pencarian/filter tidak menemukan pesanan -->
                     <div class="dash-empty rw-empty" data-pt-empty hidden>
                         <p data-pt-empty-text>Tidak ada pesanan.</p>
                         <p><button type="button" class="rw-link" data-pt-reset>Tampilkan semua pesanan</button></p>

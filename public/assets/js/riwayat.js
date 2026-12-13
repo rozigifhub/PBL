@@ -1,6 +1,6 @@
 /**
  * Riwayat Pesanan mahasiswa (mahasiswa/riwayat.php) — interaksi kecil, tanpa mengubah data.
- * Dropdown filter status dan "Pilih Semua" ada di assets/js/pesanan-tools.js (dimuat lebih dulu).
+ * Pencarian, dropdown filter status, dan "Pilih Semua" ada di assets/js/pesanan-tools.js (dimuat lebih dulu).
  * Semua fitur bersifat tambahan: tanpa JS, tabel tetap menampilkan seluruh pesanan dan
  * tautan nomor pesanan / tombol Detail tetap berfungsi.
  *

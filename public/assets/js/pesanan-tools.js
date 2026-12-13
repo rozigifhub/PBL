@@ -7,8 +7,9 @@
  *      data-pt-mode="server" (admin)    : opsi berupa <a href="?status=...">; filter tetap dijalankan query backend,
  *                                         JS hanya membuka/menutup menu.
  *    Keyboard: Enter/Spasi/Panah bawah membuka, Panah atas/bawah/Home/End berpindah opsi, Esc menutup.
- * 2. Pilih Semua ([data-pt-all]) hanya memilih baris yang sedang tampil; baris yang tersaring otomatis tidak lagi terpilih.
- * 3. "Hapus Yang Dipilih" ([data-pt-bulk]): belum ada endpoint hapus pesanan di backend, jadi tombol ini hanya memancarkan
+ * 2. Pencarian ([data-pt-search]): menyaring baris lewat atribut data-search (semua kata harus cocok, tanpa peduli huruf besar/kecil).
+ * 3. Pilih Semua ([data-pt-all]) hanya memilih baris yang sedang tampil; baris yang tersaring otomatis tidak lagi terpilih.
+ * 4. "Hapus Yang Dipilih" ([data-pt-bulk]): belum ada endpoint hapus pesanan di backend, jadi tombol ini hanya memancarkan
  *    event "pesanan:hapus-terpilih" (detail.ids = daftar id pesanan). Bila tidak ada yang menangani (preventDefault),
  *    muncul catatan bahwa data belum diubah.
  */
@@ -24,7 +25,7 @@
     const modeClient = root.dataset.ptMode === "client";
     const kunciAwal  = "semua";
 
-    const state = { daftar: null, label: root.dataset.ptLabel || "" };
+    const state = { query: "", daftar: null, label: root.dataset.ptLabel || "" };
 
     // ---------- 1. Dropdown ----------
     const dd      = $("[data-pt-dropdown]");
@@ -77,19 +78,24 @@
         document.addEventListener("keydown", (e) => { if (e.key === "Escape" && terbuka()) tutup(true); });
     }
 
-    // ---------- Tabel dan pilihan baris ----------
+    // ---------- Tabel, pencarian, pilihan ----------
     const tabel    = $("[data-pt-table]");
     const baris    = tabel ? $$("tbody tr", tabel) : [];
     const bungkus  = $("[data-pt-wrap]");
     const kosong   = $("[data-pt-empty]");
     const teksKosong = $("[data-pt-empty-text]");
     const info     = $("[data-pt-info]");
+    const cari     = $("[data-pt-search]");
     const hitung   = $("[data-pt-count]");
     const semua    = $("[data-pt-all]");
     const hapus    = $("[data-pt-bulk]");
     const catatan  = $("[data-pt-note]");
 
+    // Samakan huruf besar/kecil & aksen supaya "kaos" cocok dengan "Kaos"
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
     baris.forEach((tr) => {
+        tr._cari = norm(tr.dataset.search);
         tr._cek  = tr.querySelector("[data-pt-row-check]");
     });
 
@@ -114,15 +120,21 @@
     };
 
     const susunPesanKosong = () => {
+        const q = cari ? cari.value.trim() : "";
+        if (q && state.label) return "Tidak ada hasil untuk \u201C" + q + "\u201D dengan status " + state.label + ".";
+        if (q) return "Tidak ada hasil untuk \u201C" + q + "\u201D.";
         if (state.label) return "Tidak ada pesanan dengan status " + state.label + ".";
         return "Tidak ada pesanan.";
     };
 
     const terapkan = (animasi) => {
+        const kata = norm(state.query).split(/\s+/).filter(Boolean);
         let tampil = 0;
 
         baris.forEach((tr) => {
-            const cocok = !state.daftar || state.daftar.includes(tr.dataset.status);
+            const cocokStatus = !state.daftar || state.daftar.includes(tr.dataset.status);
+            const cocokCari   = kata.every((k) => tr._cari.includes(k));
+            const cocok = cocokStatus && cocokCari;
 
             tr.hidden = !cocok;
             tr.classList.remove("is-enter");
@@ -167,6 +179,12 @@
         items.forEach((item) => item.addEventListener("click", () => pilihStatus(item, { fokus: true })));
     }
 
+    // ---------- Pencarian ----------
+    if (cari) {
+        state.query = cari.value;
+        cari.addEventListener("input", () => { state.query = cari.value; terapkan(false); });
+    }
+
     // ---------- Pilih Semua / per baris ----------
     if (semua) {
         semua.addEventListener("change", () => {
@@ -190,14 +208,16 @@
         });
     }
 
-    // ---------- Reset filter (tombol "Tampilkan semua pesanan" saat daftar kosong) ----------
+    // ---------- Pencarian/Reset ----------
     $$("[data-pt-reset]").forEach((tombol) => {
         tombol.addEventListener("click", () => {
+            if (cari) { cari.value = ""; state.query = ""; }
             if (modeClient) {
                 const awal = items.find((i) => i.dataset.key === kunciAwal) || items[0];
-                if (awal) { pilihStatus(awal, { fokus: false }); return; }
+                if (awal) { pilihStatus(awal, { fokus: false }); if (cari) cari.focus(); return; }
             }
             terapkan(false);
+            if (cari) cari.focus();
         });
     });
 
