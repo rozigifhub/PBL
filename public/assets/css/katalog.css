@@ -30,12 +30,45 @@
                 background: rgba(255, 255, 255, .85); font: inherit; font-size: 1.1rem; transition: border-color .2s, box-shadow .2s; }
 .search input:focus { border-color: var(--c-cta); box-shadow: 0 0 0 .3rem rgba(255, 159, 28, .2); }
 
-.chips { display: flex; flex-wrap: wrap; gap: .8rem; margin: 2.2rem 0 3rem; }
-.chip { padding: .6rem 1.5rem; border: 1px solid var(--c-chip); border-radius: 99px; background: rgba(255, 255, 255, .7);
-        color: var(--c-navy); font-size: 1.05rem; font-weight: 700; text-decoration: none; transition: transform .15s, background .2s, color .2s; }
-.chip:hover { transform: translateY(-.15rem); background: #fff; }
-.chip:active { transform: scale(.96); }
-.chip.is-active { background: var(--c-navy); border-color: var(--c-navy); color: #fff; }
+/* Filter kategori: tombol oranye (ikon corong + label + panah) yang membuka daftar kategori.
+   Rupa & perilakunya mengikuti filter status di riwayat.php (.pt-filter / .pt-menu di pesanan-tools.css), dibuat sendiri di sini
+   supaya katalog tidak perlu memuat dashboard.css. Perilaku buka/tutup & penyaringan ada di katalog.js. */
+.kf { --kf-btn-text: #fff;   /* teks tombol, sama seperti riwayat; isi var(--c-navy) bila ingin kontras lebih tinggi di atas oranye */
+      --kf-ease: cubic-bezier(.2, .7, .2, 1); margin: 2.2rem 0 3rem; }
+.kf-filter { position: relative; display: inline-block; }
+
+/* Teks untuk pembaca layar saja */
+.kf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.kf-btn { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-width: 11.5rem; max-width: 100%; height: 3.6rem; padding: 0 1.3rem 0 1.1rem;
+          border: 0; border-radius: 1rem; background: var(--c-cta); color: var(--kf-btn-text); font: 700 1.2rem/1 var(--font); white-space: nowrap; cursor: pointer;
+          box-shadow: 0 .3rem .9rem rgba(255, 159, 28, .32); transition: filter .2s, transform .2s var(--kf-ease), box-shadow .2s; }
+.kf-btn img { flex: none; width: 2.4rem; height: 2.4rem; }
+.kf-btn__caret { flex: none; width: 1.2rem; height: 1.2rem; transition: transform .25s var(--kf-ease); }
+.kf-btn:hover { filter: saturate(1.25) brightness(1.04); box-shadow: 0 .4rem 1.2rem rgba(255, 159, 28, .45); }
+.kf-btn:active { transform: scale(.98); }
+.kf-btn:focus-visible { outline: .25rem solid var(--c-navy); outline-offset: .3rem; }
+.kf-filter.is-open .kf-btn__caret { transform: rotate(180deg); }
+
+/* Daftar kategori: putih, sudut membulat, bayangan halus. Tertutup = visibility:hidden (tak bisa difokus & tak dibaca pembaca layar).
+   z-index di bawah navbar (10) tapi di atas kartu produk. Daftar panjang bisa digulir. */
+.kf-menu { position: absolute; z-index: 8; top: calc(100% + .6rem); left: 0; min-width: 100%; width: max-content; max-width: min(26rem, 90vw); max-height: min(34rem, 60vh); overflow-y: auto; padding: .5rem;
+           border: .1rem solid rgba(42, 69, 128, .12); border-radius: 1.1rem; background: #fff; box-shadow: 0 1rem 2.4rem rgba(20, 38, 77, .18), 0 .1rem .4rem rgba(20, 38, 77, .1);
+           opacity: 0; visibility: hidden; transform: translateY(-.6rem) scale(.98); transform-origin: top left;
+           transition: opacity .18s ease, transform .18s var(--kf-ease), visibility 0s linear .18s; }
+.kf-filter.is-open .kf-menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+.kf-menu__item { display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; width: 100%; min-height: 3.2rem; padding: .6rem 1.1rem; border: 0; border-radius: .7rem;
+                 background: transparent; color: var(--c-title); font: 500 1.15rem/1.25 var(--font); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+                 transition: background .15s, color .15s; }
+.kf-menu__item::after { content: ""; flex: none; width: 1.2rem; height: .65rem; border-left: .2rem solid var(--c-cta); border-bottom: .2rem solid var(--c-cta);
+                        transform: translateY(-.12rem) rotate(-45deg) scale(0); transition: transform .15s var(--kf-ease); }   /* centang, tampil pada opsi terpilih */
+.kf-menu__item:hover,
+.kf-menu__item:focus-visible { background: #FFF1D1; color: var(--c-navy); outline: 0; }
+.kf-menu__item[aria-checked="true"] { background: #FFF6E0; font-weight: 700; }
+.kf-menu__item[aria-checked="true"]::after { transform: translateY(-.12rem) rotate(-45deg) scale(1); }
+.kf-menu__item[aria-checked="true"]:hover,
+.kf-menu__item[aria-checked="true"]:focus-visible { background: #FFEBBC; }
 
 /* ---------- 3. GRID PRODUK ---------- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, var(--pcard-w)); justify-content: space-between; gap: 6rem 2rem; }
@@ -109,7 +142,7 @@
    - <= 900px : kartu produk ringkas buatan CSS: 2 kolom (<= 560px) atau 3 kolom. Bingkai gambar (card-frame.webp) berukuran
                 tetap (kartu 25.44rem x 30.6rem) sehingga tak bisa dikecilkan ke kolom sempit; tinggi tombolnya pun tak bisa
                 dinaikkan tanpa menggeser isi kartu dari bingkai. Bingkai tetap dipakai di desktop.
-   - <= 700px : chip kategori jadi satu baris yang bisa digeser.
+   - <= 900px : tombol filter kategori diperbesar untuk layar sentuh, daftar kategori menempel di kiri tombol.
    - Area ketuk >= 44px; kolom cari 16px agar iOS tidak memperbesar layar saat difokus. */
 @media (max-width: 900px) {
   .catalog { padding: 1.8rem 0 3.4rem; }
@@ -124,21 +157,18 @@
   .search input { height: 4.6rem; padding: 0 1.6rem 0 4.6rem; font-size: max(1.4rem, 16px); }   /* >= 16px: iOS tidak zoom saat fokus */
   .search input { scroll-margin-top: calc(var(--nav-h) + 1.6rem); }                            /* tautan #cari-produk jangan tertutup navbar yang sticky */
 
-  .chips { margin: 1.8rem 0 2rem; }
-  .chip { display: inline-flex; align-items: center; min-height: 4.2rem; padding: 0 1.8rem; font-size: 1.3rem; }
+  /* Tombol filter kategori: ukuran sama dengan filter status di riwayat (versi HP), selebar isinya dan rata kiri */
+  .kf { margin: 1.8rem 0 2rem; }
+  .kf-btn { min-width: 15rem; height: 4.8rem; gap: 1rem; padding: 0 1.6rem 0 1.4rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 600; }
+  .kf-btn img { width: 2.6rem; height: 2.6rem; }
+  .kf-btn__caret { width: 1.3rem; height: 1.3rem; }
+  .kf-menu { max-width: calc(100vw - 2rem); }
+  .kf-menu__item { min-height: 4.6rem; font-size: 1.45rem; white-space: normal; }   /* area ketuk >= 44px; teks boleh turun baris di HP sangat sempit */
+
   .grid { justify-content: center; gap: 3.6rem 2rem; }
 
   .empty { margin: 1rem auto; padding: 3rem 2rem; }
   .empty p { font-size: 1.3rem; }
-}
-
-@media (max-width: 700px) {
-  /* Chip kategori: satu baris yang bisa digeser, melebar sampai tepi layar (margin negatif -1rem = margin sisi .catalog__inner).
-     Chip yang terpotong di tepi kanan menjadi petunjuk bahwa masih bisa digeser. */
-  .chips { position: relative; flex-wrap: nowrap; gap: .8rem; margin: 1.4rem -1rem 1.4rem; padding: .4rem 1rem; overflow-x: auto; scroll-padding-inline: 1rem;
-           scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; white-space: nowrap; scroll-snap-align: start; }
 }
 
 @media (max-width: 900px) {
@@ -193,9 +223,8 @@
 @media (hover: none) {
   .pcard:hover { transform: none; }
   .pcard:hover .pcard__photo img { transform: none; }
-  .chip:hover, .pbtn--cta:hover { transform: none; }
-  .chip:hover { background: rgba(255, 255, 255, .7); }
-  .chip.is-active:hover { background: var(--c-navy); }
+  .pbtn--cta:hover { transform: none; }
+  .kf-btn:hover { filter: none; box-shadow: 0 .3rem .9rem rgba(255, 159, 28, .32); }
   .pbtn--cta:hover { background: var(--c-cta); box-shadow: none; }
   .pbtn--ghost:hover { background: transparent; color: var(--c-name); }
 }
