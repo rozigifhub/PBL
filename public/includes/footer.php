@@ -58,10 +58,10 @@ $ftrLinks = [
 // TODO: ganti teks [isi ...] dengan data resmi dari pihak jurusan. Kolom ketiga (tautan) boleh diisi,
 // misalnya "mailto:alamat@domain" atau "tel:+62...", maka barisnya otomatis jadi tautan; kosongkan bila tidak perlu.
 $ftrKontak = [
-    ["lokasi",  "Alamat",           "[isi alamat]",           ""],
-    ["email",   "Email",            "[isi email]",            ""],
-    ["telepon", "Telepon",          "[isi telepon]",          ""],
-    ["jam",     "Jam operasional",  "[isi jam operasional]",  ""],
+    ["lokasi",  "Alamat",           "Jln. Soekarno Hatta No. 09, Malang 65141. Gedung AS",           ""],
+    ["email",   "Email",            "jti@polinema.ac.id",            ""],
+    ["telepon", "Telepon",          "0819-1314-4492",          ""],
+    ["jam",     "Jam operasional",  "07.00 – 17.00 WIB",  ""],
 ];
 
 // ---------- Kolom 1: sosial media (semua dibuka di tab baru) ----------
