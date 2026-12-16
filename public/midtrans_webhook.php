@@ -81,23 +81,33 @@ if (str_starts_with($order_id, "TOPUP-")) {
     exit;
 }
 
-// 2. Cari attempt pembayaran berdasarkan order_id
+// 2–5. Kunci baris attempt & perbarui dalam satu transaksi agar:
+//   - Attempt yang sudah Gagal/Kedaluwarsa (saldonya sudah kembali) TIDAK PERNAH
+//     bisa ditimpa menjadi 'Berhasil' (mencegah celah over-refund / infinite money).
+//   - Bila attempt ini berhasil, attempt 'Menunggu' lain di pesanan yang sama
+//     otomatis diubah ke 'Gagal' sehingga saldo tertahannya kembali seketika.
+$berhasilBaru = false;
+$pdo->beginTransaction();
+
 $stmt = $pdo->prepare("
-    SELECT id_pesanan, jenis_pembayaran
+    SELECT id_pesanan, jenis_pembayaran, status_bayar, saldo_dipakai
     FROM pembayaran
     WHERE order_id = :order_id
+    FOR UPDATE
 ");
 $stmt->execute([":order_id" => $order_id]);
 $baris = $stmt->fetch();
 
 if ($baris === false) {
+    $pdo->rollBack();
     // Balas 200 agar Midtrans tidak terus-menerus mengulang notifikasi
     echo json_encode(["status" => "ignored", "reason" => "order_id tidak dikenal"]);
     exit;
 }
 
-$idPesanan = (int)$baris["id_pesanan"];
-$jenis     = (string)$baris["jenis_pembayaran"];
+$idPesanan  = (int)$baris["id_pesanan"];
+$jenis      = (string)$baris["jenis_pembayaran"];
+$statusLama = (string)$baris["status_bayar"];
 
 // 3. Petakan status Midtrans → status_bayar kita
 $statusBayar = midtrans_petakan_status($transaction, $fraud);
@@ -105,44 +115,66 @@ $statusBayar = midtrans_petakan_status($transaction, $fraud);
 // Metode pembayaran asli yang dipilih pengguna (gopay, bank_transfer, qris, ...)
 $paymentType = (string)($notif["payment_type"] ?? "");
 
-// 4. Perbarui attempt pembayaran
-$stmt = $pdo->prepare("
-    UPDATE pembayaran
-    SET status_bayar = :status, transaction_id = :tid, metode_pembayaran = :metode
-    WHERE order_id = :order_id
-");
-$stmt->execute([
-    ":status"   => $statusBayar,
-    ":tid"      => $transactionId,
-    ":metode"   => $paymentType !== "" ? $paymentType : "Midtrans Snap",
-    ":order_id" => $order_id,
-]);
-
-// Catat waktu pembayaran berhasil (acuan batas refund 24 jam)
-if ($statusBayar === "Berhasil") {
-    $stmt = $pdo->prepare("
-        UPDATE pembayaran SET dibayar_pada = now()
-        WHERE order_id = :order_id AND dibayar_pada IS NULL
-    ");
-    $stmt->execute([":order_id" => $order_id]);
+// Hanya attempt berstatus 'Menunggu' yang boleh berubah status.
+if ($statusLama !== "Menunggu") {
+    $pdo->rollBack();
+    if ($statusBayar === "Berhasil" && $statusLama !== "Berhasil") {
+        error_log(
+            "PERINGATAN Webhook Midtrans: {$order_id} (pesanan #{$idPesanan}) sudah berstatus {$statusLama} "
+            . "(saldo_dipakai={$baris["saldo_dipakai"]} sudah dikembalikan), abaikan notifikasi {$transaction} (tid={$transactionId})"
+        );
+    } else {
+        error_log("Webhook Midtrans diabaikan: {$order_id} sudah {$statusLama} (notif: {$transaction})");
+    }
+    echo json_encode(["status" => "ignored", "reason" => "sudah final"]);
+    exit;
 }
 
-// 5. Pembayaran berhasil → status pesanan mengikuti jenis pembayaran:
-//    Full Payment → Lunas | DP → DP Lunas | Pelunasan → Lunas
-//    ('Diproses' dan seterusnya menjadi wewenang admin — fase 5)
-if ($statusBayar === "Berhasil") {
-    $statusPesananBaru = $jenis === "DP" ? "DP Lunas" : "Lunas";
+// 4. Perbarui attempt pembayaran (tetap mensyaratkan status_bayar = 'Menunggu')
+$stmt = $pdo->prepare("
+    UPDATE pembayaran
+    SET status_bayar      = :status,
+        transaction_id    = :tid,
+        metode_pembayaran = :metode,
+        dibayar_pada      = CASE WHEN :status_cek = 'Berhasil' THEN COALESCE(dibayar_pada, now()) ELSE dibayar_pada END
+    WHERE order_id = :order_id
+      AND status_bayar = 'Menunggu'
+");
+$stmt->execute([
+    ":status"     => $statusBayar,
+    ":status_cek" => $statusBayar,
+    ":tid"        => $transactionId,
+    ":metode"     => $paymentType !== "" ? $paymentType : "Midtrans Snap",
+    ":order_id"   => $order_id,
+]);
 
-    $stmt = $pdo->prepare("
+// 5. Pembayaran berhasil → tutup attempt Menunggu lain (bila ada) + perbarui status pesanan
+if ($statusBayar === "Berhasil" && $stmt->rowCount() > 0) {
+    $stmtLain = $pdo->prepare("
+        UPDATE pembayaran
+        SET status_bayar = 'Gagal'
+        WHERE id_pesanan = :id
+          AND status_bayar = 'Menunggu'
+          AND order_id <> :order_id
+    ");
+    $stmtLain->execute([":id" => $idPesanan, ":order_id" => $order_id]);
+
+    $statusPesananBaru = $jenis === "DP" ? "DP Lunas" : "Lunas";
+    $stmtPes = $pdo->prepare("
         UPDATE pesanan
         SET status_pesanan = :status
         WHERE id_pesanan = :id
           AND status_pesanan IN
               ('Menunggu Pembayaran', 'Menunggu DP', 'DP Lunas', 'Menunggu Pelunasan')
     ");
-    $stmt->execute([":status" => $statusPesananBaru, ":id" => $idPesanan]);
+    $stmtPes->execute([":status" => $statusPesananBaru, ":id" => $idPesanan]);
+    $berhasilBaru = true;
+}
 
-    // Statistik penjualan berubah → segarkan rekap
+$pdo->commit();
+
+if ($berhasilBaru) {
+    // Statistik penjualan berubah → segarkan rekap (setelah commit)
     refresh_mv_rekap($pdo);
 }
 

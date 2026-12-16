@@ -77,6 +77,9 @@ function pesan_error_dompet(PDOException $e): string
     if (str_contains($msg, "Saldo dompet tidak cukup")) {
         return "Saldo dompet tidak cukup.";
     }
+    if (str_contains($msg, "Masih ada percobaan pembayaran") || str_contains($msg, "uq_pembayaran_menunggu_per_pesanan")) {
+        return "Masih ada percobaan pembayaran yang menunggu. Lanjutkan atau batalkan percobaan sebelumnya terlebih dahulu.";
+    }
     if (str_contains($msg, "tidak dapat dibayar pada status")) {
         return "Pesanan ini tidak dapat dibayar pada statusnya saat ini.";
     }
