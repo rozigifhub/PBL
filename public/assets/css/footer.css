@@ -69,6 +69,9 @@ body:has(> .site-footer) > main { flex: 1 0 auto; min-height: 0; }
 .site-footer__link:hover,
 .site-footer__link[aria-current="page"] { color: var(--c-orange); }
 .site-footer__link:hover .site-footer__ic--panah { transform: translateX(.3rem); }
+/* "Lihat semua kategori": oranye tebal agar beda dari nama kategori. */
+.site-footer__link--semua { color: var(--c-orange); font-weight: 700; }
+.site-footer a.site-footer__link--semua:hover { text-decoration: underline; }
 
 /* Kontak: ikon + teks sejajar baris pertama */
 .site-footer__item { display: flex; align-items: flex-start; gap: 1rem; font-size: 1.3rem; line-height: 1.5; }

@@ -12,6 +12,7 @@
 //   Kolom 1  logo + tagline + 4 ikon sosial media (tab baru)
 //   Kolom 2  KATEGORI PRODUK  -> dari tabel kategori_merchandise (query SAMA dengan filter di mahasiswa/katalog.php),
 //                                tiap item ke /mahasiswa/katalog.php?kategori=ID (fitur filter di katalog.php sudah ada)
+//                                Maksimal 5 kategori; kalau lebih, muncul tautan "Lihat semua kategori"
 //   Kolom 3  TAUTAN CEPAT     -> 6 tautan tetap, semuanya halaman yang sudah ada
 //   Kolom 4  HUBUNGI KAMI     -> alamat, email, telepon, jam operasional: MASIH PLACEHOLDER, isi di $ftrKontak
 //   Baris bawah               -> copyright (kiri) + logo QRIS dan logo "Ambil di Kampus" (kanan)
@@ -31,6 +32,7 @@ if ($ftrAktif === "") {
 
 // ---------- Kolom 2: kategori asli dari database ----------
 $ftrKategori = [];
+$ftrMaksKategori = 5; // jumlah kategori yang tampil di footer
 if (isset($pdo) && $pdo instanceof PDO) {
     try {
         $ftrKategori = $pdo->query("
@@ -119,7 +121,7 @@ $ftrBadge = [
             <?php if ($ftrKategori): ?>
                 <ul class="site-footer__links">
                     <!-- LOOPING KATEGORI MULAI DARI SINI -->
-                    <?php foreach ($ftrKategori as $ftrK): ?>
+                    <?php foreach (array_slice($ftrKategori, 0, $ftrMaksKategori) as $ftrK): ?>
                         <li>
                             <a class="site-footer__link" href="/mahasiswa/katalog.php?kategori=<?= (int)$ftrK["id_kategori"] ?>">
                                 <svg class="site-footer__ic site-footer__ic--panah" aria-hidden="true" focusable="false"><use href="#ftr-ic-panah"/></svg>
@@ -128,6 +130,11 @@ $ftrBadge = [
                         </li>
                     <?php endforeach; ?>
                     <!-- LOOPING KATEGORI SELESAI DI SINI -->
+                    <?php if (count($ftrKategori) > $ftrMaksKategori): ?>
+                        <li>
+                            <a class="site-footer__link site-footer__link--semua" href="/mahasiswa/katalog.php">Lihat semua kategori</a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             <?php else: ?>
                 <p class="site-footer__text">Belum ada kategori.</p>
