@@ -24,7 +24,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $nama   = trim($_POST["nama_kategori"] ?? "");
 
         try {
-            if ($nama === "") {
+            if ($action === "delete") {
+                $id = (int)($_POST["id_kategori"] ?? 0);
+                try {
+                    $stmt = $pdo->prepare("SELECT nama_kategori FROM kategori_merchandise WHERE id_kategori = :id");
+                    $stmt->execute([":id" => $id]);
+                    $namaHapus = $stmt->fetchColumn();
+                    if ($namaHapus === false) {
+                        $error = "Kategori tidak ditemukan.";
+                    } else {
+                        $stmt = $pdo->prepare("DELETE FROM kategori_merchandise WHERE id_kategori = :id");
+                        $stmt->execute([":id" => $id]);
+                        catat_log_admin($pdo, "Hapus", "Kategori", $id, (string)$namaHapus);
+                        set_flash("sukses", "Kategori dihapus.");
+                        redirect("kategori.php");
+                    }
+                } catch (PDOException $e) {
+                    // FK RESTRICT: kategori masih dipakai produk
+                    $error = "Kategori tidak bisa dihapus karena masih dipakai produk.";
+                }
+            } elseif ($nama === "") {
                 $error = "Nama kategori wajib diisi.";
             } elseif (strlen($nama) > 100) {
                 $error = "Nama kategori maksimal 100 karakter.";
@@ -44,21 +63,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 catat_log_admin($pdo, "Ubah", "Kategori", $id, "nama: {$namaLama} → {$nama}");
                 set_flash("sukses", "Kategori diperbarui.");
                 redirect("kategori.php");
-            } elseif ($action === "delete") {
-                $id = (int)($_POST["id_kategori"] ?? 0);
-                try {
-                    $stmt = $pdo->prepare("SELECT nama_kategori FROM kategori_merchandise WHERE id_kategori = :id");
-                    $stmt->execute([":id" => $id]);
-                    $namaHapus = (string)$stmt->fetchColumn();
-                    $stmt = $pdo->prepare("DELETE FROM kategori_merchandise WHERE id_kategori = :id");
-                    $stmt->execute([":id" => $id]);
-                    catat_log_admin($pdo, "Hapus", "Kategori", $id, $namaHapus);
-                    set_flash("sukses", "Kategori dihapus.");
-                    redirect("kategori.php");
-                } catch (PDOException $e) {
-                    // FK RESTRICT: kategori masih dipakai produk
-                    $error = "Kategori tidak bisa dihapus karena masih dipakai produk.";
-                }
             }
         } catch (PDOException $e) {
             error_log("CRUD kategori gagal: " . $e->getMessage());

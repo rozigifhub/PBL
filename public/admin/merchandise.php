@@ -142,7 +142,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         try {
-            if ($nama === "" || $ukuran === "") {
+            if ($action === "delete") {
+
+                $stmt = $pdo->prepare("SELECT foto, nama_merchandise FROM merchandise WHERE id_merchandise = :id");
+                $stmt->execute([":id" => $id]);
+                $rowHapus = $stmt->fetch();
+                $foto     = $rowHapus === false ? false : $rowHapus["foto"];
+
+                if ($foto !== false) {
+                    try {
+                        $stmt = $pdo->prepare("DELETE FROM merchandise WHERE id_merchandise = :id");
+                        $stmt->execute([":id" => $id]);
+                        hapus_foto($foto);
+                        catat_log_admin($pdo, "Hapus", "Produk", $id, $rowHapus["nama_merchandise"]);
+                        set_flash("sukses", "Produk dihapus.");
+                        redirect("merchandise.php");
+                    } catch (PDOException $e) {
+                        // FK RESTRICT: produk sudah masuk detail_pesanan
+                        $error = "Produk tidak bisa dihapus karena pernah masuk pesanan.";
+                    }
+                } else {
+                    $error = "Produk tidak ditemukan.";
+                }
+
+            } elseif ($nama === "" || $ukuran === "") {
                 $error = "Nama dan ukuran wajib diisi.";
             } elseif (!$kategoriValid) {
                 $error = "Pilih kategori yang valid.";
@@ -251,28 +274,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                 }
 
-            } elseif ($action === "delete") {
-
-                $stmt = $pdo->prepare("SELECT foto, nama_merchandise FROM merchandise WHERE id_merchandise = :id");
-                $stmt->execute([":id" => $id]);
-                $rowHapus = $stmt->fetch();
-                $foto     = $rowHapus === false ? false : $rowHapus["foto"];
-
-                if ($foto !== false) {
-                    try {
-                        $stmt = $pdo->prepare("DELETE FROM merchandise WHERE id_merchandise = :id");
-                        $stmt->execute([":id" => $id]);
-                        hapus_foto($foto);
-                        catat_log_admin($pdo, "Hapus", "Produk", $id, $rowHapus["nama_merchandise"]);
-                        set_flash("sukses", "Produk dihapus.");
-                        redirect("merchandise.php");
-                    } catch (PDOException $e) {
-                        // FK RESTRICT: produk sudah masuk detail_pesanan
-                        $error = "Produk tidak bisa dihapus karena pernah masuk pesanan.";
-                    }
-                } else {
-                    $error = "Produk tidak ditemukan.";
-                }
             }
         } catch (PDOException $e) {
             error_log("CRUD merchandise gagal: " . $e->getMessage());
