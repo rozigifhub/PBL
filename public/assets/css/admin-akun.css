@@ -109,11 +109,11 @@
 .ak-table-wrap { overflow-x: auto; }
 
 .ak-table { width: 100%; min-width: 82rem; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: var(--d-title); font-size: 1.5rem; }
-.ak-table col:nth-child(1) { width: 6%; }    /* ID */
-.ak-table col:nth-child(2) { width: 23%; }   /* Username */
+.ak-table col:nth-child(1) { width: 9%; }    /* ID: cukup lebar agar "#12" tidak terpotong ke baris bawah */
+.ak-table col:nth-child(2) { width: 21%; }   /* Username */
 .ak-table col:nth-child(3) { width: 22%; }   /* Email */
 .ak-table col:nth-child(4) { width: 12%; }   /* Dibuat */
-.ak-table col:nth-child(5) { width: 37%; }   /* Aksi: cukup lebar agar "Reset Password" dan "Hapus" sebaris */
+.ak-table col:nth-child(5) { width: 36%; }   /* Aksi: cukup lebar agar "Reset Password" dan "Hapus" sebaris */
 
 .ak-table th { padding: 1.7rem 1.4rem; background: var(--d-head); font-size: 1.5rem; font-weight: 500; text-align: left; white-space: nowrap; }
 .ak-table th:first-child { padding-left: 2rem; border-radius: 1.6rem 0 0 1.6rem; }
@@ -125,6 +125,7 @@
 .ak-table tbody tr:last-child td { border-bottom: 0; }
 .ak-table td.ak-txt { padding-top: calc(1.9rem + .75rem); line-height: 1.4; overflow-wrap: anywhere; }
 .ak-id { color: var(--d-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ak-table td.ak-id { white-space: nowrap; overflow-wrap: normal; }   /* menimpa overflow-wrap: anywhere milik .ak-txt supaya nomor ID tidak pecah per angka */
 .ak-id::before { content: "#"; }
 .ak-date { white-space: nowrap; }
 

@@ -9,7 +9,7 @@
  * YANG TIDAK DIUBAH : session, require_mahasiswa(), proses refund (POST action=refund + csrf),
  *                     query $pembayaran / $pesanan / $terbayar / $sisa / $batasRefund / $bisaRefund,
  *                     kondisi $bisaBayar & $labelBayar, form refund (csrf_token, action, confirm),
- *                     link ke bayar.php, payment_url Midtrans, dan menu cepat di paling bawah.
+ *                     link ke bayar.php, dan payment_url Midtrans.
  * YANG DITAMBAH     : (1) kolom m.foto pada query $detail (foto produk di kartu Item Pesanan)
  *                     (2) satu query kecil $tglBayar (waktu pembayaran berhasil, untuk timeline)
  *                     (3) variabel khusus tampilan: $badgePesanan, $badgeBayar, $langkahTimeline,
@@ -350,7 +350,6 @@ if ($pesanan !== false) {
     <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
     <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
-    <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-detail.css") ?>">
     <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
@@ -637,7 +636,7 @@ require __DIR__ . "/../includes/navbar.php";
         ?>
 
         <!-- ================= BARIS 3 (1 kolom penuh): AKSI PESANAN =================
-             Kartu memanjang di bawah Item Pesanan dan di atas menu cepat (Lihat Katalog / Dashboard / ...).
+             Kartu memanjang di bawah Item Pesanan dan di atas footer.
              Seluruh kondisi if/else di bawah adalah logika asli backend, jangan dihapus. -->
         <section class="mp-card mp-card--aksi" aria-labelledby="mp-t-aksi">
             <h2 class="mp-aksi__title" id="mp-t-aksi">
@@ -730,13 +729,6 @@ require __DIR__ . "/../includes/navbar.php";
     <?php endif; ?>
 
     </div>
-
-    <!-- Menu cepat (paling bawah): sama dengan dashboard -->
-    <nav class="menu-cepat" aria-label="Menu cepat">
-        <a class="menu-cepat__main" href="/mahasiswa/katalog.php">Lihat Katalog</a>
-        <a href="/mahasiswa/dashboard.php">Lihat Dashboard</a>
-        <a href="/mahasiswa/profil.php">Kelola Profil</a>
-    </nav>
 
 </main>
 

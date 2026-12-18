@@ -1,9 +1,8 @@
 /* =========================================================
    DETAIL PESANAN MAHASISWA  (mahasiswa/pesanan.php)
-   Dimuat SETELAH style.css, navbar-mahasiswa.css, dan menu-cepat.css:
+   Dimuat SETELAH style.css dan navbar-mahasiswa.css:
      - style.css             -> token dasar (--nav-h, --font), .alert
      - navbar-mahasiswa.css  -> gaya navbar mahasiswa
-     - menu-cepat.css        -> 4 tombol navigasi di paling bawah
    File ini berdiri sendiri (tidak butuh dashboard.css). Semua class berawalan "mp-"
    (mp = mahasiswa pesanan) supaya tidak bentrok dengan halaman lain.
    Satuan rem (1rem = 16px di layar 1920), sama seperti file CSS lain,
@@ -47,7 +46,7 @@
   color: var(--mp-title); font-family: var(--font);
 }
 
-.mp__inner { width: min(114.3rem, 100% - 4rem); margin: 0 auto; padding: 4.65rem 0 0; }   /* 114.3rem = lebar dua kartu + jarak pada desain Figma */
+.mp__inner { width: min(114.3rem, 100% - 4rem); margin: 0 auto; padding: 4.65rem 0 5rem; }   /* 114.3rem = lebar dua kartu + jarak pada desain Figma */
 
 /* Teks untuk pembaca layar saja */
 .mp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -76,7 +75,7 @@
 
 /* ---------- 3. GRID & KARTU DASAR ----------
    Baris 1: Informasi Pesanan + Status Pesanan (2 kolom)   Baris 2: Item Pesanan (penuh)
-   Baris 3: Aksi Pesanan (penuh)                           lalu menu cepat (menu-cepat.css) */
+   Baris 3: Aksi Pesanan (penuh)                           lalu footer */
 .mp-grid { display: grid; grid-template-columns: minmax(0, 861fr) minmax(0, 882fr); gap: 5.25rem; }   /* perbandingan lebar kolom & jarak diukur dari Figma */
 
 .mp-card { position: relative; min-width: 0; border-radius: 1.3rem; background: var(--mp-card); box-shadow: var(--mp-shadow); }
@@ -294,8 +293,7 @@
     --mp-chip:  #E3D3AE;                    /* garis kapsul/kartu kecil, sama dengan halaman lain */
     min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
   }
-  .mp__inner { width: calc(100% - 2 * var(--mp-gut)); padding: 1.8rem 0 0; }
-  .mp .menu-cepat { width: calc(100% - 2 * var(--mp-gut)); }
+  .mp__inner { width: calc(100% - 2 * var(--mp-gut)); padding: 1.8rem 0 2.4rem; }
   .mp .alert { margin: 0 0 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
 
   /* 11a. Kepala halaman: satu chip krem */
