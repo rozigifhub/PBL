@@ -296,3 +296,12 @@
 @media (max-width: 1100px) {
   .co-crumb, .co-head { padding-left: 0; }
 }
+
+/* ---------- PIN DOMPET (muncul saat "Gunakan saldo dompet" dicentang) ---------- */
+.co-pin { margin: .6rem 0 0; padding: 1.2rem 1.6rem; border-radius: 1rem; background: var(--co-pick); }
+.co-pin[hidden] { display: none; }
+.co-pin__label { display: block; margin-bottom: .5rem; font-size: 1.3rem; font-weight: 700; }
+.co-pin__input { display: block; width: 100%; max-width: 22rem; height: 4.2rem; padding: 0 1rem; border: .0625rem solid var(--co-line); border-radius: .6rem; background: #fff;
+                 color: #000; font: 500 1.6rem var(--font); letter-spacing: .5rem; text-align: center; }
+.co-pin__input:focus { border-color: var(--co-orange); outline: 0; box-shadow: 0 0 0 .3rem rgba(255, 159, 28, .22); }
+.co-pin__need { margin: 0; padding: 1.2rem 1.6rem; border-radius: 1rem; background: var(--co-pick); font-size: 1.3rem; line-height: 1.5; }

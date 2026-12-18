@@ -6,6 +6,11 @@
  * Saldo dipakai untuk membayar pesanan. Penarikan (withdraw) diproses manual
  * oleh admin: pengajuan withdraw tercatat di withdraw_dompet (saldo ditahan), lalu WhatsApp admin terbuka dengan pesan terisi
  * (nomor WA_ADMIN di config/dompet.php). Refund pesanan masuk ke sini.
+ *
+ * PIN DOMPET: akun yang saldonya masih 0 TIDAK diminta PIN (top up bebas). Begitu dompet berisi saldo
+ * dan PIN belum dibuat, muncul kotak "Buat PIN Dompet" (6 digit). Setelah PIN dibuat, kotak itu hilang.
+ * PIN dipakai di checkout.php / bayar.php setiap kali saldo dompet dipakai membayar.
+ * Aksi di halaman ini: buat_pin (satu kali). Ganti PIN / lupa PIN belum tersedia.
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -15,9 +20,11 @@ require_once __DIR__ . "/../../config/midtrans.php";
 require_once __DIR__ . "/../../config/dompet.php";
 require_mahasiswa();
 
-$idAkun = (int)$_SESSION["id_akun"];
-$error  = "";
-$flash  = take_flash();
+$idAkun   = (int)$_SESSION["id_akun"];
+$error    = "";
+$errorPin = "";
+$flash    = take_flash();
+$punyaPin = dompet_punya_pin($pdo, $idAkun);
 
 /** Tautan WhatsApp admin dengan pesan withdraw terisi (nomor admin: WA_ADMIN di config/dompet.php). */
 function link_withdraw(PDO $pdo, int $idAkun, int $idWithdraw, int $jumlah, string $tujuan): string
@@ -54,6 +61,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!csrf_validate()) {
         $error = "Sesi tidak valid. Silakan coba lagi.";
+    } elseif (($_POST["action"] ?? "") === "buat_pin") {
+        // ---- Buat PIN dompet (hanya bila belum punya) ----
+        try {
+            if ($punyaPin) {
+                $errorPin = "PIN dompet sudah dibuat.";
+            } elseif (dompet_saldo($pdo, $idAkun) <= 0) {
+                $errorPin = "PIN dompet baru bisa dibuat setelah dompet berisi saldo.";
+            } else {
+                $errorPin = dompet_simpan_pin($pdo, $idAkun, (string)($_POST["pin_baru"] ?? ""), (string)($_POST["pin_konfirmasi"] ?? ""));
+                if ($errorPin === "") {
+                    set_flash("sukses", "PIN dompet berhasil dibuat.");
+                    redirect("/mahasiswa/dompet.php");
+                }
+            }
+        } catch (PDOException $e) {
+            error_log("Simpan PIN dompet gagal: " . $e->getMessage());
+            $errorPin = "Terjadi kesalahan database. Coba lagi.";
+        }
     } elseif (($_POST["action"] ?? "") === "withdraw") {
         $jumlah    = (int)preg_replace("/\D/", "", (string)($_POST["jumlah"] ?? ""));
         $tujuan    = trim((string)($_POST["tujuan"] ?? ""));
@@ -82,6 +107,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
     } else {
+        // Top up (tidak butuh PIN; PIN baru diminta setelah dompet berisi saldo)
         $jumlah = (int)preg_replace("/\D/", "", (string)($_POST["jumlah"] ?? ""));
 
         if ($jumlah < TOPUP_MINIMAL || $jumlah > TOPUP_MAKSIMAL) {
@@ -192,6 +218,49 @@ require __DIR__ . "/../includes/navbar.php";
     <!-- PHP: PESAN ERROR VALIDASI / MIDTRANS ($error) — kondisi if asli dipertahankan -->
     <?php if ($error !== ""): ?>
         <p class="alert alert--error" role="alert"><b><?= e($error) ?></b></p>
+    <?php endif; ?>
+
+    <!-- ===== KARTU BUAT PIN DOMPET: hanya muncul bila dompet sudah berisi saldo DAN PIN belum dibuat.
+         Setelah PIN dibuat kartu ini tidak tampil lagi. Form: method POST, csrf_token, action = buat_pin; name pin_baru / pin_konfirmasi. -->
+    <?php if ($saldo > 0 && !$punyaPin): ?>
+    <?php
+    $pinInput = 'class="dp-input dp-input--pin" type="password" inputmode="numeric" pattern="[0-9]{' . PIN_PANJANG . '}" maxlength="' . PIN_PANJANG . '" autocomplete="off" required';
+    ?>
+    <section class="dp-card dp-card--pin" aria-labelledby="dp-t-pin">
+        <div class="dp-card__head">
+            <img src="/assets/img/icon-profil-lock.png" alt="">
+            <h2 class="dp-card__title" id="dp-t-pin">Buat PIN Dompet</h2>
+        </div>
+
+        <?php if ($errorPin !== ""): ?>
+            <p class="alert alert--error dp-pin__alert" role="alert"><b><?= e($errorPin) ?></b></p>
+        <?php endif; ?>
+
+        <div class="dp-pin">
+            <p class="dp-pin__lead">
+                Dompet Anda sudah berisi saldo. Buat PIN <?= PIN_PANJANG ?> digit untuk mengamankannya.
+                PIN diminta setiap kali Anda membayar pesanan memakai saldo dompet.
+            </p>
+            <form method="POST" class="dp-pin__form" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="action" value="buat_pin">
+                <div class="dp-field">
+                    <label class="dp-label" for="pin-baru">PIN baru (<?= PIN_PANJANG ?> digit)</label>
+                    <input <?= $pinInput ?> id="pin-baru" name="pin_baru" placeholder="••••••">
+                </div>
+                <div class="dp-field">
+                    <label class="dp-label" for="pin-konfirmasi">Ulangi PIN</label>
+                    <input <?= $pinInput ?> id="pin-konfirmasi" name="pin_konfirmasi" placeholder="••••••">
+                </div>
+                <button type="submit" class="dp-btn dp-btn--tu">
+                    <img src="/assets/img/icon-profil-lock.png" alt="">
+                    <span>Simpan PIN</span>
+                    <span class="dp-btn__arrow" aria-hidden="true"><svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8h22.5M17 1.8 24 8l-7 6.2"/></svg></span>
+                </button>
+            </form>
+            <p class="dp-hint">Jangan gunakan angka berurutan/berulang dan jangan bagikan PIN kepada siapa pun. PIN tidak dapat diubah setelah dibuat.</p>
+        </div>
+    </section>
     <?php endif; ?>
 
     <!-- ===== LAYOUT DUA KOLOM: kiri = Saldo Anda + Metode Pembayaran, kanan = Riwayat Mutasi ===== -->
