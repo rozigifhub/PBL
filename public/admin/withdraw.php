@@ -112,7 +112,7 @@ function url_wd(string $status, int $hal): string
 }
 
 // Opsi dropdown filter (sama polanya dengan Kelola Pesanan: tiap opsi = tautan ?status=...).
-$opsiFilter = ["Semua", "Selesai", "Ditolak"];
+$opsiFilter = ["Semua", "Diproses", "Selesai", "Ditolak"];
 ?>
 <!DOCTYPE html>
 <html lang="id">

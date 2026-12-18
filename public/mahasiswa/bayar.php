@@ -43,7 +43,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([":id" => $id]);
 $terbayar = (float)$stmt->fetchColumn();
 
-if ($status === "Menunggu Pembayaran") {
+if ($status === "Menunggu Pembayaran" || $status === "Menunggu DP") {
     $jenis = $persenDp > 0 ? "DP" : "Full Payment";
     $gross = $persenDp > 0 ? $total * $persenDp / 100 : $total;
 } elseif ($status === "DP Lunas" || $status === "Menunggu Pelunasan") {

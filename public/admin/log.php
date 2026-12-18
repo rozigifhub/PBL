@@ -17,7 +17,7 @@ require_admin();
 const LOG_PER_HALAMAN = 50;
 
 $filterEntitas = $_GET["entitas"] ?? "";
-if (!in_array($filterEntitas, ["Produk", "Kategori", "Pesanan", "Withdraw", "Akun Admin"], true)) {
+if (!in_array($filterEntitas, ["Produk", "Kategori", "Pesanan", "Withdraw", "Akun Admin", "Laporan", "Beranda"], true)) {
     $filterEntitas = "";
 }
 $halaman = max(1, (int)($_GET["hal"] ?? 1));
@@ -63,17 +63,19 @@ function tautan_entitas(string $entitas, ?int $id): string
         return "";
     }
     return match ($entitas) {
-        "Pesanan"  => "/admin/pesanan-detail.php?id=" . $id,
-        "Produk"   => "/admin/merchandise.php?edit=" . $id,
-        "Kategori" => "/admin/kategori.php?edit=" . $id,
+        "Pesanan"    => "/admin/pesanan-detail.php?id=" . $id,
+        "Produk"     => "/admin/merchandise.php?edit=" . $id,
+        "Kategori"   => "/admin/kategori.php?edit=" . $id,
         "Withdraw"   => "/admin/withdraw.php",
         "Akun Admin" => "/admin/akun-admin.php",
+        "Laporan"    => "/admin/laporan.php",
+        "Beranda"    => "/admin/banner.php",
         default      => "",
     };
 }
 
 // Opsi dropdown filter: nilai ?entitas= => label ("" = Semua).
-$opsiFilter = ["" => "Semua", "Produk" => "Produk", "Kategori" => "Kategori", "Pesanan" => "Pesanan", "Withdraw" => "Withdraw", "Akun Admin" => "Akun Admin"];
+$opsiFilter = ["" => "Semua", "Produk" => "Produk", "Kategori" => "Kategori", "Pesanan" => "Pesanan", "Withdraw" => "Withdraw", "Akun Admin" => "Akun Admin", "Laporan" => "Laporan", "Beranda" => "Beranda"];
 $labelFilter = $opsiFilter[$filterEntitas];
 ?>
 <!DOCTYPE html>

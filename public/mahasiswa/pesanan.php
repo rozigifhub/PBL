@@ -625,10 +625,10 @@ require __DIR__ . "/../includes/navbar.php";
 
         <?php
         $statusPesanan = $pesanan["status_pesanan"];
-        $bisaBayar    = in_array($statusPesanan, ["Menunggu Pembayaran", "DP Lunas", "Menunggu Pelunasan"], true);
+        $bisaBayar    = in_array($statusPesanan, ["Menunggu Pembayaran", "Menunggu DP", "DP Lunas", "Menunggu Pelunasan"], true);
 
         $labelBayar = "Bayar Sekarang";
-        if ($statusPesanan === "Menunggu Pembayaran" && (int)$pesanan["persentase_dp"] > 0) {
+        if ($statusPesanan === "Menunggu DP" || ($statusPesanan === "Menunggu Pembayaran" && (int)$pesanan["persentase_dp"] > 0)) {
             $labelBayar = "Bayar DP Sekarang";
         } elseif ($statusPesanan === "DP Lunas" || $statusPesanan === "Menunggu Pelunasan") {
             $labelBayar = "Bayar Pelunasan";
@@ -713,7 +713,7 @@ require __DIR__ . "/../includes/navbar.php";
         <?php if ($bisaBayar): ?>
             <?php
             // Nominal yang ditagih sekarang (sama dengan perhitungan di bayar.php): DP = persen x total, tanpa DP = total, pelunasan = sisa tagihan
-            $nominalBayar = $statusPesanan === "Menunggu Pembayaran"
+            $nominalBayar = in_array($statusPesanan, ["Menunggu Pembayaran", "Menunggu DP"], true)
                 ? (float)$pesanan["total_harga"] * ((int)$pesanan["persentase_dp"] > 0 ? (int)$pesanan["persentase_dp"] / 100 : 1)
                 : $sisa;
             ?>

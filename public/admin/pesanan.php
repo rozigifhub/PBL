@@ -16,7 +16,7 @@ require_once __DIR__ . "/../../config/database.php";
 require_admin();
 
 $daftarStatus = [
-    "Menunggu Pembayaran", "Menunggu DP", "DP Lunas", "Lunas",
+    "Menunggu Pembayaran", "Menunggu DP", "DP Lunas", "Menunggu Pelunasan", "Lunas",
     "Diproses", "Siap Diambil", "Selesai", "Dibatalkan",
 ];
 
