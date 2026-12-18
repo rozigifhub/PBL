@@ -215,8 +215,6 @@
 .pd-empty__title { margin: 0 0 1rem; color: var(--pd-name); font-size: 3.2rem; font-weight: 800; }
 .pd-empty__text  { margin: 0 0 2.4rem; color: var(--pd-text); font-size: 1.7rem; line-height: 1.6; }
 
-/* ---------- 8. MENU CEPAT: lebarnya disamakan dengan isi halaman ---------- */
-.pd .menu-cepat { width: min(116rem, 100% - 4rem); margin: 2rem auto 0; }
 
 /* ---------- 9. RESPONSIF ---------- */
 @media (max-width: 1200px) {
@@ -254,7 +252,6 @@
     padding: 1.6rem 0 3.4rem;
   }
   .pd__inner { width: calc(100% - 2 * var(--pd-gut)); }
-  .pd .menu-cepat { width: calc(100% - 2 * var(--pd-gut)); }
 
   /* 1. Tautan kembali */
   .pd-back { margin: 0 0 1.2rem; }
@@ -415,8 +412,6 @@
   /* ---- 1. Kontainer utama: tombol Kembali sampai "Pilih Lainnya" ada di dalam .pd__inner ---- */
   .pd { --pd-fit: contain; padding: 2.2rem 0 3rem; }
   .pd__inner { width: 90%; max-width: 71.25rem; margin: 0 auto; }            /* ±1140px, rata tengah */
-  .pd .menu-cepat { width: 90%; max-width: 71.25rem; margin: 1.6rem auto 0; } /* menu cepat (di luar .pd__inner) ikut selebar kontainer */
-  .pd .menu-cepat a { padding: .7rem 1.8rem; font-size: 1.1rem; }
 
   .pd-back { margin: 0 0 1.2rem; }
   .pd-back a { padding: .45rem 1.2rem; font-size: 1rem; }
