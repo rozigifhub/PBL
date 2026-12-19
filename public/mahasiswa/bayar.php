@@ -6,6 +6,9 @@
  *  - 'Menunggu Pembayaran' + persentase_dp > 0 → bayar DP (gross = persen × total)
  *  - 'Menunggu Pembayaran' + tanpa DP          → bayar penuh
  *  - 'DP Lunas' / 'Menunggu Pelunasan'         → bayar pelunasan (gross = sisa tagihan)
+ *
+ * PIN DOMPET: memakai saldo dompet wajib memasukkan PIN (name="pin"); diverifikasi di server
+ * oleh dompet_bayar_pesanan(). Belum punya PIN → opsi saldo dinonaktifkan + tautan buat PIN.
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -264,8 +267,9 @@ require __DIR__ . "/../includes/navbar.php";
     exit;
 }
 
-$saldo = dompet_saldo($pdo, (int)$_SESSION["id_akun"]);
-$flash = take_flash();
+$saldo    = dompet_saldo($pdo, (int)$_SESSION["id_akun"]);
+$punyaPin = dompet_punya_pin($pdo, (int)$_SESSION["id_akun"]);
+$flash    = take_flash();
 
 // Ada saldo dan pilihan belum dibuat → tanya dulu (GET); tanpa saldo langsung ke Midtrans
 if ($saldo > 0 && $_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -344,7 +348,7 @@ $teks = [
                 <div class="by-opts">
                     <!-- PHP: PAKAI SALDO DOMPET (name="pakai_saldo" value="1", terpilih bawaan seperti checkbox lama) -->
                     <div class="by-opt">
-                        <input class="by-opt__input" type="radio" id="bayar-saldo" name="pakai_saldo" value="1" checked>
+                        <input class="by-opt__input" type="radio" id="bayar-saldo" name="pakai_saldo" value="1"<?= $punyaPin ? " checked" : " disabled" ?>>
                         <label class="by-opt__row" for="bayar-saldo">
                             <span class="by-opt__mark" aria-hidden="true"></span>
                             <span>
@@ -356,6 +360,9 @@ $teks = [
                                         Saldo Rp <?= number_format($pakai, 0, ",", ".") ?> dipakai, sisa
                                         Rp <?= number_format($gross - $pakai, 0, ",", ".") ?> dibayar lewat Midtrans.
                                     <?php endif; ?>
+                                    <?php if (!$punyaPin): ?>
+                                        <br><b>Buat PIN dompet dulu untuk memakai saldo:</b> <a href="/mahasiswa/dompet.php">Buat PIN sekarang</a>.
+                                    <?php endif; ?>
                                 </small>
                             </span>
                         </label>
@@ -364,13 +371,31 @@ $teks = [
                     <!-- BAYAR LANGSUNG (QRIS via Midtrans): value="0" → di PHP !empty("0") = false,
                          sehingga dompet_bayar_pesanan(...) menerima false (saldo tidak dipakai) -->
                     <div class="by-opt">
-                        <input class="by-opt__input" type="radio" id="bayar-qris" name="pakai_saldo" value="0">
+                        <input class="by-opt__input" type="radio" id="bayar-qris" name="pakai_saldo" value="0"<?= $punyaPin ? "" : " checked" ?>>
                         <label class="by-opt__row" for="bayar-qris">
                             <span class="by-opt__mark" aria-hidden="true"></span>
                             <span>Bayar langsung menggunakan Qris</span>
                         </label>
                     </div>
                 </div>
+
+                <?php if ($punyaPin): ?>
+                    <!-- PIN DOMPET: tampil hanya saat opsi saldo dipilih (JS di bawah); server tetap memverifikasi -->
+                    <div class="by-pin" id="by-pin-wrap">
+                        <label class="by-pin__label" for="by-pin">PIN dompet (<?= PIN_PANJANG ?> digit)</label>
+                        <input class="by-pin__input" type="password" id="by-pin" name="pin" inputmode="numeric"
+                               pattern="[0-9]{<?= PIN_PANJANG ?>}" maxlength="<?= PIN_PANJANG ?>" autocomplete="off" placeholder="••••••" required>
+                        <small class="by-opt__note">Masukkan PIN untuk memakai saldo dompet.</small>
+                    </div>
+                    <script>
+                    (function () {
+                        var saldo = document.getElementById("bayar-saldo"), qris = document.getElementById("bayar-qris");
+                        var wrap = document.getElementById("by-pin-wrap"), pin = document.getElementById("by-pin");
+                        function sync() { var on = saldo.checked; wrap.hidden = !on; pin.disabled = !on; pin.required = on; }
+                        saldo.addEventListener("change", sync); qris.addEventListener("change", sync); sync();
+                    })();
+                    </script>
+                <?php endif; ?>
 
                 <div class="by-actions">
                     <button type="submit" class="by-submit">
@@ -400,8 +425,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !csrf_validate()) {
 
 [$ok, $tipe, $hasil] = dompet_bayar_pesanan(
     $pdo, $id, $gross, $jenis,
-    $_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["pakai_saldo"])
+    $_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["pakai_saldo"]),
+    (string)($_POST["pin"] ?? "")
 );
+
+// PIN salah / terkunci / belum dibuat → kembali ke pilihan metode dengan pesan
+if (!$ok && $tipe === "pin") {
+    set_flash("gagal", $hasil);
+    redirect("/mahasiswa/bayar.php?id=" . $id);
+}
 
 if (!$ok) {
     set_flash("gagal", $hasil);

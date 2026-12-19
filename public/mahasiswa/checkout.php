@@ -14,6 +14,10 @@
  *      id_admin NULL sampai admin ditugaskan).
  *   7. COMMIT — jika ada satu saja kegagalan, ROLLBACK semuanya.
  *
+ * PIN DOMPET: bila "Gunakan saldo dompet" dicentang, PIN (name="pin") wajib dan diverifikasi di server
+ *   SEBELUM pesanan dibuat (agar PIN salah tidak meninggalkan pesanan menggantung); dompet_bayar_pesanan()
+ *   memverifikasi sekali lagi saat saldo dipotong. Belum punya PIN → opsi saldo diganti tautan "Buat PIN".
+ *
  * TAMPILAN: assets/css/checkout.css. Logika PHP/backend TIDAK diubah; satu-satunya tambahan:
  *   (1) kolom m.foto pada query ringkasan + kunci "foto" di $items (foto produk di kartu Ringkasan Pesanan),
  *   (2) require gambar.php + fungsi foto_url()/foto_thumb_url() (sama seperti keranjang.php & pesanan.php),
@@ -40,6 +44,7 @@ if (empty($keranjang)) {
 }
 
 $saldoDompet = dompet_saldo($pdo, (int)$_SESSION["id_akun"]);
+$punyaPin    = dompet_punya_pin($pdo, (int)$_SESSION["id_akun"]);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -50,7 +55,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $jenisPembayaran = ($_POST["jenis_pembayaran"] ?? "full") === "dp" ? "dp" : "full";
         $persenDp        = $jenisPembayaran === "dp" ? 50 : 0;
 
-        {
+        // Pakai saldo dompet → PIN wajib benar sebelum pesanan dibuat
+        $pinPesan = "";
+        if (!empty($_POST["pakai_saldo"]) && $saldoDompet > 0) {
+            try {
+                [$pinOk, $pinPesan] = dompet_verifikasi_pin($pdo, (int)$_SESSION["id_akun"], (string)($_POST["pin"] ?? ""));
+                if ($pinOk) {
+                    $pinPesan = "";
+                }
+            } catch (PDOException $e) {
+                error_log("Verifikasi PIN checkout gagal: " . $e->getMessage());
+                $pinPesan = "Terjadi kesalahan database. Coba lagi.";
+            }
+        }
+
+        if ($pinPesan !== "") {
+            $error = $pinPesan;
+        } else {
             try {
                 $pdo->beginTransaction();
 
@@ -199,8 +220,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $idPesanan,
                     $jumlahDibayar,
                     $jenisPembayaran === "dp" ? "DP" : "Full Payment",
-                    !empty($_POST["pakai_saldo"])
+                    !empty($_POST["pakai_saldo"]),
+                    (string)($_POST["pin"] ?? "")
                 );
+
+                // PIN sudah diverifikasi sebelum pesanan dibuat; bila tetap ditolak di sini, pesanan tetap ada dan bisa dibayar ulang
+
 
                 if ($okBayar && $tipeBayar === "lunas") {
                     refresh_mv_rekap($pdo);
@@ -426,7 +451,12 @@ require __DIR__ . "/../includes/navbar.php";
                     </div>
 
                     <!-- PHP: GUNAKAN SALDO DOMPET — hanya tampil jika $saldoDompet > 0 (logika asli dipertahankan; baris didesain sama dengan opsi di atas) -->
-                    <?php if ($saldoDompet > 0): ?>
+                    <?php if ($saldoDompet > 0 && !$punyaPin): ?>
+                        <!-- Saldo ada tetapi PIN belum dibuat: opsi saldo ditutup sampai PIN dibuat -->
+                        <div class="co-opt co-opt--check">
+                            <p class="co-pin__need">Anda punya saldo dompet Rp. <?= number_format($saldoDompet, 0, ",", ".") ?>. <a href="/mahasiswa/dompet.php"><b>Buat PIN dompet</b></a> dulu untuk memakai saldo.</p>
+                        </div>
+                    <?php elseif ($saldoDompet > 0): ?>
                         <div class="co-opt co-opt--check">
                             <input class="co-opt__input" type="checkbox" id="pay-saldo" name="pakai_saldo" value="1" checked>
                             <label class="co-opt__row" for="pay-saldo">
@@ -437,6 +467,20 @@ require __DIR__ . "/../includes/navbar.php";
                                 </span>
                             </label>
                         </div>
+
+                        <!-- PIN DOMPET (name="pin"): tampil & wajib hanya saat "Gunakan saldo dompet" dicentang -->
+                        <div class="co-pin" id="co-pin-wrap">
+                            <label class="co-pin__label" for="co-pin">PIN dompet (<?= PIN_PANJANG ?> digit)</label>
+                            <input class="co-pin__input" type="password" id="co-pin" name="pin" inputmode="numeric"
+                                   pattern="[0-9]{<?= PIN_PANJANG ?>}" maxlength="<?= PIN_PANJANG ?>" autocomplete="off" placeholder="••••••" required>
+                        </div>
+                        <script>
+                        (function () {
+                            var cb = document.getElementById("pay-saldo"), wrap = document.getElementById("co-pin-wrap"), pin = document.getElementById("co-pin");
+                            function sync() { wrap.hidden = !cb.checked; pin.disabled = !cb.checked; pin.required = cb.checked; }
+                            cb.addEventListener("change", sync); sync();
+                        })();
+                        </script>
                     <?php endif; ?>
                 </div>
             </section>

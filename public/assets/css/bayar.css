@@ -109,3 +109,12 @@
   .by-actions { margin-right: 0; }
   .by-submit { width: 100%; justify-content: center; }
 }
+
+/* ---------- PIN DOMPET (muncul saat opsi saldo dipilih) ---------- */
+.by-pin { margin: 1.2rem 0 0; padding: 1.2rem 1.6rem; border-radius: 1rem; background: var(--by-pick); }
+.by-pin[hidden] { display: none; }
+.by-pin__label { display: block; margin-bottom: .5rem; font-size: 1.3rem; font-weight: 700; }
+.by-pin__input { display: block; width: 100%; max-width: 22rem; height: 4.2rem; padding: 0 1rem; border: .0625rem solid var(--by-line); border-radius: .6rem; background: #fff;
+                 color: #000; font: 500 1.6rem var(--font); letter-spacing: .5rem; text-align: center; }
+.by-pin__input:focus { border-color: var(--by-orange); outline: 0; box-shadow: 0 0 0 .3rem rgba(255, 159, 28, .22); }
+.by-opt__input:disabled + .by-opt__row { opacity: .6; cursor: not-allowed; }

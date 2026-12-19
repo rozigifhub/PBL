@@ -407,3 +407,22 @@
   .dp-pending__link:hover { background: var(--dp-orange); box-shadow: none; }
   .dp-field__all:hover { background: rgba(255, 159, 28, .2); color: var(--dp-blue); }
 }
+
+/* ---------- 10. KARTU PIN DOMPET (buat PIN) ---------- */
+.dp-card--pin { margin: 0 0 1.6rem; padding-bottom: 2.2rem; }
+.dp-card--pin .dp-card__head { --pt: 2.3rem; --pb: 1.3rem; --pl: 1.75rem; --dv-l: 1.7rem; --dv-r: 1.7rem; gap: 1.5rem; }
+.dp-card--pin .dp-card__head img { width: 2.6rem; height: 2.9rem; object-fit: contain; }
+.dp-pin { margin: 1.6rem 1.7rem 0; }
+.dp-pin__lead { margin: 0 0 1.4rem; font-size: 1.4rem; font-weight: 500; line-height: 1.5; }
+.dp-pin__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.2rem 1.6rem; margin: 1rem 0 0; }
+.dp-pin__form .dp-field { width: 22rem; max-width: 100%; }
+.dp-input--pin { letter-spacing: .5rem; text-align: center; }
+.dp-pin__alert { margin: 1.4rem 1.7rem 0; }
+.dp-pin .dp-hint { margin-top: 1.2rem; }
+@media (max-width: 900px) {
+  .dp-card--pin { padding-bottom: 1.8rem; }
+  .dp-pin { margin: 1.4rem var(--dp-pad, 1.6rem) 0; }
+  .dp-pin__alert { margin: 1.2rem var(--dp-pad, 1.6rem) 0; }
+  .dp-pin__form .dp-field { width: 100%; }
+  .dp-pin__form .dp-btn,   .dp-card--pin .dp-card__head { --pt: 1.8rem; --pb: 1.1rem; --pl: var(--dp-pad, 1.6rem); --dv-l: var(--dp-pad, 1.6rem); --dv-r: var(--dp-pad, 1.6rem); gap: 1.1rem; }
+}
