@@ -97,7 +97,7 @@ function dompet_simpan_pin(PDO $pdo, int $idAkun, string $pin, string $konfirmas
 }
 
 /**
- * Verifikasi PIN. Salah berturut-turut PIN_MAKS_GAGAL kali → terkunci PIN_KUNCI_MENIT menit.
+ * Verifikasi PIN. Salah berturut-turut PIN_MAKS_GAGAL kali -> terkunci PIN_KUNCI_MENIT menit.
  * Return: [ok(bool), pesan error]
  */
 function dompet_verifikasi_pin(PDO $pdo, int $idAkun, string $pin): array
@@ -147,6 +147,81 @@ function dompet_verifikasi_pin(PDO $pdo, int $idAkun, string $pin): array
     return [false, "PIN salah. Sisa percobaan: " . (PIN_MAKS_GAGAL - $gagal) . "."];
 }
 
+/**
+ * Ganti PIN dompet.
+ * Return: pesan error, atau "" jika berhasil.
+ */
+function dompet_ganti_pin(
+    PDO $pdo,
+    int $idAkun,
+    string $pinLama,
+    string $pinBaru,
+    string $konfirmasi
+): string {
+    // Validasi format PIN baru
+    if (!pin_format_valid($pinBaru)) {
+        return "PIN baru harus tepat " . PIN_PANJANG . " digit angka.";
+    }
+
+    // Validasi konfirmasi
+    if ($pinBaru !== $konfirmasi) {
+        return "Konfirmasi PIN baru tidak sama.";
+    }
+
+    // Hindari PIN yang mudah ditebak
+    if (pin_terlalu_mudah($pinBaru)) {
+        return "PIN baru terlalu mudah ditebak. Hindari angka berurutan atau berulang.";
+    }
+
+    // Ambil hash PIN yang tersimpan
+    $stmt = $pdo->prepare("
+        SELECT pin_hash
+        FROM pin_dompet
+        WHERE id_akun = :id
+    ");
+    $stmt->execute([":id" => $idAkun]);
+    $hashLama = $stmt->fetchColumn();
+
+    if ($hashLama === false) {
+        return "Kamu belum memiliki PIN dompet.";
+    }
+
+    // PIN baru tidak boleh sama dengan PIN lama
+    if (password_verify($pinBaru, $hashLama)) {
+        return "PIN baru tidak boleh sama dengan PIN lama.";
+    }
+
+    // Verifikasi PIN lama, termasuk aturan batas percobaan
+    [$pinBenar, $pesan] = dompet_verifikasi_pin(
+        $pdo,
+        $idAkun,
+        $pinLama
+    );
+
+    if (!$pinBenar) {
+        return $pesan;
+    }
+
+    // Simpan hash PIN baru dan reset penghitung kesalahan
+    $hashBaru = password_hash($pinBaru, PASSWORD_DEFAULT);
+
+    $stmt = $pdo->prepare("
+        UPDATE pin_dompet
+        SET pin_hash = :hash,
+            gagal_berturut = 0,
+            terkunci_sampai = NULL,
+            updated_at = now()
+        WHERE id_akun = :id
+    ");
+
+    $stmt->execute([
+        ":hash" => $hashBaru,
+        ":id"   => $idAkun
+    ]);
+
+    return "";
+}
+
 function dompet_saldo(PDO $pdo, int $idAkun): float
 {
     $stmt = $pdo->prepare("SELECT saldo FROM dompet WHERE id_akun = :id");
@@ -156,8 +231,8 @@ function dompet_saldo(PDO $pdo, int $idAkun): float
 
 /**
  * Bayar tagihan satu pesanan. Bila $pakaiSaldo, saldo dompet dipakai lebih dulu:
- *   - saldo >= tagihan → lunas dari dompet (tanpa Midtrans)
- *   - saldo <  tagihan → saldo ditahan, sisanya lewat Midtrans
+ *   - saldo >= tagihan -> lunas dari dompet (tanpa Midtrans)
+ *   - saldo <  tagihan -> saldo ditahan, sisanya lewat Midtrans
  * Setiap pemakaian saldo WAJIB disertai PIN dompet ($pin) yang diverifikasi di sini (sisi server).
  * Return: [ok(bool), tipe('lunas'|'midtrans'), url_midtrans | pesan error]
  */
