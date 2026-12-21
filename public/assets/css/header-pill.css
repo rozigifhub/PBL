@@ -1,0 +1,71 @@
+/* =========================================================
+   PILL (SHAPE OVAL) DI BELAKANG JUDUL HALAMAN MAHASISWA
+   Dimuat PALING AKHIR di setiap halaman /mahasiswa/ (setelah css halamannya sendiri).
+
+   Tujuan: tulisan judul tidak lagi bertabrakan dengan garis-garis dekorasi
+   pada latar global (bg-global.webp). Pill krem menutup latar tepat di belakang teks.
+
+   - Judul SAJA (dashboard)                 : 1 pill di sekitar <h1>
+   - Judul + sub-judul (tulisan kecil)      : keduanya berada di dalam SATU pill, dipasang pada
+                                              <div> pembungkus <h1> + <p>
+                                              (katalog, dompet, keranjang, checkout, riwayat, kelola akun, detail pesanan, bayar)
+   - Di HP/tablet (<= 900px) TIDAK diubah: judul sudah berada di dalam "chip" krem milik masing-masing halaman
+     (kecuali halaman bayar, yang tidak punya chip, jadi pill-nya aktif di semua lebar).
+
+   Mau ubah warna/bayangan/jarak pill? Cukup ubah token di bawah, berlaku ke semua halaman.
+   Halaman baru: tambahkan selector <div> pembungkus judul+sub-judulnya ke daftar "JUDUL + SUB-JUDUL".
+   ========================================================= */
+
+:root {
+  --hp-bg:     rgba(255, 246, 224, .95);            /* krem yang sama dengan chip di HP */
+  --hp-shadow: 0 .5rem 1.4rem rgba(20, 38, 77, .16);
+  --hp-sub:    #707070;                             /* abu-abu sub-judul (kontras >= 4,5:1 di atas krem) */
+}
+
+@media (min-width: 901px) {
+
+  /* ---------- 1. JUDUL SAJA (tanpa sub-judul) ---------- */
+  .dash__title {
+    width: fit-content; max-width: 100%;               /* pill hanya selebar teksnya, tidak melebar penuh */
+    padding: .2em .6em;                                /* em: ikut mengecil/membesar sesuai ukuran huruf */
+    border-radius: 3rem;
+    background: var(--hp-bg);
+    box-shadow: var(--hp-shadow);
+  }
+
+  /* ---------- 2. JUDUL + SUB-JUDUL: SATU PILL UNTUK KEDUANYA ---------- */
+  .catalog__hero > div:first-child,                    /* katalog (div ke-2 = kotak pencarian, jangan ikut) */
+  .dp-head > div,                                      /* dompet */
+  .cart-head > div,                                    /* keranjang */
+  .co-head > div,                                      /* checkout */
+  .rw-title > div,                                     /* riwayat pesanan */
+  .pf-title > div,                                     /* kelola akun */
+  .mp-title > div {                                    /* detail pesanan */
+    width: fit-content; max-width: 100%;
+    padding: 1.1rem 3.2rem 1.3rem;                     /* sisi kiri/kanan lebih lega agar teks tidak menyentuh lengkungan oval */
+    border-radius: 4.6rem;                             /* 2 baris teks = oval penuh (kapsul) */
+    background: var(--hp-bg);
+    box-shadow: var(--hp-shadow);
+  }
+
+  /* <h1> & <p> di dalam pill tidak perlu spasi tambahan dari css halaman masing-masing */
+  .catalog__title, .dp-head__title, .cart-head__title, .co-head__title,
+  .rw-title h1, .pf-title h1, .mp-title h1 { padding-top: 0; }
+
+  /* Sub-judul katalog & dompet: biru sama dengan judul (#2A4580) */
+  .catalog__subtitle,
+  .dp-head__sub { color: #2A4580; }
+}
+
+/* ---------- 3. HALAMAN BAYAR: tidak punya chip di HP, jadi pill aktif di semua lebar ---------- */
+.by-title > div {
+  width: fit-content; max-width: 100%;
+  padding: 1rem 2.4rem 1.1rem;
+  border-radius: 3.6rem;
+  background: var(--hp-bg);
+  box-shadow: var(--hp-shadow);
+}
+.by-title p { color: var(--hp-sub); }
+@media (min-width: 901px) {
+  .by-title > div { padding: 1.1rem 3.2rem 1.3rem; border-radius: 4.6rem; }
+}

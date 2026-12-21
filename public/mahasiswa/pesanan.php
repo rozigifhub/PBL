@@ -9,11 +9,13 @@
  * YANG TIDAK DIUBAH : session, require_mahasiswa(), proses refund (POST action=refund + csrf),
  *                     query $pembayaran / $pesanan / $terbayar / $sisa / $batasRefund / $bisaRefund,
  *                     kondisi $bisaBayar & $labelBayar, form refund (csrf_token, action, confirm),
- *                     link ke bayar.php, payment_url Midtrans, dan menu cepat di paling bawah.
+ *                     link ke bayar.php, dan payment_url Midtrans.
  * YANG DITAMBAH     : (1) kolom m.foto pada query $detail (foto produk di kartu Item Pesanan)
  *                     (2) satu query kecil $tglBayar (waktu pembayaran berhasil, untuk timeline)
  *                     (3) variabel khusus tampilan: $badgePesanan, $badgeBayar, $langkahTimeline,
  *                         serta fungsi html_badge(), format_rupiah(), foto_url(), foto_thumb_url()
+ * TAMPILAN HP (assets/css/pesanan-detail.css bagian 11): tautan .mp-back, kelas .mp-num--price/qty/sub, kelas .mp-aksi__blok--bayar,
+ *                         dan bilah bawah .mp-bar ($nominalBayar hanya untuk tampilan; rumusnya sama dengan bayar.php).
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -341,14 +343,17 @@ if ($pesanan !== false) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Pesanan #<?= $id ?> - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
-    <link rel="stylesheet" href="/assets/css/menu-cepat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/menu-cepat.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-detail.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "pesanan";
 require __DIR__ . "/../includes/navbar.php";
@@ -427,8 +432,13 @@ require __DIR__ . "/../includes/navbar.php";
 
         <!-- ================= KEPALA HALAMAN: breadcrumb + ikon + judul ================= -->
         <header class="mp-head">
+            <!-- Khusus HP (di desktop disembunyikan): satu tautan kembali menggantikan breadcrumb 3 tingkat yang terlalu panjang untuk layar sempit -->
+            <a class="mp-back" href="/mahasiswa/riwayat.php">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                <span>Kembali ke Riwayat Pesanan</span>
+            </a>
             <nav class="mp-crumb" aria-label="Breadcrumb">
-                <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+                <a class="mp-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
                 <!-- Teks breadcrumb mengikuti Figma. "Kelola Pesanan" mengarah ke Riwayat Pesanan (daftar pesanan mahasiswa) -->
                 <span>
                     <a href="/mahasiswa/dashboard.php">Dashboard</a> /
@@ -597,9 +607,9 @@ require __DIR__ . "/../includes/navbar.php";
                             </span>
                             <span class="mp-prod__name"><?= e($d["nama_merchandise"]) ?></span>
                         </div>
-                        <span role="cell" class="mp-num" data-label="Harga Satuan"><?= e(format_rupiah((float)$d["harga_satuan"])) ?></span>
-                        <span role="cell" class="mp-num" data-label="Jumlah"><?= (int)$d["jumlah"] ?></span>
-                        <span role="cell" class="mp-num" data-label="Subtotal"><?= e(format_rupiah((float)$d["subtotal"])) ?></span>
+                        <span role="cell" class="mp-num mp-num--price" data-label="Harga Satuan"><?= e(format_rupiah((float)$d["harga_satuan"])) ?></span>
+                        <span role="cell" class="mp-num mp-num--qty" data-label="Jumlah"><?= (int)$d["jumlah"] ?></span>
+                        <span role="cell" class="mp-num mp-num--sub" data-label="Subtotal"><?= e(format_rupiah((float)$d["subtotal"])) ?></span>
                     </div>
                 <?php endforeach; ?>
                 <!-- LOOPING ITEM PESANAN SELESAI DI SINI (endforeach) -->
@@ -615,10 +625,10 @@ require __DIR__ . "/../includes/navbar.php";
 
         <?php
         $statusPesanan = $pesanan["status_pesanan"];
-        $bisaBayar    = in_array($statusPesanan, ["Menunggu Pembayaran", "DP Lunas", "Menunggu Pelunasan"], true);
+        $bisaBayar    = in_array($statusPesanan, ["Menunggu Pembayaran", "Menunggu DP", "DP Lunas", "Menunggu Pelunasan"], true);
 
         $labelBayar = "Bayar Sekarang";
-        if ($statusPesanan === "Menunggu Pembayaran" && (int)$pesanan["persentase_dp"] > 0) {
+        if ($statusPesanan === "Menunggu DP" || ($statusPesanan === "Menunggu Pembayaran" && (int)$pesanan["persentase_dp"] > 0)) {
             $labelBayar = "Bayar DP Sekarang";
         } elseif ($statusPesanan === "DP Lunas" || $statusPesanan === "Menunggu Pelunasan") {
             $labelBayar = "Bayar Pelunasan";
@@ -626,7 +636,7 @@ require __DIR__ . "/../includes/navbar.php";
         ?>
 
         <!-- ================= BARIS 3 (1 kolom penuh): AKSI PESANAN =================
-             Kartu memanjang di bawah Item Pesanan dan di atas menu cepat (Lihat Katalog / Dashboard / ...).
+             Kartu memanjang di bawah Item Pesanan dan di atas footer.
              Seluruh kondisi if/else di bawah adalah logika asli backend, jangan dihapus. -->
         <section class="mp-card mp-card--aksi" aria-labelledby="mp-t-aksi">
             <h2 class="mp-aksi__title" id="mp-t-aksi">
@@ -636,7 +646,7 @@ require __DIR__ . "/../includes/navbar.php";
 
             <!-- AREA TOMBOL BAYAR (JANGAN HAPUS LOGIKA PHP): tampil bila $bisaBayar; link ke bayar.php + payment_url Midtrans -->
             <?php if ($bisaBayar): ?>
-                <div class="mp-aksi__blok">
+                <div class="mp-aksi__blok mp-aksi__blok--bayar">
                     <div class="mp-aksi__teks">
                         <p class="mp-aksi__lead">Pembayaran untuk pesanan ini belum selesai.</p>
                         <p class="mp-aksi__note">Pembayaran online (Midtrans) — selesaikan sebelum tautan kedaluwarsa.</p>
@@ -667,7 +677,7 @@ require __DIR__ . "/../includes/navbar.php";
                             Batas refund: <b><?= e($batasRefund->format("d M Y H:i")) ?></b>.
                         </p>
                     </div>
-                    <form class="mp-aksi__tombol" method="POST" onsubmit="return confirm('Batalkan pesanan ini dan refund ke dompet?');">
+                    <form class="mp-aksi__tombol" method="POST" data-konfirmasi="Batalkan pesanan ini dan refund ke dompet?" data-konfirmasi-jenis="bahaya">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="refund">
                         <label class="mp-aksi__alasan-label" for="alasan-pilihan">Alasan refund <span aria-hidden="true">*</span></label>
@@ -698,19 +708,32 @@ require __DIR__ . "/../includes/navbar.php";
             <?php endif; ?>
         </section>
 
+        <!-- ================= BILAH BAWAH BAYAR (khusus HP; di desktop disembunyikan lewat CSS) =================
+             Tampil dengan syarat yang sama dengan tombol Bayar di kartu Aksi ($bisaBayar). Hanya tampilan: link & label tombol sama. -->
+        <?php if ($bisaBayar): ?>
+            <?php
+            // Nominal yang ditagih sekarang (sama dengan perhitungan di bayar.php): DP = persen x total, tanpa DP = total, pelunasan = sisa tagihan
+            $nominalBayar = in_array($statusPesanan, ["Menunggu Pembayaran", "Menunggu DP"], true)
+                ? (float)$pesanan["total_harga"] * ((int)$pesanan["persentase_dp"] > 0 ? (int)$pesanan["persentase_dp"] / 100 : 1)
+                : $sisa;
+            ?>
+            <div class="mp-bar" role="group" aria-label="Pembayaran pesanan">
+                <div class="mp-bar__sum">
+                    <span class="mp-bar__label">Tagihan sekarang</span>
+                    <b class="mp-bar__amount"><?= e(format_rupiah($nominalBayar)) ?></b>
+                </div>
+                <a class="mp-btn mp-btn--bayar" href="/mahasiswa/bayar.php?id=<?= (int)$pesanan["id_pesanan"] ?>"><?= e($labelBayar) ?> &rarr;</a>
+            </div>
+        <?php endif; ?>
+
     <?php endif; ?>
 
     </div>
 
-    <!-- Menu cepat (paling bawah): sama dengan dashboard -->
-    <nav class="menu-cepat" aria-label="Menu cepat">
-        <a class="menu-cepat__main" href="/mahasiswa/katalog.php">Lihat Katalog</a>
-        <a href="/mahasiswa/dashboard.php">Lihat Dashboard</a>
-        <a href="/mahasiswa/profil.php">Kelola Profil</a>
-        <a class="menu-cepat__out" href="/logout.php">Logout</a>
-    </nav>
-
 </main>
 
+<?php require __DIR__ . "/../includes/footer.php"; ?>
+
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

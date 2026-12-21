@@ -270,6 +270,11 @@
 
   const afterFlush = (fn) => { flush().then(fn); };
 
+  // Modal konfirmasi bersama (assets/js/modal-konfirmasi.js); cadangan window.confirm bila skripnya tidak termuat
+  const tanyaKonfirmasi = (pesan) => window.konfirmasi
+    ? window.konfirmasi(pesan, { jenis: 'bahaya' })
+    : Promise.resolve(window.confirm(pesan));
+
   /* ---------- Event ---------- */
   root.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-step]');
@@ -311,8 +316,7 @@
     // Hapus satu item
     if (form.dataset.confirm !== undefined) {
       e.preventDefault();
-      if (!window.confirm(form.dataset.confirm)) return;
-      afterFlush(() => form.submit());
+      tanyaKonfirmasi(form.dataset.confirm).then((ya) => { if (ya) afterFlush(() => form.submit()); });
       return;
     }
 
@@ -321,8 +325,8 @@
       e.preventDefault();
       const n = checks().filter((c) => c.checked).length;
       if (n === 0) { toast('Pilih produk yang ingin dihapus.', 'err'); return; }
-      if (!window.confirm('Hapus ' + n + ' item yang dipilih dari keranjang?')) return;
-      afterFlush(() => bulkForm.submit());
+      tanyaKonfirmasi('Hapus ' + n + ' item yang dipilih dari keranjang?')
+        .then((ya) => { if (ya) afterFlush(() => bulkForm.submit()); });
     }
   });
 

@@ -174,43 +174,138 @@
 .kt-card .dash-empty { margin-top: 2.6rem; }
 
 /* ---------- 8. RESPONSIF ---------- */
+.kt-table tr[hidden] { display: none !important; }
+
+/* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan halaman mahasiswa). File ini juga dipakai
+   halaman Foto Beranda (banner.php) dan Kelola Admin (akun-admin.php), jadi aturan kartu mencakup kolom ketiganya:
+   - Kepala halaman jadi chip krem. Form: kolom + tombol selebar layar, tinggi 48px, font >= 16px (iOS tidak memperbesar halaman).
+   - Tiap baris tabel jadi kartu ringkas:
+       Nama / Username ................... #ID
+       12 produk   |  email  |  Dibuat ...
+       - - - - - - - - - - - - - - - - - - -
+       [   Edit   ] [  Hapus  ]                  (tombol sama lebar, tinggi >= 44px)
+   - Foto Beranda: grid 1 kolom, tombol & input file selebar layar, teks yang memakai satuan rem dibesarkan (root 12px di HP). */
 @media (max-width: 1100px) {
   .kt-head { padding-left: 0; }
   .kt-crumb { margin-left: 0; }
 }
 
 @media (max-width: 900px) {
-  .kt { width: calc(100% - 2rem); padding: 2.4rem 0 4rem; }
-  .kt-crumb { font-size: 1.4rem; }
-  .kt-title { gap: 1.6rem; }
-  .kt-title__icon { width: 6rem; height: 6rem; }
-  .kt-title h1 { font-size: 2.6rem; }
-  .kt-title p { font-size: 1.25rem; }
-  .kt-card { margin-top: 2.4rem; padding: 2.2rem 1.6rem 2.6rem; }
+  .kt { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
 
-  /* Form: kolom input dan tombol bertumpuk, selebar kartu */
-  .kt-form__row { flex-direction: column; }
-  .kt-input { flex: 1 1 auto; width: 100%; }
-  .kt-add, .kt-cancel { width: 100%; min-width: 0; }
+  /* Kepala halaman: satu chip krem berisi breadcrumb + ikon + judul (latar global punya bentuk-bentuk besar yang menabrak teks di HP) */
+  .kt-head { padding: .6rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .kt-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
+  .kt-crumb img { width: 2.2rem; height: 2.2rem; }
+  .kt-crumb a { display: inline-block; padding: 1.2rem 0; }   /* tinggi ketuk lebih besar */
+  .kt-title { gap: 1.2rem; }
+  .kt-title > div { min-width: 0; }
+  .kt-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .kt-title h1 { font-size: 1.9rem; }
+  .kt-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; text-transform: none; }
 
-  /* Tabel menjadi kartu per kategori (pola yang sama dengan Kelola Pesanan) */
-  .kt-table-wrap { overflow: visible; margin-top: 1.8rem; }
-  .kt-table { min-width: 0; table-layout: auto; }
+  /* Kartu utama */
+  .kt-card { margin-top: 1.6rem; padding: 1.6rem 1.4rem 2.2rem; }
+  .kt-card .alert { margin-bottom: 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+
+  /* Form tambah / ubah */
+  .kt-form__label { margin: 0 0 .8rem; font-size: 1.4rem; }
+  .kt-form__row { flex-direction: column; flex-wrap: nowrap; gap: 1.2rem; }
+  .kt-input { flex: none; width: 100%; height: 4.8rem; padding: 0 1.4rem; border-radius: 1.1rem; background: #fff; font-size: 1.5rem; }   /* flex: none -> tinggi tidak ikut flex-basis desktop */
+  .kt-add, .kt-cancel { width: 100%; min-width: 0; height: 4.8rem; border-radius: 1.2rem; }
+  .kt-add { font-size: 1.7rem; font-weight: 700; }
+  .kt-cancel { font-size: 1.5rem; font-weight: 700; }
+
+  /* Tabel -> kartu. Markup tetap <table>; penempatan sel memakai data-label yang sudah ada di kategori.php / akun-admin.php. */
+  .kt-table-wrap { overflow: visible; margin-top: 1.4rem; }
+  .kt-table { min-width: 0; table-layout: auto; font-size: 1.4rem; }
   .kt-table colgroup { display: none; }
   .kt-table thead, .kt-table thead tr, .kt-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* judul kolom disembunyikan secara visual, tetap terbaca pembaca layar */
-  .kt-table, .kt-table tbody, .kt-table tr, .kt-table td { display: block; }
-  .kt-table tbody tr { padding: 1.2rem 0; border-bottom: .125rem solid var(--kt-line); }
-  .kt-table tbody tr:hover { background: none; }
-  .kt-table tbody tr.is-editing { background: rgba(255, 159, 28, .14); }
+  .kt-table, .kt-table tbody, .kt-table td { display: block; }
+  .kt-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom */
+
+  .kt-table tbody tr,
+  .kt-table tbody tr:hover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem 1rem; padding: 1.3rem 1.4rem 1.2rem;
+                             border: 1px solid var(--d-line); border-radius: 1.4rem; background: rgba(255, 255, 255, .66); }
+  .kt-table tbody tr.is-editing { border-color: var(--d-orange); background: #FFF0CC; }
   .kt-table tbody tr.is-editing td:first-child { box-shadow: none; }
-  .kt-table tbody tr.is-editing { padding-left: 1rem; padding-right: 1rem; border-radius: 1rem; }
-  .kt-table td, .kt-table td.kt-aksi { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: .7rem 0; border: 0; text-align: right; }
-  .kt-table td::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .kt-actions { gap: 1.4rem; }
+  .kt-table td,
+  .kt-table td.kt-aksi,
+  .kt-table .kt-name { min-width: 0; padding: 0; border: 0; text-align: left; }
+  .kt-table td::before { display: none; }
+
+  /* Baris 1: nama (kategori / username) di kiri, ID di kanan. Sel lain mengalir ke bawahnya sesuai urutan markup. */
+  .kt-table td[data-label="Nama Kategori"],
+  .kt-table td[data-label="Username"] { grid-row: 1; grid-column: 1; align-self: center; font-size: 1.7rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .kt-table td[data-label="ID"] { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; color: var(--d-muted); font-size: 1.2rem; font-weight: 700; }
+  .kt-table td[data-label="ID"]::before { display: inline; content: "#"; }
+  .kt-table td[data-label="Jumlah Produk"] { grid-column: 1 / -1; color: var(--d-muted); font-size: 1.3rem; }
+  .kt-table td[data-label="Jumlah Produk"]::after { content: " produk"; }
+  .kt-table td[data-label="Email"] { grid-column: 1 / -1; font-size: 1.35rem; overflow-wrap: anywhere; }
+  .kt-table td[data-label="Dibuat"] { grid-column: 1 / -1; color: var(--d-muted); font-size: 1.2rem; }
+  .kt-table td[data-label="Dibuat"]::before { display: inline; content: "Dibuat "; }
+
+  /* Aksi: tombol sama lebar, di bawah garis putus-putus */
+  .kt-table td.kt-aksi { grid-column: 1 / -1; margin-top: .5rem; padding-top: 1.1rem; border-top: 1px dashed var(--d-line); }
+  .kt-actions { flex-wrap: wrap; align-items: flex-start; gap: 1rem; width: 100%; }
+  .kt-actions > .kt-btn,
+  .kt-actions > .kt-del { flex: 1 1 0; min-width: 0; }
+  .kt-del { display: flex; }
+  .kt-btn { min-width: 0; height: auto; min-height: 4.4rem; padding: .6rem 1rem; border-radius: 1.1rem; font-size: 1.45rem; font-weight: 700; line-height: 1.2; white-space: normal; text-align: center; }   /* teks panjang ("Reset Password") boleh 2 baris di layar sempit */
+  .kt-del .kt-btn { width: 100%; }
+  /* Reset Password (<details>) pada akun-admin: tombol ringkas; saat terbuka membentang penuh dan Hapus turun ke bawahnya */
+  .kt-actions details { flex: 1 1 0; min-width: 0; }
+  .kt-actions details[open] { flex-basis: 100%; }
+  .kt-actions details > summary.kt-btn { display: flex; width: 100%; list-style: none; }
+  .kt-actions details > summary.kt-btn::-webkit-details-marker { display: none; }
+  .kt-actions details form { display: grid; gap: 1rem; }
+  .kt-actions details .kt-btn { width: 100%; }
+
+  /* ----- Foto Beranda (banner.php): gaya .bn-* ada di <style> halaman itu, dibuat dengan rem sehingga di HP (root 12px) jadi terlalu kecil ----- */
+  .dash-kategori .bn-note { margin-bottom: 1rem; padding: 1.1rem 1.4rem; font-size: 1.3rem; line-height: 1.45; }
+  .dash-kategori .bn-grid { gap: 1.2rem; margin-top: 1.2rem; }
+  .dash-kategori .bn-item { padding: 1.4rem; border-radius: 1.4rem; gap: 1.1rem; }
+  .dash-kategori .bn-head h2 { font-size: 1.6rem; }
+  .dash-kategori .bn-badge { padding: .3rem 1.1rem; font-size: 1.15rem; }
+  .dash-kategori .bn-ket { font-size: 1.3rem; }
+  .dash-kategori .bn-preview { min-height: 12rem; }
+  .dash-kategori .bn-preview--kosong { font-size: 1.3rem; }
+  .dash-kategori .bn-actions { flex-direction: column; align-items: stretch; gap: 1rem; }
+  .dash-kategori .bn-actions input[type="file"] { flex: none; width: 100%; font-size: 1.35rem; }
+  .dash-kategori .bn-actions input[type="file"]::file-selector-button { min-height: 4.4rem; margin-right: 1rem; padding: 0 1.4rem; border: .2rem solid var(--d-orange); border-radius: 1.1rem;
+                                                                     background: transparent; color: var(--kt-hapus); font: 700 1.35rem var(--font); cursor: pointer; }   /* tombol "Choose File" bawaan browser terlalu kecil untuk jari */
+  .dash-kategori .bn-actions .kt-btn,
+  .dash-kategori .bn-item > form .kt-btn { width: 100%; }
 }
 
 @media (max-width: 560px) {
-  .kt-title h1 { font-size: 2.2rem; }
-  .kt-actions { gap: 1rem; }
-  .kt-btn { min-width: 8.2rem; padding: 0 .6rem; }
+  .kt-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .kt-head { padding: .4rem 1.2rem 1.2rem; }
+  .kt-card { padding: 1.4rem 1.1rem 2rem; }
+  .kt-table tbody tr,
+  .kt-table tbody tr:hover { padding: 1.2rem 1.2rem 1.1rem; }
+}
+
+@media (max-width: 340px) {
+  .kt-title__icon { width: 4.2rem; height: 4.2rem; }
+  .kt-btn { font-size: 1.35rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat dimatikan (warna & bayangan asli dikembalikan) */
+@media (hover: none) {
+  .kt-add:hover, .kt-add:focus-visible { background: var(--d-orange); box-shadow: 0 .2rem .6rem rgba(255, 159, 28, .3); transform: none; }
+  .kt-add:hover::after, .kt-add:focus-visible::after { transform: translateX(-120%); }
+  .kt-add:hover .kt-add__plus, .kt-add:focus-visible .kt-add__plus { transform: none; }
+  .kt-add:active { transform: scale(.97); }
+  .kt-cancel:hover { background: transparent; transform: none; }
+  .kt-input:hover { background: #fff; }
+  .kt-btn--edit:hover, .kt-btn--edit:focus-visible { background: var(--d-orange); border-color: var(--d-orange); box-shadow: none; transform: none; }
+  .kt-btn--edit:hover .kt-pencil, .kt-btn--edit:focus-visible .kt-pencil { transform: none; animation: none; }
+  .kt-btn--hapus:hover, .kt-btn--hapus:focus-visible { border-color: var(--d-orange); background: transparent; color: var(--kt-hapus); transform: none; }
+  .kt-btn--hapus:hover .kt-trash__lid, .kt-btn--hapus:focus-visible .kt-trash__lid,
+  .kt-btn--hapus:hover .kt-trash__body, .kt-btn--hapus:focus-visible .kt-trash__body { transform: none; }
+  .kt-btn:active { transform: scale(.97); }
 }

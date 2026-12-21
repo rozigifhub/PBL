@@ -131,19 +131,23 @@ $kelasBadge = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Riwayat Pesanan - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-tools.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-tools.css") ?>">
     <link rel="stylesheet" href="/assets/css/riwayat.css?v=<?= @filemtime(__DIR__ . "/../assets/css/riwayat.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <!-- Tanpa JS dropdown tidak bisa dibuka; tampilkan menunya terus supaya filter tetap terjangkau -->
     <noscript><style>.pt-menu { position: static; opacity: 1; visibility: visible; transform: none; margin-top: .8rem; }</style></noscript>
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/riwayat.js?v=<?= @filemtime(__DIR__ . "/../assets/js/riwayat.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-mhs">
 <?php
 $mhsActive = "pesanan";
 require __DIR__ . "/../includes/navbar.php";
@@ -163,7 +167,7 @@ require __DIR__ . "/../includes/navbar.php";
         <!-- Kepala halaman: breadcrumb + ikon toga + judul -->
         <header class="rw-head">
             <nav class="rw-crumb" aria-label="Breadcrumb">
-                <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+                <a class="rw-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
                 <span><a href="/mahasiswa/dashboard.php">Dashboard</a> / <a href="/mahasiswa/riwayat.php" aria-current="page">Pesanan</a></span>
             </nav>
             <div class="rw-title">
@@ -193,7 +197,7 @@ require __DIR__ . "/../includes/navbar.php";
                 <div class="alert alert--error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
 
-            <p>
+            <p class="rw-toggle">
                 <?php if ($tampilTersembunyi): ?>
                     <a href="/mahasiswa/riwayat.php">&larr; Kembali ke riwayat</a>
                 <?php elseif ($jumlahTersembunyi > 0): ?>
@@ -222,6 +226,7 @@ require __DIR__ . "/../includes/navbar.php";
                     <div class="pt-toolbar">
                         <div class="pt-search">
                             <label class="pt-search__label" for="pt-cari">Nama Pesanan</label>
+                            <span class="pt-search__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
                             <input class="pt-search__input" type="search" id="pt-cari" name="cari" placeholder="Masukkan nama pesanan.." autocomplete="off" data-pt-search>
                         </div>
 
@@ -249,7 +254,7 @@ require __DIR__ . "/../includes/navbar.php";
                         </label>
                         <button type="submit" form="form-pt-bulk" class="pt-bulk" data-pt-bulk disabled>
                             <img src="/assets/img/icon-trash.png" alt="" width="40" height="40">
-                            <span><?= $tampilTersembunyi ? "Pulihkan Yang Dipilih" : "Hapus Yang Dipilih" ?></span>
+                            <span><?= $tampilTersembunyi ? "Pulihkan" : "Hapus" ?><span class="rw-extra"> Yang Dipilih</span></span>
                         </button>
                     </div>
                     <p class="pt-note" data-pt-note role="status" hidden></p>
@@ -353,14 +358,11 @@ require __DIR__ . "/../includes/navbar.php";
 
                     <!-- Checkbox baris memakai atribut form="form-pt-bulk"; "Hapus"/"Pulihkan Yang Dipilih" mengirim form ini. -->
                     <?php
-                    $konfirmBulkRw = json_encode(
-                        $tampilTersembunyi
-                            ? "Pulihkan pesanan yang dipilih ke riwayat?"
-                            : "Sembunyikan pesanan yang dipilih dari riwayat? Bisa dipulihkan lagi kapan saja.",
-                        JSON_UNESCAPED_UNICODE
-                    );
+                    $konfirmBulkRw = $tampilTersembunyi
+                        ? "Pulihkan pesanan yang dipilih ke riwayat?"
+                        : "Sembunyikan pesanan yang dipilih dari riwayat? Bisa dipulihkan lagi kapan saja.";
                     ?>
-                    <form id="form-pt-bulk" method="POST" hidden onsubmit="return confirm(<?= e($konfirmBulkRw) ?>)">
+                    <form id="form-pt-bulk" method="POST" hidden data-konfirmasi="<?= e($konfirmBulkRw) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="<?= $tampilTersembunyi ? "pulihkan_terpilih" : "sembunyikan_terpilih" ?>">
                     </form>
@@ -369,16 +371,11 @@ require __DIR__ . "/../includes/navbar.php";
             <?php endif; ?>
 
         </section>
-
-        <!-- Menu cepat (paling bawah): sama dengan dashboard -->
-        <nav class="dash-quick" aria-label="Menu cepat">
-            <a class="dash-quick__main" href="katalog.php">Lihat Katalog</a>
-            <a href="dashboard.php">Lihat Dashboard</a>
-            <a href="profil.php">Kelola Profil</a>
-            <a class="dash-quick__out" href="/logout.php">Logout</a>
-        </nav>
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/footer.php"; ?>
+
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

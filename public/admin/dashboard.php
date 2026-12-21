@@ -158,6 +158,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Dashboard Admin - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
@@ -165,7 +166,7 @@ try {
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <script src="/assets/js/admin-dashboard.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-dashboard.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive = "dashboard";
 $adminNavRingkas = true;   // 4 menu + ikon profil saja (tanpa ikon Cari & Pesanan), sama seperti halaman admin lain
@@ -184,7 +185,10 @@ require __DIR__ . "/../includes/navbar-admin.php";
     <div class="dash__inner">
 
         <h1 class="dash__title">Dashboard Admin</h1>
-        <p class="dash-greet">Selamat datang, <b><?= e($_SESSION["username"]) ?></b></p>
+        <p class="dash-greet" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <span>Selamat datang, <b><?= e($_SESSION["username"]) ?></b></span>
+            <a class="dash-btn" href="/admin/banner.php"><svg aria-hidden="true"><use href="#ic-kelola"/></svg>Kelola Foto Beranda</a>
+        </p>
 
         <!-- 1. Ringkasan toko (4 kartu statistik) -->
         <section class="dash-stats" aria-label="Ringkasan toko">
@@ -204,7 +208,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                     ? ' data-count="' . $angka . '"' . ($k["uang"] ? ' data-prefix="Rp "' : "")
                     : "";
                 ?>
-                <div class="dash-stat" style="--i:<?= (int)$i ?>">
+                <div class="dash-stat<?= $k["uang"] ? " dash-stat--money" : "" ?>" style="--i:<?= (int)$i ?>">
                     <img class="dash-stat__icon" src="/assets/img/<?= e($k["ikon"]) ?>" alt="" width="113" height="113">
                     <div class="dash-stat__body">
                         <span class="dash-stat__label"><?= e($k["label"]) ?></span>

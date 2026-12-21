@@ -178,30 +178,44 @@ function midtrans_buat_pembayaran(PDO $pdo, int $idPesanan, float $gross, string
         } catch (PDOException $e) {
             error_log("Bayar sebagian dompet gagal: " . $e->getMessage());
             midtrans_batalkan($orderId); // tutup transaksi Snap yang sudah terlanjur dibuat
-            return [false, str_contains($e->getMessage(), "Saldo dompet tidak cukup")
-                ? "Saldo dompet tidak cukup."
-                : "Terjadi kesalahan database. Coba lagi."];
+            $errMsg = $e->getMessage();
+            if (str_contains($errMsg, "Saldo dompet tidak cukup")) {
+                return [false, "Saldo dompet tidak cukup."];
+            }
+            if (str_contains($errMsg, "Masih ada percobaan pembayaran") || str_contains($errMsg, "uq_pembayaran_menunggu_per_pesanan")) {
+                return [false, "Masih ada percobaan pembayaran yang menunggu. Lanjutkan atau batalkan percobaan sebelumnya terlebih dahulu."];
+            }
+            return [false, "Terjadi kesalahan database. Coba lagi."];
         }
 
         return [true, $data["redirect_url"]];
     }
 
     // Catat attempt pembayaran
-    $stmt = $pdo->prepare("
-        INSERT INTO pembayaran
-            (id_pesanan, order_id, metode_pembayaran, jumlah_bayar,
-             status_bayar, jenis_pembayaran, payment_url)
-        VALUES
-            (:id_pesanan, :order_id, 'Midtrans Snap', :jumlah,
-             'Menunggu', :jenis, :payment_url)
-    ");
-    $stmt->execute([
-        ":id_pesanan"  => $idPesanan,
-        ":order_id"    => $orderId,
-        ":jumlah"      => number_format($gross, 2, ".", ""),
-        ":jenis"       => $jenis,
-        ":payment_url" => $data["redirect_url"],
-    ]);
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO pembayaran
+                (id_pesanan, order_id, metode_pembayaran, jumlah_bayar,
+                 status_bayar, jenis_pembayaran, payment_url)
+            VALUES
+                (:id_pesanan, :order_id, 'Midtrans Snap', :jumlah,
+                 'Menunggu', :jenis, :payment_url)
+        ");
+        $stmt->execute([
+            ":id_pesanan"  => $idPesanan,
+            ":order_id"    => $orderId,
+            ":jumlah"      => number_format($gross, 2, ".", ""),
+            ":jenis"       => $jenis,
+            ":payment_url" => $data["redirect_url"],
+        ]);
+    } catch (PDOException $e) {
+        error_log("Catat attempt Midtrans gagal: " . $e->getMessage());
+        midtrans_batalkan($orderId);
+        if (str_contains($e->getMessage(), "uq_pembayaran_menunggu_per_pesanan")) {
+            return [false, "Masih ada percobaan pembayaran yang menunggu. Lanjutkan atau batalkan percobaan sebelumnya terlebih dahulu."];
+        }
+        return [false, "Terjadi kesalahan database. Coba lagi."];
+    }
 
     return [true, $data["redirect_url"]];
 }

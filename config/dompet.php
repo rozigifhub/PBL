@@ -97,7 +97,7 @@ function dompet_simpan_pin(PDO $pdo, int $idAkun, string $pin, string $konfirmas
 }
 
 /**
- * Verifikasi PIN. Salah berturut-turut PIN_MAKS_GAGAL kali → terkunci PIN_KUNCI_MENIT menit.
+ * Verifikasi PIN. Salah berturut-turut PIN_MAKS_GAGAL kali -> terkunci PIN_KUNCI_MENIT menit.
  * Return: [ok(bool), pesan error]
  */
 function dompet_verifikasi_pin(PDO $pdo, int $idAkun, string $pin): array
@@ -158,7 +158,6 @@ function dompet_ganti_pin(
     string $pinBaru,
     string $konfirmasi
 ): string {
-
     // Validasi format PIN baru
     if (!pin_format_valid($pinBaru)) {
         return "PIN baru harus tepat " . PIN_PANJANG . " digit angka.";
@@ -232,8 +231,8 @@ function dompet_saldo(PDO $pdo, int $idAkun): float
 
 /**
  * Bayar tagihan satu pesanan. Bila $pakaiSaldo, saldo dompet dipakai lebih dulu:
- *   - saldo >= tagihan → lunas dari dompet (tanpa Midtrans)
- *   - saldo <  tagihan → saldo ditahan, sisanya lewat Midtrans
+ *   - saldo >= tagihan -> lunas dari dompet (tanpa Midtrans)
+ *   - saldo <  tagihan -> saldo ditahan, sisanya lewat Midtrans
  * Setiap pemakaian saldo WAJIB disertai PIN dompet ($pin) yang diverifikasi di sini (sisi server).
  * Return: [ok(bool), tipe('lunas'|'midtrans'), url_midtrans | pesan error]
  */

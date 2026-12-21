@@ -1,0 +1,50 @@
+/* =========================================================
+   MODAL KONFIRMASI (pengganti window.confirm) — dipakai halaman mahasiswa & admin.
+   Markup: includes/modal-konfirmasi.php | Perilaku: assets/js/modal-konfirmasi.js
+   Warna memakai token style.css (--c-navy, --c-orange, --c-btn, --c-maroon, --c-border, --c-cream, --c-text, --c-muted);
+   ukuran memakai rem seperti halaman lain. Jenis "bahaya" (hapus/tolak/batalkan) mengganti aksen & tombol setuju jadi marun.
+   ========================================================= */
+.dlg-konf {
+  width: min(46rem, calc(100vw - 3.2rem));
+  max-width: none;                       /* menimpa batas lebar bawaan browser untuk <dialog> */
+  padding: 0; border: 0; border-radius: 1.2rem; overflow: hidden;
+  background: #fff; color: var(--c-text, #111);
+  font-family: var(--font, system-ui, sans-serif);
+  box-shadow: 0 1rem 3rem rgba(20, 38, 77, .35);
+}
+.dlg-konf::backdrop { background: rgba(20, 38, 77, .55); }   /* --c-navy transparan */
+.dlg-konf[open] { animation: dlg-konf-masuk .22s ease-out both; }
+.dlg-konf[open]::backdrop { animation: dlg-konf-latar .22s ease-out both; }
+
+.dlg-konf__kotak { padding: 2.6rem 3rem 2.6rem; border-top: .6rem solid var(--c-orange, #FF9F1C); }
+.dlg-konf--bahaya .dlg-konf__kotak { border-top-color: var(--c-maroon, #963834); }
+
+.dlg-konf__judul { margin: 0 0 1.2rem; color: var(--c-navy, #14264D); font-size: 1.8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.dlg-konf--bahaya .dlg-konf__judul { color: var(--c-maroon, #963834); }
+.dlg-konf__pesan { margin: 0 0 2.6rem; font-size: 1.5rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+
+.dlg-konf__aksi { display: flex; justify-content: flex-end; gap: 1.2rem; }
+.dlg-konf__btn { min-width: 12rem; height: 4.6rem; padding: 0 2.4rem; border-radius: .6rem; cursor: pointer;
+                 font: 700 1.4rem var(--font, system-ui, sans-serif); letter-spacing: .04em;
+                 transition: background .2s, border-color .2s, box-shadow .2s, transform .15s, filter .2s; }
+.dlg-konf__btn:active { transform: scale(.97); }
+.dlg-konf__btn:focus-visible { outline: .2rem solid var(--c-navy, #14264D); outline-offset: .2rem; }
+
+.dlg-konf__btn--batal { border: 1px solid var(--c-border, #B1B1B1); background: #fff; color: var(--c-text, #111); }
+.dlg-konf__btn--batal:hover { background: var(--c-cream, #F7EBD4); border-color: var(--c-muted, #5F5F5F); }
+
+.dlg-konf__btn--ya { border: 0; background: var(--c-btn, #FFB755); color: #000; }
+.dlg-konf__btn--ya:hover { background: #FFAA3D; box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .4); }   /* sama seperti .btn:hover di style.css */
+.dlg-konf--bahaya .dlg-konf__btn--ya { background: var(--c-maroon, #963834); color: #fff; }
+.dlg-konf--bahaya .dlg-konf__btn--ya:hover { background: var(--c-maroon, #963834); filter: brightness(.9); box-shadow: 0 .5rem 1.2rem rgba(150, 56, 52, .4); }
+
+@keyframes dlg-konf-masuk { from { opacity: 0; transform: translateY(1.2rem) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes dlg-konf-latar { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dlg-konf[open], .dlg-konf[open]::backdrop { animation: none; } }
+
+/* HP / tablet: tombol bertumpuk, tombol setuju di atas */
+@media (max-width: 900px) {
+  .dlg-konf__kotak { padding: 2.2rem 2rem; }
+  .dlg-konf__aksi { flex-direction: column-reverse; }
+  .dlg-konf__btn { width: 100%; }
+}

@@ -112,16 +112,19 @@ function url_wd(string $status, int $hal): string
 }
 
 // Opsi dropdown filter (sama polanya dengan Kelola Pesanan: tiap opsi = tautan ?status=...).
-$opsiFilter = ["Semua", "Selesai", "Ditolak"];
+$opsiFilter = ["Semua", "Diproses", "Selesai", "Ditolak"];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Withdraw Dompet - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/pesanan-tools.css?v=<?= @filemtime(__DIR__ . "/../assets/css/pesanan-tools.css") ?>">
@@ -131,7 +134,7 @@ $opsiFilter = ["Semua", "Selesai", "Ditolak"];
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/admin-withdraw.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-withdraw.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "withdraw";
 $adminNavRingkas = true;
@@ -230,7 +233,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                         <td data-label="Jumlah" class="is-num">Rp <?= number_format((float)$w["jumlah"], 0, ",", ".") ?></td>
                                         <td data-label="Status">
                                             <div class="wd-stat">
-                                                <span class="wd-status"><?= e($w["status"]) ?></span>
+                                                <span class="wd-status wd-status--<?= ["Diproses" => "wait", "Selesai" => "done", "Ditolak" => "fail"][$w["status"]] ?? "off" ?>"><?= e($w["status"]) ?></span>
                                                 <?php if ($w["diproses_pada"]): ?>
                                                     <small class="wd-sub"><?= e(substr((string)$w["diproses_pada"], 0, 16)) ?><?= $w["admin_username"] ? " · " . e($w["admin_username"]) : "" ?></small>
                                                 <?php endif; ?>
@@ -238,16 +241,16 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                         </td>
                                         <td data-label="Aksi/Catatan">
                                             <?php if ($w["status"] === "Diproses"): ?>
-                                                <!-- FORM AKSI (name input, action, onclick confirm = backend, jangan diubah) -->
+                                                <!-- FORM AKSI (name input, action, data-konfirmasi = backend, jangan diubah; modal: assets/js/modal-konfirmasi.js) -->
                                                 <form method="POST" class="wd-form">
                                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                                     <input type="hidden" name="id_withdraw" value="<?= (int)$w["id_withdraw"] ?>">
                                                     <input type="text" name="catatan" maxlength="300" class="wd-note" placeholder="Catatan / alasan tolak">
                                                     <div class="wd-form__btns">
                                                         <button type="submit" name="action" value="selesai" class="wd-btn wd-btn--ok"
-                                                                onclick="return confirm('Tandai withdraw #<?= (int)$w["id_withdraw"] ?> SELESAI? Pastikan transfer sudah dilakukan.')">Selesai</button>
+                                                                data-konfirmasi="Tandai withdraw #<?= (int)$w["id_withdraw"] ?> SELESAI? Pastikan transfer sudah dilakukan.">Selesai</button>
                                                         <button type="submit" name="action" value="tolak" class="wd-btn wd-btn--no"
-                                                                onclick="return confirm('Tolak withdraw #<?= (int)$w["id_withdraw"] ?>? Saldo dikembalikan ke dompet mahasiswa.')">Tolak</button>
+                                                                data-konfirmasi="Tolak withdraw #<?= (int)$w["id_withdraw"] ?>? Saldo dikembalikan ke dompet mahasiswa." data-konfirmasi-jenis="bahaya">Tolak</button>
                                                     </div>
                                                 </form>
                                             <?php else: ?>
@@ -282,5 +285,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

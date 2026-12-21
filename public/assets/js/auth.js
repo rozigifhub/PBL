@@ -31,6 +31,20 @@
     });
   });
 
+  // Tombol lihat/sembunyikan password (dibuat oleh field() di includes/components.php)
+  document.querySelectorAll('.toggle-pw').forEach((btn) => {
+    const input = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!input) return;
+    btn.addEventListener('click', () => {
+      const tampil = input.type === 'password';
+      const label = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+      input.type = tampil ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(tampil));
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+  });
+
   // Tombol "Back" browser: kembalikan tombol ke keadaan normal
   window.addEventListener('pageshow', () =>
     document.querySelectorAll('.btn.is-loading').forEach((b) => b.classList.remove('is-loading')));

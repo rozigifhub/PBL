@@ -285,14 +285,18 @@ $flash = take_flash();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Keranjang Belanja - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/keranjang.css?v=<?= @filemtime(__DIR__ . "/../assets/css/keranjang.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/keranjang.js?v=<?= @filemtime(__DIR__ . "/../assets/js/keranjang.js") ?>" defer></script>
 </head>
-<body class="page-keranjang">
+<body class="page-keranjang bg-mhs">
 <?php
 $mhsActive = "keranjang";
 require __DIR__ . "/../includes/navbar.php";
@@ -301,9 +305,12 @@ require __DIR__ . "/../includes/navbar.php";
 <main class="cart" data-cart data-ongkir="<?= (int)$ongkir ?>">
     <div class="cart__inner">
 
+        <!-- Pembungkus kepala halaman: di desktop tidak bergaya apa pun; di HP (keranjang.css bagian 11) jadi satu "chip" krem -->
+        <div class="cart-top">
+
         <!-- Jejak halaman -->
         <nav class="cart-crumb" aria-label="Jejak halaman">
-            <svg class="cart-crumb__home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8 1.8 11.9h3V21h5.4v-5.6h3.6V21h5.4v-9.1h3L12 2.8z"/></svg>
+            <a class="cart-crumb__homelink" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><svg class="cart-crumb__home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8 1.8 11.9h3V21h5.4v-5.6h3.6V21h5.4v-9.1h3L12 2.8z"/></svg></a>
             <a href="/mahasiswa/dashboard.php">Dashboard</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Keranjang</span>
@@ -323,6 +330,8 @@ require __DIR__ . "/../includes/navbar.php";
                 <p class="cart-head__sub">Pastikan kembali produk yang dipilih sebelum melanjutkan ke pembayaran</p>
             </div>
         </header>
+
+        </div>
 
         <?php if ($flash): ?>
             <p class="cart-flash cart-flash--<?= $flash["type"] === "sukses" ? "ok" : "err" ?>" role="status"><?= e($flash["msg"]) ?></p>
@@ -401,6 +410,9 @@ require __DIR__ . "/../includes/navbar.php";
                                     <p class="cart-item__warn" data-warn<?= $item["stok_kurang"] ? "" : " hidden" ?>><?= e($pesanStok) ?></p>
                                 </div>
 
+                                <!-- Pembungkus jumlah + subtotal: di desktop tidak bergaya (display: contents), di HP jadi satu baris yang boleh patah (keranjang.css bagian 11) -->
+                                <div class="cart-item__buy">
+
                                 <!-- Ubah jumlah: tanpa JavaScript tetap bisa lewat tombol "Perbarui" -->
                                 <form class="cart-item__qty" method="POST" action="/mahasiswa/keranjang.php" data-qty-form>
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -420,6 +432,8 @@ require __DIR__ . "/../includes/navbar.php";
                                 </form>
 
                                 <p class="cart-item__total" data-subtotal><?= rupiah($item["subtotal"]) ?></p>
+
+                                </div>
 
                                 <form class="cart-item__del" method="POST" action="/mahasiswa/keranjang.php"
                                       data-confirm="Hapus <?= e($item["nama"]) ?> dari keranjang?">
@@ -490,5 +504,8 @@ require __DIR__ . "/../includes/navbar.php";
     <div class="cart-toast" data-toast role="status" aria-live="polite"></div>
 </main>
 
+<?php require __DIR__ . "/../includes/footer.php"; ?>
+
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

@@ -24,7 +24,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $nama   = trim($_POST["nama_kategori"] ?? "");
 
         try {
-            if ($nama === "") {
+            if ($action === "delete") {
+                $id = (int)($_POST["id_kategori"] ?? 0);
+                try {
+                    $stmt = $pdo->prepare("SELECT nama_kategori FROM kategori_merchandise WHERE id_kategori = :id");
+                    $stmt->execute([":id" => $id]);
+                    $namaHapus = $stmt->fetchColumn();
+                    if ($namaHapus === false) {
+                        $error = "Kategori tidak ditemukan.";
+                    } else {
+                        $stmt = $pdo->prepare("DELETE FROM kategori_merchandise WHERE id_kategori = :id");
+                        $stmt->execute([":id" => $id]);
+                        catat_log_admin($pdo, "Hapus", "Kategori", $id, (string)$namaHapus);
+                        set_flash("sukses", "Kategori dihapus.");
+                        redirect("kategori.php");
+                    }
+                } catch (PDOException $e) {
+                    // FK RESTRICT: kategori masih dipakai produk
+                    $error = "Kategori tidak bisa dihapus karena masih dipakai produk.";
+                }
+            } elseif ($nama === "") {
                 $error = "Nama kategori wajib diisi.";
             } elseif (strlen($nama) > 100) {
                 $error = "Nama kategori maksimal 100 karakter.";
@@ -44,21 +63,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 catat_log_admin($pdo, "Ubah", "Kategori", $id, "nama: {$namaLama} → {$nama}");
                 set_flash("sukses", "Kategori diperbarui.");
                 redirect("kategori.php");
-            } elseif ($action === "delete") {
-                $id = (int)($_POST["id_kategori"] ?? 0);
-                try {
-                    $stmt = $pdo->prepare("SELECT nama_kategori FROM kategori_merchandise WHERE id_kategori = :id");
-                    $stmt->execute([":id" => $id]);
-                    $namaHapus = (string)$stmt->fetchColumn();
-                    $stmt = $pdo->prepare("DELETE FROM kategori_merchandise WHERE id_kategori = :id");
-                    $stmt->execute([":id" => $id]);
-                    catat_log_admin($pdo, "Hapus", "Kategori", $id, $namaHapus);
-                    set_flash("sukses", "Kategori dihapus.");
-                    redirect("kategori.php");
-                } catch (PDOException $e) {
-                    // FK RESTRICT: kategori masih dipakai produk
-                    $error = "Kategori tidak bisa dihapus karena masih dipakai produk.";
-                }
             }
         } catch (PDOException $e) {
             error_log("CRUD kategori gagal: " . $e->getMessage());
@@ -114,15 +118,18 @@ $idEdit = $editRow ? (int)$editRow["id_kategori"] : 0;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Kelola Kategori - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
+    <link rel="stylesheet" href="/assets/css/modal-konfirmasi.css?v=<?= @filemtime(__DIR__ . "/../assets/css/modal-konfirmasi.css") ?>">
+    <script src="/assets/js/modal-konfirmasi.js?v=<?= @filemtime(__DIR__ . "/../assets/js/modal-konfirmasi.js") ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-dashboard.css") ?>">
     <link rel="stylesheet" href="/assets/css/admin-kategori.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-kategori.css") ?>">
     <script src="/assets/js/admin-kategori.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-kategori.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "kategori";
 $adminNavRingkas = true;   // desain Kelola Kategori: 4 menu + ikon akun saja
@@ -218,7 +225,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                 <?php
                                 $idK     = (int)$k["id_kategori"];
                                 $namaK   = (string)$k["nama_kategori"];
-                                $konfirm = json_encode("Hapus kategori \"{$namaK}\"?", JSON_UNESCAPED_UNICODE);
+                                $konfirm = "Hapus kategori \"{$namaK}\"?";
                                 ?>
                                 <tr style="--i:<?= (int)$i ?>"<?= $idK === $idEdit ? ' class="is-editing"' : "" ?>>
                                     <td data-label="ID" class="is-num"><?= $idK ?></td>
@@ -230,7 +237,7 @@ require __DIR__ . "/../includes/navbar-admin.php";
                                                 <?= svg_ikon_edit() ?><span>Edit</span>
                                             </a>
 
-                                            <form class="kt-del" method="POST" onsubmit="return confirm(<?= e($konfirm) ?>)">
+                                            <form class="kt-del" method="POST" data-konfirmasi="<?= e($konfirm) ?>" data-konfirmasi-jenis="bahaya">
                                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id_kategori" value="<?= $idK ?>">
@@ -252,5 +259,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/modal-konfirmasi.php"; ?>
 </body>
 </html>

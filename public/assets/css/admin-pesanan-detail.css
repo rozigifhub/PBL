@@ -224,55 +224,168 @@ input[type="datetime-local"].pd-field.is-empty { color: var(--pd-placeholder); }
 }
 
 /* ---------- 9. RESPONSIF ---------- */
+.pd-back { display: none; }   /* hanya tampil di HP (lihat bawah) */
+
+/* Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan pesanan-detail.css bagian 11, halaman mahasiswa):
+   - Breadcrumb 3 tingkat diganti satu tautan "Kembali ke Kelola Pesanan"; kepala halaman jadi chip krem.
+   - Semua kartu jadi satu kolom. Daftar Informasi/Pembeli: label di kiri, isi rata kanan, tiap baris >= 44px.
+   - Item Pesanan: tiap produk satu kartu kecil (foto + nama, lalu harga x jumlah ... subtotal).
+   - Riwayat Pembayaran: tiap pembayaran satu kartu (jenis + status, metode, waktu, jumlah, order ID).
+   - Form: kolom selebar layar, tinggi 46px, font >= 16px (iOS tidak memperbesar halaman), tombol selebar layar. */
 @media (max-width: 1100px) {
   .pd-head { padding-left: 0; }
   .pd-crumb { margin-left: 0; }
 }
 
 @media (max-width: 900px) {
-  .pd { width: calc(100% - 2rem); padding: 2.4rem 0 4rem; }
-  .pd-crumb { font-size: 1.4rem; margin-bottom: 1.6rem; }
-  .pd-title { gap: 1.6rem; }
-  .pd-title__icon { width: 6rem; height: 6rem; }
-  .pd-title__icon img { width: 3.6rem; height: 3.6rem; }
-  .pd-title h1 { font-size: 2.6rem; }
-  .pd-title p { font-size: 1.25rem; }
+  .pd { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
+  .pd .alert { margin: 0 0 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
 
-  .pd-grid { gap: 2rem; }
-  .pd-grid--info, .pd-grid--forms { grid-template-columns: minmax(0, 1fr); }
-  .pd-grid--forms { margin-top: 2rem; }
-  .pd-card--item, .pd-card--bayar { margin-top: 2rem; }
-  .pd-card, .pd-card--item, .pd-card--bayar, .pd-card--form { padding: 1.8rem 1.6rem 2.2rem; }
-  .pd-card__title { padding-left: 0; font-size: 2rem; gap: 1.4rem; }
-  .pd-list__row { grid-template-columns: 11.6rem 1.2rem minmax(0, 1fr); font-size: 1.5rem; }
+  /* Kepala halaman: chip krem. Tautan kembali menggantikan breadcrumb. */
+  .pd-head { margin: 0 0 1.6rem; padding: .4rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .pd-crumb { display: none; }
+  .pd-back { display: flex; align-items: center; gap: .7rem; min-height: 4.4rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); color: var(--d-title);
+             font-size: 1.15rem; font-weight: 700; text-decoration: none; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+  .pd-back svg { flex: none; width: 1.7rem; height: 1.7rem; }
+  .pd-back:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: -.25rem; border-radius: .8rem; }
+  .pd-title { gap: 1.2rem; }
+  .pd-title > div { min-width: 0; padding-top: 0; }
+  .pd-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .pd-title__icon img { width: 2.8rem; height: 2.8rem; }
+  .pd-title h1 { font-size: 2rem; }
+  .pd-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; }
 
-  /* Judul kolom disembunyikan secara visual (tetap terbaca pembaca layar); tiap baris jadi kartu kecil berlabel */
-  .pd-table__head { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .pd-card--item .pd-table__head > :first-child { padding-left: 0; }
+  /* Grid -> satu kolom; jarak antar kartu seragam */
+  .pd-grid { gap: 1.6rem; }
+  .pd-grid--info,
+  .pd-grid--forms { grid-template-columns: minmax(0, 1fr); }
+  .pd-grid--forms { margin-top: 1.6rem; }
+  .pd-card--item,
+  .pd-card--bayar { margin-top: 1.6rem; }
+  .pd > .pd-card + .pd-card { margin-top: 1.6rem; }   /* kartu Refund (tanpa kelas khusus) */
 
-  .pd-row, .pd-row--item, .pd-row--bayar { display: block; min-height: 0; margin: 1rem 0 0; padding: 1.2rem 1.2rem; border-radius: 1.2rem; background: rgba(255, 235, 188, .45); text-align: right; font-size: 1.5rem; }
-  .pd-row:hover { transform: none; background: rgba(255, 235, 188, .65); }
-  .pd-row > [data-label] { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: .5rem 0; text-align: right; }
-  .pd-row > [data-label]::before { content: attr(data-label); flex: none; color: var(--d-muted); font-size: 1.25rem; font-weight: 700; text-align: left; }
-  .pd-row > .pd-prod { padding: 0 0 .8rem; margin-bottom: .6rem; border-bottom: .125rem solid var(--d-line); gap: 1.4rem; }
-  .pd-row--bayar > :first-child { text-align: right; }
-  .pd-cols--bayar { padding: 0; }
-  .pd-card--bayar .pd-table__head { padding: 0; }
-  .pd-empty { padding: 1.2rem; }
+  .pd-card,
+  .pd-card--item,
+  .pd-card--bayar,
+  .pd-card--form { padding: 1.2rem 1.6rem 1.8rem; border-radius: 1.4rem; }
+  .pd-card--item,
+  .pd-card--bayar { padding: 1.2rem 1.2rem 1.4rem; }
+  .pd-grid--info .pd-card { padding-bottom: .8rem; }
 
-  .pd-total { justify-content: space-between; padding: 0 1.4rem; min-height: 5rem; margin-top: 1rem; }
-  .pd-total__label { padding-right: 0; }
+  /* Judul kartu + ikonnya */
+  .pd-card__title { gap: 1.1rem; padding-left: 0; font-size: 1.8rem; }
+  .pd-card__head .pd-card__title { gap: 1.1rem; }
+  .pd-card__title .pd-ic--info,
+  .pd-card__title .pd-ic--pembeli,
+  .pd-card__title .pd-ic--item { height: 2.8rem; }
+  .pd-card__title .pd-ic--bayar { width: 3.2rem; }
+  .pd-card__title .pd-ic--status { width: 3.4rem; }
+  .pd-card__title .pd-ic--kirim { width: 2.8rem; }
+  .pd-card--item .pd-card__title,
+  .pd-card--bayar .pd-card__title { margin-bottom: 1rem; padding-left: .4rem; }
+  .pd-card--form .pd-card__title { margin-bottom: 1rem; }
+
+  /* Daftar Informasi & Pembeli: baris >= 44px, label kiri / isi rata kanan, tanpa titik dua */
+  .pd-grid--info .pd-card:first-child .pd-list { padding-bottom: 0; }
+  .pd-list__row { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.4rem; min-height: 4.8rem; padding: .6rem 0; border-bottom: 1px solid var(--d-line); font-size: 1.5rem; }
+  .pd-list__row:last-child { border-bottom: 0; }
+  .pd-list dt { color: var(--d-muted); font-size: 1.35rem; }
+  .pd-list dt::after { content: none; }
+  .pd-list dd { grid-column: 2; text-align: right; }
+  .pd-grid--info .pd-card:first-child .pd-list__row:last-child dd { font-size: 1.7rem; font-weight: 700; }   /* Total */
+
+  /* Badge: font lebih kecil, boleh turun baris ("Menunggu Pembayaran" di kolom sempit) */
+  .pd-badge { gap: .6rem; padding: .4rem 1.1rem .4rem .9rem; font-size: 1.3rem; text-align: left; white-space: normal; }
+  .pd-badge svg { width: 1.6rem; height: 1.6rem; }
+
+  /* ----- Tabel (grid) -> kartu. Judul kolom disembunyikan secara visual (tetap terbaca pembaca layar) ----- */
+  .pd-table__head,
+  .pd-card--item .pd-table__head,
+  .pd-card--bayar .pd-table__head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); min-height: 0; margin: -1px; }
+  .pd-row:hover { transform: none; }
+
+  /* Item: [foto] nama produk
+           - - - - - - - - - - - - - - - -
+           Rp. 185.000  x 2 ............. Rp. 370.000 */
+  .pd-row--item { display: flex; flex-wrap: wrap; align-items: baseline; min-height: 0; margin: 0 0 1.1rem; padding: 1.2rem; border: 1px solid var(--d-chip); border-radius: 1.2rem;
+                  background: rgba(255, 255, 255, .7); font-size: 1.4rem; text-align: left; }
+  .pd-row--item .pd-prod { flex: 0 0 100%; align-items: flex-start; gap: 1.2rem; margin-bottom: 1rem; padding: 0 0 1.1rem; border-bottom: 1px dashed var(--d-line); }
+  .pd-prod__img { width: 6.4rem; height: 7.2rem; border-radius: 1rem; }
+  .pd-prod__name { padding-top: .2rem; font-size: 1.45rem; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+  .pd-row--item [data-label="Harga Satuan"] { color: #D95F00; font-size: 1.4rem; font-weight: 700; }
+  .pd-row--item [data-label="Jumlah"] { margin-left: .8rem; color: var(--d-muted); font-size: 1.35rem; font-weight: 700; }
+  .pd-row--item [data-label="Jumlah"]::before { content: "\00d7\00a0"; }
+  .pd-row--item [data-label="Subtotal"] { margin-left: auto; padding-left: 1rem; font-size: 1.7rem; font-weight: 700; text-align: right; }
+
+  /* Total: label di kiri, nominal di kanan */
+  .pd-total { justify-content: space-between; gap: 1.2rem; min-height: 5.2rem; padding: 0 1.6rem; }
+  .pd-total__label { padding-right: 0; font-size: 1.3rem; }
   .pd-total__sep { display: none; }
-  .pd-total__value { padding: 0; font-weight: 700; }
+  .pd-total__value { padding-left: 0; font-size: 1.9rem; font-weight: 700; }
 
+  /* Pembayaran: Jenis ......... [status]
+                 Metode
+                 Waktu
+                 - - - - - - - - - - - -
+                 Rp 300.000
+                 Order ID: JTI-... */
+  .pd-row--bayar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; min-height: 0; margin: 1rem 0 0; padding: 1.2rem;
+                   border: 1px solid var(--d-chip); border-radius: 1.2rem; background: rgba(255, 255, 255, .7); font-size: 1.4rem; text-align: left; }
+  .pd-row--bayar > [data-label] { text-align: left; }
+  .pd-row--bayar [data-label="Jenis"] { grid-row: 1; grid-column: 1; font-size: 1.6rem; font-weight: 700; }
+  .pd-row--bayar [data-label="Status"] { grid-row: 1; grid-column: 2; justify-self: end; }
+  .pd-row--bayar [data-label="Metode"] { grid-row: 2; grid-column: 1 / -1; color: var(--d-muted); font-size: 1.3rem; }
+  .pd-row--bayar [data-label="Waktu"] { grid-row: 3; grid-column: 1 / -1; color: var(--d-muted); font-size: 1.2rem; }
+  .pd-row--bayar [data-label="Jumlah"] { grid-row: 4; grid-column: 1 / -1; margin-top: .5rem; padding-top: 1rem; border-top: 1px dashed var(--d-line); font-size: 1.7rem; font-weight: 700; }
+  .pd-row--bayar [data-label="Order ID"] { grid-row: 5; grid-column: 1 / -1; color: var(--d-muted); font-size: 1.15rem; line-height: 1.35; }
+  .pd-row--bayar [data-label="Order ID"]::before { content: "Order ID: "; font-weight: 700; }
+  .pd-empty { margin: 1rem 0 .2rem; padding: 1.4rem 1.2rem; font-size: 1.4rem; }
+
+  /* Kartu Refund: teks dasar halaman = 1rem (12px), terlalu kecil di HP */
+  .pd > .pd-card > p:not(.pd-empty) { margin: .8rem 0 0; font-size: 1.4rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .pd > .pd-card > p:not(.pd-empty) small { color: var(--d-muted); font-size: 1.2rem; }
+
+  /* Form: Ubah Status */
+  .pd-label { font-size: 1.35rem; }
+  .pd-inline + .pd-label { margin-top: 1.4rem; }
+  .pd-field { height: 4.6rem; padding: 0 1.4rem; border-radius: 1.1rem; background: #fff; font-size: 1.5rem; }   /* >= 16px: iOS tidak memperbesar halaman */
+  select.pd-field { padding-right: 4.2rem; background-position: right 1.4rem center; background-size: 1.8rem; }
+  .pd-btn { height: 4.8rem; padding: 0 1.6rem; border-radius: 1.2rem; font-size: 1.5rem; font-weight: 700; }
+  .pd-btn img { width: 2rem; }
   .pd-inline { flex-direction: column; align-items: stretch; gap: 1.2rem; }
+  .pd-inline__field { flex: none; }
+  .pd-note { font-size: 1.25rem; }
+  .pd-final { font-size: 1.4rem; }
   .pd-ship { grid-template-columns: minmax(0, 1fr); }
-  .pd-ship__resi { flex-direction: column; align-items: stretch; }
-  .pd-field, .pd-btn { height: 4rem; }
-  .pd-field { font-size: 1.6rem; }
-  .pd-btn { font-size: 1.6rem; }
 }
 
 @media (max-width: 560px) {
-  .pd-title h1 { font-size: 2.2rem; }
+  .pd-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .pd-head { padding: .3rem 1.2rem 1.2rem; }
+  .pd-card, .pd-card--form { padding: 1.1rem 1.4rem 1.6rem; }
+  .pd-card--item, .pd-card--bayar { padding: 1.1rem 1rem 1.2rem; }
+}
+
+@media (max-width: 374px) {
+  .pd-row--bayar .pd-badge { max-width: 11rem; }   /* "Menunggu Pembayaran" boleh 2 baris agar nama jenis pembayaran tidak terpotong */
+  /* Layar sempit: label di atas isinya (tidak berebut lebar dengan nilai panjang seperti email) */
+  .pd-list__row { grid-template-columns: minmax(0, 1fr); row-gap: .2rem; padding: .8rem 0; }
+  .pd-list dd { grid-column: 1; text-align: left; }
+}
+
+@media (max-width: 340px) {
+  .pd-title__icon { width: 4.2rem; height: 4.2rem; }
+  .pd-prod__img { width: 5.4rem; height: 6.2rem; }
+  .pd-card__title { font-size: 1.65rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat dimatikan (warna & bayangan asli dikembalikan) */
+@media (hover: none) {
+  .pd-btn:hover { background: var(--pd-orange); transform: none; box-shadow: 0 .2rem .5rem rgba(255, 159, 28, .35); }
+  .pd-btn:active { background: var(--pd-orange-dk); transform: scale(.98); }
+  .pd-field:hover { border-color: var(--pd-field-line); }
+  .pd-back:active { color: var(--d-orange); }
 }

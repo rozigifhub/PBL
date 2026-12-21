@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             // Kunci baris pesanan
             $stmt = $pdo->prepare("
-                SELECT id_pesanan, status_pesanan
+                SELECT id_pesanan, status_pesanan, tipe_pesanan, tanggal_ambil, total_harga
                 FROM pesanan
                 WHERE id_pesanan = :id
                 FOR UPDATE
@@ -76,8 +76,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($action === "status") {
                     $statusBaru = $_POST["status_baru"] ?? "";
 
+                    // Cek syarat khusus sebelum ke Siap Diambil:
+                    // 1) Pembayaran harus sudah lunas 100%
+                    // 2) Khusus Pre Order: tidak boleh sebelum hari pengambilan (tanggal_ambil)
+                    $blokirSiapDiambil = "";
+                    if ($statusBaru === "Siap Diambil") {
+                        $stmtBayar = $pdo->prepare("
+                            SELECT COALESCE(SUM(jumlah_bayar), 0)
+                            FROM pembayaran
+                            WHERE id_pesanan = :id AND status_bayar = 'Berhasil'
+                        ");
+                        $stmtBayar->execute([":id" => $id]);
+                        $sudahBayar = (float)$stmtBayar->fetchColumn();
+                        $totalHarga = (float)$pesananKini["total_harga"];
+
+                        if ($sudahBayar < $totalHarga) {
+                            $blokirSiapDiambil = "Pesanan belum lunas (terbayar Rp "
+                                . number_format($sudahBayar, 0, ",", ".")
+                                . " dari Rp " . number_format($totalHarga, 0, ",", ".")
+                                . "). Pembeli harus melunasi dulu sebelum status diubah ke Siap Diambil.";
+                        } elseif (
+                            ($pesananKini["tipe_pesanan"] ?? "") === "Pre Order"
+                            && !empty($pesananKini["tanggal_ambil"])
+                            && (string)$pesananKini["tanggal_ambil"] > date("Y-m-d")
+                        ) {
+                            $blokirSiapDiambil = "Pesanan Pre Order belum bisa diubah ke Siap Diambil sebelum hari pengambilan ("
+                                . date("d-m-Y", strtotime((string)$pesananKini["tanggal_ambil"])) . ").";
+                        }
+                    }
+
                     if (!in_array($statusBaru, transisi_diizinkan($statusKini), true)) {
                         $error = "Perubahan {$statusKini} → {$statusBaru} tidak diizinkan.";
+                    } elseif ($blokirSiapDiambil !== "") {
+                        $error = $blokirSiapDiambil;
                     } elseif ($statusBaru === "Dibatalkan") {
                         // Pembatalan lewat function database:
                         // stok dikembalikan + status jadi 'Dibatalkan'
@@ -298,6 +329,7 @@ if (!function_exists("foto_thumb_url")) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Pesanan #<?= (int)$pesanan["id_pesanan"] ?> - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
@@ -306,7 +338,7 @@ if (!function_exists("foto_thumb_url")) {
     <link rel="stylesheet" href="/assets/css/admin-pesanan-detail.css?v=<?= @filemtime(__DIR__ . "/../assets/css/admin-pesanan-detail.css") ?>">
     <script src="/assets/js/admin-pesanan-detail.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-pesanan-detail.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "pesanan";
 $adminNavRingkas = true;   // desain Kelola Pesanan / Detail Pesanan: 4 menu + ikon akun saja
@@ -349,6 +381,11 @@ require __DIR__ . "/../includes/navbar-admin.php";
 
         <!-- ================= KEPALA HALAMAN: breadcrumb + ikon + judul ================= -->
         <header class="pd-head">
+            <!-- Khusus HP (di desktop disembunyikan): satu tautan kembali menggantikan breadcrumb 3 tingkat yang terlalu panjang untuk layar sempit -->
+            <a class="pd-back" href="/admin/pesanan.php">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                <span>Kembali ke Kelola Pesanan</span>
+            </a>
             <nav class="pd-crumb" aria-label="Breadcrumb">
                 <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
                 <span>
@@ -540,6 +577,34 @@ require __DIR__ . "/../includes/navbar-admin.php";
                     Ubah Status Pesanan
                 </h2>
 
+                <?php
+                $totalTerbayar = 0.0;
+                foreach ($pembayaran as $pb) {
+                    if (($pb["status_bayar"] ?? "") === "Berhasil") {
+                        $totalTerbayar += (float)$pb["jumlah_bayar"];
+                    }
+                }
+                $belumLunas = $totalTerbayar < (float)$pesanan["total_harga"];
+                $poBelumWaktunya = ($pesanan["tipe_pesanan"] ?? "") === "Pre Order"
+                    && !empty($pesanan["tanggal_ambil"])
+                    && (string)$pesanan["tanggal_ambil"] > date("Y-m-d");
+
+                $alasanTahan = [];
+                if ($pesanan["status_pesanan"] === "Diproses") {
+                    if ($belumLunas) {
+                        $alasanTahan[] = "Pembeli belum melunasi pembayaran (terbayar "
+                            . format_rupiah($totalTerbayar) . " dari " . format_rupiah((float)$pesanan["total_harga"]) . ").";
+                    }
+                    if ($poBelumWaktunya) {
+                        $alasanTahan[] = "Pesanan Pre Order baru bisa diubah ke Siap Diambil mulai hari pengambilan ("
+                            . date("d-m-Y", strtotime((string)$pesanan["tanggal_ambil"])) . ").";
+                    }
+                    if ($alasanTahan) {
+                        $transisi = array_values(array_diff($transisi, ["Siap Diambil"]));
+                    }
+                }
+                ?>
+
                 <?php if ($transisi): ?>
                     <!-- FORM UBAH STATUS: method, csrf_token, action, dan name="status_baru" sama dengan kode backend asli -->
                     <form method="POST" class="pd-form">
@@ -569,6 +634,8 @@ require __DIR__ . "/../includes/navbar-admin.php";
                         <?php endif; ?>
                     </form>
                     <p class="pd-note">Transisi sah dari <b><?= e($pesanan["status_pesanan"]) ?></b>: <?= e(implode(", ", $transisi) ?: "tidak ada") ?>.</p>
+                <?php elseif ($alasanTahan): ?>
+                    <p class="pd-note"><b>Belum bisa diubah ke Siap Diambil:</b> <?= e(implode(" ", $alasanTahan)) ?></p>
                 <?php else: ?>
                     <p class="pd-final"><i>Status <b><?= e($pesanan["status_pesanan"]) ?></b> adalah status akhir — tidak ada perubahan lagi.</i></p>
                 <?php endif; ?>

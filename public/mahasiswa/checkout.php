@@ -14,10 +14,17 @@
  *      id_admin NULL sampai admin ditugaskan).
  *   7. COMMIT — jika ada satu saja kegagalan, ROLLBACK semuanya.
  *
+ * PIN DOMPET: bila "Gunakan saldo dompet" dicentang, PIN (name="pin") wajib dan diverifikasi di server
+ *   SEBELUM pesanan dibuat (agar PIN salah tidak meninggalkan pesanan menggantung); dompet_bayar_pesanan()
+ *   memverifikasi sekali lagi saat saldo dipotong. Belum punya PIN → opsi saldo diganti tautan "Buat PIN".
+ *
  * TAMPILAN: assets/css/checkout.css. Logika PHP/backend TIDAK diubah; satu-satunya tambahan:
  *   (1) kolom m.foto pada query ringkasan + kunci "foto" di $items (foto produk di kartu Ringkasan Pesanan),
  *   (2) require gambar.php + fungsi foto_url()/foto_thumb_url() (sama seperti keranjang.php & pesanan.php),
  *   (3) atribut "selected" pada opsi alamat default bila textarea sedang berisi alamat default.
+ * TAMPILAN HP (assets/css/checkout.css bagian 10) hanya menambah pembungkus/elemen tampilan: <div class="co-top"> (chip kepala halaman),
+ *   <div class="co-prod"> (foto + nama produk), <div class="co-actions__total"> (nominal di bilah bawah), dan <form> kini membungkus
+ *   mulai Ringkasan Pesanan (name/value input tidak berubah) supaya bilah bawah bisa menempel di dasar layar.
  */
 
 require_once __DIR__ . "/../../config/functions.php";
@@ -37,6 +44,7 @@ if (empty($keranjang)) {
 }
 
 $saldoDompet = dompet_saldo($pdo, (int)$_SESSION["id_akun"]);
+$punyaPin    = dompet_punya_pin($pdo, (int)$_SESSION["id_akun"]);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -47,7 +55,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $jenisPembayaran = ($_POST["jenis_pembayaran"] ?? "full") === "dp" ? "dp" : "full";
         $persenDp        = $jenisPembayaran === "dp" ? 50 : 0;
 
-        {
+        // Pakai saldo dompet → PIN wajib benar sebelum pesanan dibuat
+        $pinPesan = "";
+        if (!empty($_POST["pakai_saldo"]) && $saldoDompet > 0) {
+            try {
+                [$pinOk, $pinPesan] = dompet_verifikasi_pin($pdo, (int)$_SESSION["id_akun"], (string)($_POST["pin"] ?? ""));
+                if ($pinOk) {
+                    $pinPesan = "";
+                }
+            } catch (PDOException $e) {
+                error_log("Verifikasi PIN checkout gagal: " . $e->getMessage());
+                $pinPesan = "Terjadi kesalahan database. Coba lagi.";
+            }
+        }
+
+        if ($pinPesan !== "") {
+            $error = $pinPesan;
+        } else {
             try {
                 $pdo->beginTransaction();
 
@@ -196,8 +220,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $idPesanan,
                     $jumlahDibayar,
                     $jenisPembayaran === "dp" ? "DP" : "Full Payment",
-                    !empty($_POST["pakai_saldo"])
+                    !empty($_POST["pakai_saldo"]),
+                    (string)($_POST["pin"] ?? "")
                 );
+
+                // PIN sudah diverifikasi sebelum pesanan dibuat; bila tetap ditolak di sini, pesanan tetap ada dan bisa dibayar ulang
+
 
                 if ($okBayar && $tipeBayar === "lunas") {
                     refresh_mv_rekap($pdo);
@@ -292,12 +320,14 @@ if (!function_exists("foto_thumb_url")) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Checkout - Merchandise Kampus</title>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/checkout.css?v=<?= @filemtime(__DIR__ . "/../assets/css/checkout.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "";
 require __DIR__ . "/../includes/navbar.php";
@@ -305,6 +335,9 @@ require __DIR__ . "/../includes/navbar.php";
 
 <main class="co">
 <div class="co__inner">
+
+    <!-- Pembungkus kepala halaman: di desktop tidak bergaya apa pun; di HP (checkout.css bagian 10) jadi satu "chip" krem -->
+    <div class="co-top">
 
     <!-- ===== NAVIGASI ATAS: ikon home + tombol "Kembali ke Keranjang" (ikon arrow-left) ===== -->
     <nav class="co-crumb" aria-label="Navigasi halaman">
@@ -324,6 +357,8 @@ require __DIR__ . "/../includes/navbar.php";
         </div>
     </header>
 
+    </div>
+
     <!-- PHP: PESAN ERROR DARI BACKEND ($error) — kondisi if asli dipertahankan -->
     <?php if ($error !== ""): ?>
         <p class="alert alert--error" role="alert"><b><?= e($error) ?></b></p>
@@ -336,6 +371,11 @@ require __DIR__ . "/../includes/navbar.php";
             <p><a href="/mahasiswa/katalog.php"><b>Lihat Katalog &rarr;</b></a></p>
         </section>
     <?php else: ?>
+
+        <!-- FORM ASLI: method POST, csrf_token, name jenis_pembayaran / pakai_saldo TIDAK diubah.
+             Pembuka <form> dipindah ke atas Ringkasan Pesanan (hanya untuk tampilan HP: bilah bawah sticky butuh induk yang mencakup Ringkasan) -->
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
         <!-- ===== CARD 1: RINGKASAN PESANAN (tabel diganti grid; kolom header & baris memakai .co-grid yang sama) ===== -->
         <section class="co-card" aria-labelledby="co-t-ringkasan">
@@ -354,6 +394,7 @@ require __DIR__ . "/../includes/navbar.php";
                     <?php foreach ($items as $item): ?>
                         <?php $fotoItem = foto_thumb_url($item["foto"]); ?>
                         <div class="co-row co-grid" role="row">
+                            <div class="co-prod">
                             <div class="co-cell co-cell--photo" role="cell">
                                 <?php if ($fotoItem !== ""): ?>
                                     <img src="<?= e($fotoItem) ?>" alt="<?= e($item["nama"]) ?>" loading="lazy">
@@ -366,6 +407,7 @@ require __DIR__ . "/../includes/navbar.php";
                                 <?= e($item["nama"]) ?>
                                 <small class="co-cat"><?= e($item["kategori"]) ?></small>
                             </div>
+                            </div><!-- /.co-prod -->
                             <div class="co-cell co-cell--price" role="cell" data-label="Harga Satuan">Rp. <?= number_format($item["harga"], 0, ",", ".") ?></div>
                             <div class="co-cell co-cell--qty" role="cell" data-label="Jumlah"><?= $item["jumlah"] ?></div>
                             <div class="co-cell co-cell--sub" role="cell" data-label="Subtotal">Rp. <?= number_format($item["subtotal"], 0, ",", ".") ?></div>
@@ -381,10 +423,6 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
             </div>
         </section>
-
-        <!-- FORM ASLI: method POST, csrf_token, name jenis_pembayaran / pakai_saldo / alamat TIDAK diubah -->
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
             <!-- ===== CARD 2: METODE PEMBAYARAN (radio & checkbox kustom; input asli disembunyikan, bukan dihapus) ===== -->
             <section class="co-card co-card--bayar" aria-labelledby="co-t-bayar">
@@ -413,7 +451,12 @@ require __DIR__ . "/../includes/navbar.php";
                     </div>
 
                     <!-- PHP: GUNAKAN SALDO DOMPET — hanya tampil jika $saldoDompet > 0 (logika asli dipertahankan; baris didesain sama dengan opsi di atas) -->
-                    <?php if ($saldoDompet > 0): ?>
+                    <?php if ($saldoDompet > 0 && !$punyaPin): ?>
+                        <!-- Saldo ada tetapi PIN belum dibuat: opsi saldo ditutup sampai PIN dibuat -->
+                        <div class="co-opt co-opt--check">
+                            <p class="co-pin__need">Anda punya saldo dompet Rp. <?= number_format($saldoDompet, 0, ",", ".") ?>. <a href="/mahasiswa/dompet.php"><b>Buat PIN dompet</b></a> dulu untuk memakai saldo.</p>
+                        </div>
+                    <?php elseif ($saldoDompet > 0): ?>
                         <div class="co-opt co-opt--check">
                             <input class="co-opt__input" type="checkbox" id="pay-saldo" name="pakai_saldo" value="1" checked>
                             <label class="co-opt__row" for="pay-saldo">
@@ -424,6 +467,20 @@ require __DIR__ . "/../includes/navbar.php";
                                 </span>
                             </label>
                         </div>
+
+                        <!-- PIN DOMPET (name="pin"): tampil & wajib hanya saat "Gunakan saldo dompet" dicentang -->
+                        <div class="co-pin" id="co-pin-wrap">
+                            <label class="co-pin__label" for="co-pin">PIN dompet (<?= PIN_PANJANG ?> digit)</label>
+                            <input class="co-pin__input" type="password" id="co-pin" name="pin" inputmode="numeric"
+                                   pattern="[0-9]{<?= PIN_PANJANG ?>}" maxlength="<?= PIN_PANJANG ?>" autocomplete="off" placeholder="••••••" required>
+                        </div>
+                        <script>
+                        (function () {
+                            var cb = document.getElementById("pay-saldo"), wrap = document.getElementById("co-pin-wrap"), pin = document.getElementById("co-pin");
+                            function sync() { wrap.hidden = !cb.checked; pin.disabled = !cb.checked; pin.required = cb.checked; }
+                            cb.addEventListener("change", sync); sync();
+                        })();
+                        </script>
                     <?php endif; ?>
                 </div>
             </section>
@@ -442,6 +499,12 @@ require __DIR__ . "/../includes/navbar.php";
 
             <!-- ===== TOMBOL BUAT PESANAN (kanan bawah; type="submit" form asli) ===== -->
             <div class="co-actions">
+                <!-- Hanya tampil di HP (bilah bawah): nominal yang dibayar sekarang, ikut pilihan metode lewat CSS :has() -->
+                <div class="co-actions__total">
+                    <span class="co-actions__label">Bayar sekarang</span>
+                    <b class="co-actions__now co-actions__now--full">Rp. <?= number_format($total, 0, ",", ".") ?></b>
+                    <b class="co-actions__now co-actions__now--dp">Rp. <?= number_format($total / 2, 0, ",", ".") ?></b>
+                </div>
                 <button type="submit" class="co-submit">
                     <img src="/assets/img/checkout-ic-truck.png" alt="">
                     <span>Buat Pesanan</span>
@@ -456,6 +519,8 @@ require __DIR__ . "/../includes/navbar.php";
 
 </div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

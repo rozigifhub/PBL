@@ -1,7 +1,7 @@
 /**
  * Kelola Produk Merchandise admin (admin/merchandise.php) — interaksi kecil, tanpa mengubah data.
  * Semua fitur bersifat tambahan: tanpa JS, form tambah/ubah, upload foto, tombol Edit, dan tombol Hapus
- * (beserta konfirmasi di atribut onsubmit) tetap berfungsi seperti dari tim backend.
+ * (beserta konfirmasi data-konfirmasi -> modal-konfirmasi.js) tetap berfungsi seperti dari tim backend.
  *
  * 1. Kotak Deskripsi Produk membesar ke bawah otomatis mengikuti panjang teks (tanpa handle resize).
  * 2. Upload foto: nama file + pratinjau muncul di dalam kotak, animasi saat file berhasil dipilih,

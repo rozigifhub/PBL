@@ -1,0 +1,313 @@
+/* =========================================================
+   KELOLA ADMIN (admin/akun-admin.php)  — khusus Super Admin
+   Dimuat SETELAH style.css, dashboard.css, dan admin-dashboard.css:
+     - style.css            -> token dasar, .alert, animasi "rise"
+     - dashboard.css        -> token .dash (--d-*), .dash-empty
+     - admin-dashboard.css  -> gaya navbar admin
+   Semua class berawalan "ak-" (ak = akun admin) supaya tidak bentrok dengan halaman lain.
+   Halaman ini dulu meminjam admin-kategori.css (kt-*); sekarang berdiri sendiri, jadi mengubah file ini
+   tidak memengaruhi Kelola Kategori maupun Foto Beranda.
+   Satuan rem (1rem = 16px di layar 1920), seperti file CSS admin lain.
+   ========================================================= */
+
+/* ---------- 1. TOKEN ---------- */
+.dash-akun {
+  --ak-btn-text: var(--d-navy);   /* teks tombol oranye: navy agar kontras cukup */
+  --ak-hapus:    #A85400;         /* teks tombol Hapus: oranye tua supaya terbaca di atas krem */
+  --ak-danger:   #8F1F1B;         /* Hapus saat disentuh kursor (marun yang sama dengan badge "Dikirim") */
+  --ak-danger-bg: #FBE3DD;
+  --ak-ok:       #1B5E20;
+  --ak-line:     rgba(42, 69, 128, .28);   /* garis pemisah baris tabel */
+  --ak-edge:     #8C93A8;         /* garis tepi kolom isian */
+  --ak-ease:     cubic-bezier(.2, .7, .2, 1);
+  --ak-spring:   cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.ak { width: min(96.4rem, 100% - 4rem); margin: 0 auto; padding: 5.1rem 0 7rem; }
+
+/* Teks untuk pembaca layar saja */
+.ak-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 2. KEPALA HALAMAN ---------- */
+.ak-head { padding-left: 2.2rem; animation: rise .6s var(--ak-ease) both; }
+
+.ak-crumb { display: flex; align-items: center; gap: 1rem; margin: 0 0 2.3rem 1.3rem; color: var(--d-title); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; }
+.ak-crumb__home { display: block; flex: none; }
+.ak-crumb__home img { display: block; width: 2.1rem; height: 2.1rem; transition: transform .3s ease; }
+.ak-crumb__home:hover img { transform: scale(1.12); }
+.ak-crumb a { color: inherit; text-underline-offset: .3rem; transition: color .2s; }
+.ak-crumb a:hover { color: var(--d-orange); }
+
+.ak-title { display: flex; align-items: center; gap: 2.7rem; }
+.ak-title__icon { flex: none; display: grid; place-items: center; width: 8.4rem; height: 8.4rem; border-radius: 50%; color: #fff;
+                  background: linear-gradient(145deg, #FFB84D, var(--d-orange) 55%, #F28A00); box-shadow: 0 .5rem 1.2rem rgba(255, 159, 28, .35); }
+.ak-title__icon svg { width: 4.6rem; height: 4.6rem; stroke-width: 1.7; }
+.ak-title h1 { margin: 0; color: var(--d-title); font-size: 4.4rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.ak-title p  { margin: .6rem 0 0; color: var(--d-muted); font-size: 1.4rem; font-weight: 700; }
+
+/* ---------- 3. KARTU ---------- */
+.ak-card { margin-top: 3rem; padding: 3rem 3.9rem 3.6rem; border-radius: 1.8rem; background: var(--d-card); box-shadow: var(--d-shadow);
+           animation: rise .6s var(--ak-ease) .1s both; }
+.ak-card--form { margin-top: 3.4rem; }
+.ak-card--list { animation-delay: .18s; padding-bottom: 3rem; }
+.ak-card .alert { margin-bottom: 2.4rem; font-size: 1.5rem; }
+
+.ak-card__head { display: flex; align-items: center; gap: 1.6rem; margin: 0 0 2.6rem; padding-bottom: 2rem; border-bottom: 1px solid var(--d-line); }
+.ak-card__head > div { min-width: 0; flex: 1 1 auto; }
+.ak-card__ic { flex: none; display: grid; place-items: center; width: 4.8rem; height: 4.8rem; border-radius: 50%; background: var(--d-orange); color: var(--d-navy); }
+.ak-card__ic svg { width: 2.6rem; height: 2.6rem; }
+.ak-card__head h2 { margin: 0; color: var(--d-title); font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+.ak-card__head p  { margin: .3rem 0 0; color: var(--d-muted); font-size: 1.4rem; font-weight: 500; }
+.ak-count { flex: none; margin-left: auto; padding: .7rem 1.6rem; border-radius: 99px; background: var(--d-head); color: var(--d-title); font-size: 1.4rem; font-weight: 500; white-space: nowrap; }
+.ak-count b { font-size: 1.8rem; font-weight: 700; }
+
+/* ---------- 4. FORM ---------- */
+.ak-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 2.9rem; }
+.ak-field { min-width: 0; }
+.ak-label { display: block; margin: 0 0 .8rem .2rem; color: var(--d-title); font-size: 1.5rem; font-weight: 700; }
+
+.ak-input { display: flex; align-items: center; height: 5.2rem; border: .1rem solid var(--ak-edge); border-radius: .7rem; background: transparent;
+            transition: border-color .2s, box-shadow .2s, background .2s; }
+.ak-input:hover { background: rgba(255, 255, 255, .45); }
+.ak-input:focus-within { border-color: var(--d-orange); background: #fff; box-shadow: 0 0 0 .35rem rgba(255, 159, 28, .22); }   /* sama dengan fokus kolom di halaman login */
+.ak-input__ic { flex: none; display: grid; place-items: center; width: 4.6rem; color: var(--d-muted); }
+.ak-input__ic svg { width: 2.2rem; height: 2.2rem; }
+.ak-input input { flex: 1; min-width: 0; height: 100%; padding: 0 1.4rem 0 0; border: 0; outline: 0; background: transparent; color: var(--d-title); font: 500 1.5rem var(--font); }
+.ak-input input::placeholder { color: #8F8F8F; font-weight: 400; opacity: 1; }
+.ak-input input:has(+ .ak-eye) { padding-right: 0; }
+
+/* Tombol lihat/sembunyikan password (ikon mata <-> mata dicoret lewat aria-pressed, diatur admin-akun.js) */
+.ak-eye { flex: none; align-self: stretch; display: grid; place-items: center; width: 4.6rem; padding: 0; border: 0; border-radius: .6rem; background: transparent; color: var(--d-muted); cursor: pointer; transition: color .2s; }
+.ak-eye:hover { color: var(--d-navy); }
+.ak-eye:focus-visible { outline: .2rem solid var(--d-navy); outline-offset: -.2rem; }
+.ak-eye svg { width: 2.3rem; height: 2.3rem; }
+.ak-eye__on, .ak-eye__off { display: flex; }
+.ak-eye__off, .ak-eye[aria-pressed="true"] .ak-eye__on { display: none; }
+.ak-eye[aria-pressed="true"] .ak-eye__off { display: flex; }
+
+/* Petunjuk di bawah kolom. Tinggi minimal tetap supaya tata letak tidak melompat saat teksnya berganti. */
+.ak-hint { min-height: 1.8rem; margin: .7rem 0 0 .2rem; color: var(--d-muted); font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+.ak-hint.is-ok  { color: var(--ak-ok); }
+.ak-hint.is-bad { color: var(--ak-danger); }
+
+.ak-form__foot { display: flex; justify-content: flex-end; margin-top: 2.2rem; }
+
+/* Tombol "+ Tambah Admin": naik sedikit + bayangan menyala, tanda + berputar, kilap lewat sekali, ditekan mengecil (pola sama dengan Kelola Kategori) */
+.ak-add { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 1rem;
+          min-width: 22.2rem; height: 5.2rem; padding: 0 2rem; border: 0; border-radius: .8rem; background: var(--d-orange); color: var(--ak-btn-text);
+          font: 500 2.1rem/1 var(--font); white-space: nowrap; cursor: pointer; box-shadow: 0 .2rem .6rem rgba(255, 159, 28, .3);
+          transition: transform .25s var(--ak-ease), box-shadow .25s, background .2s; }
+.ak-add::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+                 background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%); }
+.ak-add__plus { display: inline-block; transition: transform .4s var(--ak-spring); }
+.ak-add:hover, .ak-add:focus-visible { background: #FFAA3D; box-shadow: 0 .6rem 1.5rem rgba(255, 159, 28, .5); transform: translateY(-.2rem); }
+.ak-add:hover::after, .ak-add:focus-visible::after { transform: translateX(120%); transition: transform .7s var(--ak-ease); }
+.ak-add:hover .ak-add__plus, .ak-add:focus-visible .ak-add__plus { transform: rotate(90deg) scale(1.2); }
+.ak-add:active { transform: scale(.97); box-shadow: none; }
+
+/* ---------- 5. TABEL ADMIN ---------- */
+.ak-table-wrap { overflow-x: auto; }
+
+.ak-table { width: 100%; min-width: 82rem; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: var(--d-title); font-size: 1.5rem; }
+.ak-table col:nth-child(1) { width: 9%; }    /* ID: cukup lebar agar "#12" tidak terpotong ke baris bawah */
+.ak-table col:nth-child(2) { width: 21%; }   /* Username */
+.ak-table col:nth-child(3) { width: 22%; }   /* Email */
+.ak-table col:nth-child(4) { width: 12%; }   /* Dibuat */
+.ak-table col:nth-child(5) { width: 36%; }   /* Aksi: cukup lebar agar "Reset Password" dan "Hapus" sebaris */
+
+.ak-table th { padding: 1.7rem 1.4rem; background: var(--d-head); font-size: 1.5rem; font-weight: 500; text-align: left; white-space: nowrap; }
+.ak-table th:first-child { padding-left: 2rem; border-radius: 1.6rem 0 0 1.6rem; }
+.ak-table th:last-child  { border-radius: 0 1.6rem 1.6rem 0; }
+
+/* Sel rata atas, isinya disejajarkan dengan tombol (tinggi 3.6rem) supaya baris tetap rapi saat panel Reset Password terbuka */
+.ak-table td { padding: 1.9rem 1.4rem; border-bottom: .1rem solid var(--ak-line); font-weight: 500; vertical-align: top; }
+.ak-table td:first-child { padding-left: 2rem; }
+.ak-table tbody tr:last-child td { border-bottom: 0; }
+.ak-table td.ak-txt { padding-top: calc(1.9rem + .75rem); line-height: 1.4; overflow-wrap: anywhere; }
+.ak-id { color: var(--d-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ak-table td.ak-id { white-space: nowrap; overflow-wrap: normal; }   /* menimpa overflow-wrap: anywhere milik .ak-txt supaya nomor ID tidak pecah per angka */
+.ak-id::before { content: "#"; }
+.ak-date { white-space: nowrap; }
+
+/* Baris muncul berurutan (12 baris pertama diberi jeda) lalu menyorot saat disentuh kursor */
+.ak-table tbody tr { animation: rise .5s var(--ak-ease) both; animation-delay: calc(min(var(--i, 0), 12) * .04s + .25s); transition: background .2s; }
+.ak-table tbody tr:hover { background: rgba(255, 235, 188, .6); }
+/* Akun yang sedang dipakai */
+.ak-table tbody tr.is-self { background: rgba(255, 159, 28, .1); }
+.ak-table tbody tr.is-self td:first-child { box-shadow: inset .4rem 0 0 var(--d-orange); }
+
+.ak-user { display: flex; align-items: center; gap: 1.2rem; min-width: 0; min-height: 3.6rem; }
+.ak-avatar { flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--d-title); color: #fff; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.ak-user__text { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; min-width: 0; }   /* nama di atas, label "Kamu" di bawahnya */
+.ak-user__name { min-width: 0; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.ak-you { padding: .2rem 1rem; border-radius: 99px; background: rgba(255, 159, 28, .24); color: var(--d-navy); font-size: 1.2rem; font-weight: 700; }
+
+/* ---------- 6. TOMBOL AKSI ---------- */
+.ak-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.2rem; }
+.ak-del { margin: 0; }
+.ak-note { align-self: center; color: var(--d-muted); font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
+
+.ak-btn { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-width: 9.2rem; height: 3.6rem; padding: 0 1.4rem;
+          border: .2rem solid var(--d-orange); border-radius: .8rem; background: transparent; font: 500 1.45rem/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
+          transition: transform .28s var(--ak-ease), background .2s, color .2s, border-color .2s, box-shadow .25s; }
+.ak-btn svg { flex: none; width: 2rem; height: 2rem; overflow: visible; }
+.ak-btn:active { transform: scale(.95); box-shadow: none; }
+
+/* Reset Password / Simpan: oranye penuh. Ikon kunci miring & membesar saat disentuh. */
+.ak-btn--edit { background: var(--d-orange); color: var(--ak-btn-text); }
+.ak-btn--edit .ak-key { transition: transform .3s var(--ak-spring); }
+.ak-btn--edit:hover, .ak-btn--edit:focus-visible { background: #FFAA3D; border-color: #FFAA3D; box-shadow: 0 .4rem 1rem rgba(255, 159, 28, .45); transform: translateY(-.15rem); }
+.ak-btn--edit:hover .ak-key, .ak-btn--edit:focus-visible .ak-key { transform: rotate(-28deg) scale(1.15); }
+
+/* Hapus: garis tepi oranye; saat disentuh tutup tong terangkat, tombol bergeser ke merah tua */
+.ak-btn--hapus { color: var(--ak-hapus); }
+.ak-trash__lid  { transform-box: fill-box; transform-origin: 0 100%; transition: transform .35s var(--ak-spring); }
+.ak-trash__body { transition: transform .35s var(--ak-spring); }
+.ak-btn--hapus:hover, .ak-btn--hapus:focus-visible { border-color: var(--ak-danger); background: var(--ak-danger-bg); color: var(--ak-danger); transform: translateY(-.15rem); }
+.ak-btn--hapus:hover .ak-trash__lid, .ak-btn--hapus:focus-visible .ak-trash__lid { transform: translate(-.2px, -1px) rotate(-22deg); }
+.ak-btn--hapus:hover .ak-trash__body, .ak-btn--hapus:focus-visible .ak-trash__body { transform: translateY(.5px); }
+
+/* Panel Reset Password: <details> bawaan browser. Saat terbuka membentang selebar sel Aksi, tombol Hapus turun ke bawahnya. */
+.ak-reset { flex: 0 0 auto; }
+.ak-reset > summary { list-style: none; }
+.ak-reset > summary::-webkit-details-marker { display: none; }
+.ak-reset[open] { flex: 1 1 100%; }
+.ak-reset[open] > summary { background: #FFAA3D; border-color: #FFAA3D; }
+.ak-reset__form { display: grid; gap: 1.1rem; margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--d-line); border-radius: 1.2rem; background: rgba(255, 255, 255, .72);
+                  animation: ak-pop .25s var(--ak-ease) both; }
+.ak-reset__form .ak-label { margin-bottom: .5rem; font-size: 1.3rem; }
+.ak-reset__form .ak-input { height: 4.4rem; background: #fff; }
+.ak-reset__form .ak-input input { font-size: 1.4rem; }
+.ak-reset__form .ak-hint { min-height: 0; margin: 0 0 0 .2rem; }
+.ak-reset__form .ak-btn { width: 100%; }
+@keyframes ak-pop { from { opacity: 0; transform: translateY(-.6rem); } to { opacity: 1; transform: none; } }
+
+/* ---------- 7. FOKUS KEYBOARD & KONDISI KOSONG ---------- */
+.ak-btn:focus-visible, .ak-add:focus-visible { outline: .25rem solid var(--d-navy); outline-offset: .25rem; }
+.ak-crumb__home:focus-visible { outline: .2rem solid var(--d-navy); outline-offset: .3rem; border-radius: .4rem; }
+.ak-card .dash-empty { margin-top: 1rem; }
+
+/* ---------- 8. RESPONSIF ---------- */
+/* Desain mobile belum ada dari tim desain, jadi disusun di sini (pola sama dengan Kelola Kategori & halaman mahasiswa):
+   - Kepala halaman jadi chip krem. Form 1 kolom; kolom + tombol selebar layar, tinggi 48px, font besar (iOS tidak memperbesar halaman).
+   - Tiap baris tabel jadi kartu ringkas:
+       [Avatar] Username [Kamu] ......... #ID
+       email
+       Dibuat 11 Des 2026
+       - - - - - - - - - - - - - - - - - - -
+       [ Reset Password ] [   Hapus   ]        (sama lebar, tinggi >= 44px; Reset terbuka = membentang penuh) */
+@media (max-width: 1100px) {
+  .ak-head { padding-left: 0; }
+  .ak-crumb { margin-left: 0; }
+}
+
+@media (max-width: 900px) {
+  .ak { width: calc(100% - 2rem); padding: 1.8rem 0 4.4rem; }
+
+  .ak-head { padding: .6rem 1.4rem 1.4rem; border-radius: 1.6rem; background: rgba(255, 246, 224, .95); box-shadow: var(--d-shadow); }
+  .ak-crumb { gap: .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--d-line); font-size: 1.15rem; }
+  .ak-crumb__home img { width: 2.2rem; height: 2.2rem; }
+  .ak-crumb a { display: inline-block; padding: 1.2rem 0; }
+  .ak-crumb a.ak-crumb__home { margin-left: -.6rem; padding: 1.2rem .9rem 1.2rem .6rem; }   /* area ketuk 44px; ikon tetap sejajar tepi kiri */
+  .ak-title { gap: 1.2rem; }
+  .ak-title > div { min-width: 0; }
+  .ak-title__icon { width: 4.8rem; height: 4.8rem; box-shadow: none; }
+  .ak-title__icon svg { width: 2.7rem; height: 2.7rem; }
+  .ak-title h1 { font-size: 1.9rem; }
+  .ak-title p { margin-top: .3rem; color: var(--d-muted); font-size: 1.15rem; font-weight: 500; line-height: 1.35; text-transform: none; }
+
+  .ak-card, .ak-card--form { margin-top: 1.6rem; padding: 1.6rem 1.4rem 2.2rem; }
+  .ak-card .alert { margin-bottom: 1.4rem; padding: 1.1rem 1.4rem; font-size: 1.35rem; }
+  .ak-card__head { flex-wrap: wrap; gap: 1.2rem; margin-bottom: 1.8rem; padding-bottom: 1.4rem; }
+  .ak-card__head > div { flex: 1 1 12rem; }   /* ikon tetap di kiri judul; hanya "3 akun" yang boleh turun bila sempit */
+  .ak-card__ic { width: 4rem; height: 4rem; }
+  .ak-card__ic svg { width: 2.2rem; height: 2.2rem; }
+  .ak-card__head h2 { font-size: 1.8rem; }
+  .ak-card__head p { font-size: 1.25rem; }
+  .ak-count { padding: .5rem 1.2rem; font-size: 1.25rem; }
+  .ak-count b { font-size: 1.5rem; }
+
+  .ak-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .ak-label { font-size: 1.4rem; }
+  .ak-input { height: 4.8rem; border-radius: 1.1rem; background: #fff; }
+  .ak-input input { font-size: 1.5rem; }
+  .ak-hint { font-size: 1.2rem; }
+  .ak-form__foot { margin-top: 2rem; }
+  .ak-add { width: 100%; min-width: 0; height: 4.8rem; border-radius: 1.2rem; font-size: 1.7rem; font-weight: 700; }
+
+  /* Tabel -> kartu. Markup tetap <table>; penempatan sel memakai data-label yang sudah ada di akun-admin.php. */
+  .ak-table-wrap { overflow: visible; }
+  .ak-table { min-width: 0; table-layout: auto; font-size: 1.4rem; }
+  .ak-table colgroup { display: none; }
+  .ak-table thead, .ak-table thead tr, .ak-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* judul kolom disembunyikan secara visual, tetap terbaca pembaca layar */
+  .ak-table, .ak-table tbody, .ak-table td { display: block; }
+  .ak-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(27rem, 100%), 1fr)); gap: 1.2rem; }   /* HP: 1 kolom, tablet: 2 kolom */
+
+  .ak-table tbody tr,
+  .ak-table tbody tr:hover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem 1rem; padding: 1.3rem 1.4rem 1.2rem;
+                             border: 1px solid var(--d-line); border-radius: 1.4rem; background: rgba(255, 255, 255, .66); }
+  .ak-table tbody tr.is-self,
+  .ak-table tbody tr.is-self:hover { border-color: var(--d-orange); background: #FFF0CC; }
+  .ak-table tbody tr.is-self td:first-child { box-shadow: none; }
+  .ak-table td,
+  .ak-table td:first-child,
+  .ak-table td.ak-txt,
+  .ak-table td.ak-aksi { min-width: 0; padding: 0; border: 0; text-align: left; }
+
+  .ak-table td[data-label="Username"] { grid-row: 1; grid-column: 1; align-self: center; font-size: 1.7rem; font-weight: 700; line-height: 1.25; }
+  .ak-user__text { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }   /* HP: "Kamu" di samping nama */
+  .ak-table td[data-label="ID"] { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; font-size: 1.2rem; }
+  .ak-table td[data-label="Email"] { grid-column: 1 / -1; font-size: 1.35rem; }
+  .ak-table td[data-label="Dibuat"] { grid-column: 1 / -1; color: var(--d-muted); font-size: 1.2rem; }
+  .ak-table td[data-label="Dibuat"]::before { content: "Dibuat "; }
+
+  /* Aksi: tombol sama lebar, di bawah garis putus-putus */
+  .ak-table td.ak-aksi { grid-column: 1 / -1; margin-top: .5rem; padding-top: 1.1rem; border-top: 1px dashed var(--d-line); }
+  .ak-actions { width: 100%; gap: 1rem; }
+  .ak-btn { min-width: 0; height: auto; min-height: 4.4rem; padding: .6rem 1rem; border-radius: 1.1rem; font-size: 1.45rem; font-weight: 700; line-height: 1.2; white-space: normal; text-align: center; }
+  .ak-del { display: flex; flex: 1 1 0; min-width: 0; }
+  .ak-del .ak-btn { width: 100%; }
+  .ak-reset { flex: 1 1 0; min-width: 0; }
+  .ak-reset[open] { flex-basis: 100%; }
+  .ak-reset > summary { display: flex; width: 100%; }
+  .ak-reset__form .ak-input { height: 4.8rem; }
+  .ak-note { flex: 1 1 100%; align-self: auto; }
+}
+
+@media (max-width: 560px) {
+  .ak-title h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 430px) {
+  .ak-head { padding: .4rem 1.2rem 1.2rem; }
+  .ak-card, .ak-card--form { padding: 1.4rem 1.1rem 2rem; }
+  .ak-table tbody tr,
+  .ak-table tbody tr:hover { padding: 1.2rem 1.2rem 1.1rem; }
+}
+
+@media (max-width: 340px) {
+  .ak-title__icon { width: 4.2rem; height: 4.2rem; }
+  .ak-btn { font-size: 1.35rem; }
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat dimatikan (warna & bayangan asli dikembalikan) */
+@media (hover: none) {
+  .ak-add:hover, .ak-add:focus-visible { background: var(--d-orange); box-shadow: 0 .2rem .6rem rgba(255, 159, 28, .3); transform: none; }
+  .ak-add:hover::after, .ak-add:focus-visible::after { transform: translateX(-120%); }
+  .ak-add:hover .ak-add__plus, .ak-add:focus-visible .ak-add__plus { transform: none; }
+  .ak-add:active { transform: scale(.97); }
+  .ak-input:hover { background: #fff; }
+  .ak-btn--edit:hover, .ak-btn--edit:focus-visible { background: var(--d-orange); border-color: var(--d-orange); box-shadow: none; transform: none; }
+  .ak-btn--edit:hover .ak-key, .ak-btn--edit:focus-visible .ak-key { transform: none; }
+  .ak-reset[open] > summary { background: #FFAA3D; border-color: #FFAA3D; }
+  .ak-btn--hapus:hover, .ak-btn--hapus:focus-visible { border-color: var(--d-orange); background: transparent; color: var(--ak-hapus); transform: none; }
+  .ak-btn--hapus:hover .ak-trash__lid, .ak-btn--hapus:focus-visible .ak-trash__lid,
+  .ak-btn--hapus:hover .ak-trash__body, .ak-btn--hapus:focus-visible .ak-trash__body { transform: none; }
+  .ak-btn:active { transform: scale(.97); }
+}
+
+/* Pengguna yang meminta gerak dikurangi: animasi masuk & transisi dimatikan */
+@media (prefers-reduced-motion: reduce) {
+  .ak-head, .ak-card, .ak-table tbody tr, .ak-reset__form { animation: none; }
+  .ak *, .ak *::before, .ak *::after { transition: none !important; }
+}

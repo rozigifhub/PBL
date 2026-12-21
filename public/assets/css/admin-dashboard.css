@@ -112,9 +112,63 @@
 /* Keterangan rekap penjualan (di bawah tabel Produk Terlaris) */
 .dash-note { margin: 2rem 0 0; color: var(--d-muted); font-size: 1.25rem; line-height: 1.5; }
 
-/* ---------- 5. RESPONSIF ---------- */
+/* ---------- 5. MENU BURGER (HP / tablet) ----------
+   Markup: includes/navbar-admin.php (<details class="navbar__burger">). Di desktop seluruh bagian ini disembunyikan.
+   Di <= 900px: menu teks dan akun pindah ke panel burger; yang tersisa di bar hanya logo + (bila ada) ikon Pesanan + burger.
+   Pola sama persis dengan navbar mahasiswa (navbar-mahasiswa.css bagian 4). */
+.navbar--admin .navbar__sm-only { display: none; }
+
+.navbar--admin .navbar__burger summary { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; list-style: none; cursor: pointer;
+                                         color: #fff; border-radius: 1rem; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.navbar--admin .navbar__burger summary::-webkit-details-marker { display: none; }
+.navbar--admin .navbar__burger[open] summary { color: var(--c-btn); }
+
+/* Tiga garis -> menjadi X saat panel terbuka */
+.navbar--admin .navbar__bars { position: relative; display: block; width: 2.4rem; height: 1.8rem; }
+.navbar--admin .navbar__bars span { position: absolute; left: 0; width: 100%; height: .25rem; border-radius: 99px; background: currentColor;
+                                    transition: transform .25s var(--ease, ease), opacity .15s; }
+.navbar--admin .navbar__bars span:nth-child(1) { top: 0; }
+.navbar--admin .navbar__bars span:nth-child(2) { top: .775rem; }
+.navbar--admin .navbar__bars span:nth-child(3) { top: 1.55rem; }
+.navbar--admin .navbar__burger[open] .navbar__bars span:nth-child(1) { transform: translateY(.775rem) rotate(45deg); }
+.navbar--admin .navbar__burger[open] .navbar__bars span:nth-child(2) { opacity: 0; }
+.navbar--admin .navbar__burger[open] .navbar__bars span:nth-child(3) { transform: translateY(-.775rem) rotate(-45deg); }
+
+/* Latar gelap di bawah navbar saat panel terbuka (ketuk untuk menutup; lihat navbar.js) */
+.navbar--admin .navbar__burger[open]::before { content: ""; position: fixed; inset: var(--nav-h) 0 0 0; z-index: 29; background: rgba(10, 20, 45, .5); }
+
+/* Panel: membentang selebar layar tepat di bawah bar, bisa di-scroll bila layar pendek (mis. HP diputar) */
+.navbar--admin .navbar__panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; padding: .6rem 1.4rem 2.4rem;
+                                max-height: calc(100vh - var(--nav-h)); max-height: calc(100dvh - var(--nav-h)); overflow-y: auto; overscroll-behavior: contain;
+                                background: var(--c-navy); border-top: 1px solid rgba(255, 255, 255, .14);
+                                box-shadow: 0 1.4rem 2.4rem rgba(10, 20, 45, .4); animation: navPanelIn .2s ease-out; }
+@keyframes navPanelIn { from { opacity: 0; transform: translateY(-.8rem); } to { opacity: 1; transform: none; } }
+
+/* Admin punya sampai 8 menu, jadi barisnya sedikit lebih rendah dari mahasiswa (4.4rem = ±53px, masih >= 44px) */
+.navbar--admin .navbar__plist { display: flex; flex-direction: column; }
+.navbar--admin .navbar__plink { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; min-height: 4.4rem; padding: 0 1.2rem;
+                                border-bottom: 1px solid rgba(255, 255, 255, .1); color: #fff; font-size: 1.5rem; font-weight: 500; letter-spacing: .04em;
+                                text-decoration: none; text-transform: uppercase; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.navbar--admin .navbar__plink:active { background: rgba(255, 255, 255, .08); }
+.navbar--admin .navbar__plink[aria-current="page"] { color: var(--c-btn); background: rgba(255, 183, 85, .1); box-shadow: inset .3rem 0 0 var(--c-btn); }
+
+.navbar--admin .navbar__pacct { margin-top: 1.4rem; }
+.navbar--admin .navbar__pwho { margin: 0 0 .4rem; padding: 0 1.2rem; color: rgba(255, 255, 255, .7); font-size: 1.3rem; line-height: 1.4; overflow-wrap: anywhere; }
+.navbar--admin .navbar__pwho b { color: #fff; }
+.navbar--admin .navbar__pbtn { display: flex; align-items: center; justify-content: center; min-height: 4.8rem; margin-top: 1.4rem; border-radius: 99rem;
+                               background: var(--c-btn); color: var(--c-navy); font-size: 1.5rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase;
+                               -webkit-tap-highlight-color: transparent; transition: background .2s, transform .15s; }
+.navbar--admin .navbar__pbtn:active { transform: scale(.97); }
+.navbar--admin .navbar__pbtn--out { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
+
+/* ---------- 6. RESPONSIF ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini (pola sama dengan dashboard mahasiswa, dashboard.css bagian 6):
+   - Navbar: burger (bagian 5). --nav-h ikut mengecil agar min-height halaman lain tetap pas.
+   - Kartu statistik: 3 ubin berjajar (Produk, Kategori, Pesanan) + kartu Pendapatan selebar layar (nominal rupiah butuh ruang).
+   - Tiap produk di tabel jadi kartu ringkas ±200px (tabel 8 kolom -> grid), bukan daftar "label: nilai" yang panjang.
+   - Area ketuk >= 44px. */
 @media (max-width: 1180px) {
-  /* Navbar admin punya 4 menu + 3 ikon, jadi di layar sedang dipadatkan agar tidak meluap */
+  /* Navbar admin punya 8 menu + ikon, jadi di layar sedang dipadatkan agar tidak meluap */
   .navbar--admin .navbar__brand img { height: 6rem; }
   .navbar--admin .navbar__menu { gap: 1.8rem; }
   .navbar--admin .navbar__link { font-size: 1.3rem; }
@@ -124,31 +178,113 @@
 }
 
 @media (max-width: 900px) {
-  /* style.css menyembunyikan semua menu di layar kecil; admin tetap butuh navigasi,
-     jadi menu dipindah ke baris sendiri di bawah logo dan bisa digeser ke samping. */
-  .navbar--admin { height: auto; flex-wrap: wrap; row-gap: 0; }
-  .navbar--admin .navbar__tools { margin: 0 1.5rem 0 auto; }
-  .navbar--admin .navbar__menu { order: 3; flex: 1 0 100%; margin: 0; padding: .4rem 1.5rem 1.2rem; gap: 2.2rem; overflow-x: auto; scrollbar-width: none; }
-  .navbar--admin .navbar__menu::-webkit-scrollbar { display: none; }
-  .navbar--admin .navbar__link { display: inline; font-size: 1.4rem; }
-  .navbar__pop { min-width: 19rem; }
+  /* Bar satu baris, lebih rendah dari desktop (sama dengan navbar mahasiswa) */
+  :root { --nav-h: 5.6rem; }
+  .navbar--admin { height: var(--nav-h); flex-wrap: nowrap; padding: 0 .6rem 0 0; }
 
-  .dash--admin .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dash-greet { font-size: 1.15rem; }
+  /* Logo: dibatasi tinggi & lebarnya supaya ikon + burger selalu muat (min. layar 320px) */
+  .navbar--admin .navbar__brand { flex: 0 1 auto; min-width: 0; }
+  .navbar--admin .navbar__brand img { height: 4.6rem; max-width: calc(100vw - 11rem); object-fit: contain; object-position: left center; }
 
-  /* Tabel menjadi kartu per baris (pola yang sama dengan dashboard mahasiswa) */
+  .navbar--admin .navbar__menu { display: none; }
+  .navbar--admin .navbar__sm-only { display: block; }
+
+  /* Ikon Pesanan (bila tidak ringkas): satu-satunya ikon yang tetap di bar. Area ketuk 4.6rem (±55px) */
+  .navbar--admin .navbar__tools { margin: 0 .2rem 0 auto; gap: 0; }
+  .navbar--admin .navbar__tools .navbar__icon { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; }
+  .navbar--admin .navbar__tools .navbar__icon img { height: 3.4rem; }
+  /* Harus SETELAH aturan ikon di atas (spesifisitas sama), kalau tidak ikon cari & akun ikut muncul di bar */
+  .navbar--admin .navbar__tools .navbar__lg-only { display: none; }
+
+  .dash--admin .dash__title { margin-bottom: 1rem; }
+  .dash-greet { margin: 0; font-size: 1.15rem; }
+
+  /* ----- Kartu statistik: 3 ubin berjajar (ikon, angka, label ditumpuk) + Pendapatan selebar layar ----- */
+  .dash--admin .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.6rem 0 2rem; }
+  .dash--admin .dash-stat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "num" "label"; align-content: start; justify-items: start;
+                            gap: .5rem; min-height: 0; padding: 1.4rem 1.2rem 1.3rem; --arc: 6rem; --blob: 4.8rem; }
+  .dash--admin .dash-stat::after { right: -2rem; bottom: -2rem; width: 5rem; height: 5rem; }
+  .dash--admin .dash-stat__body { display: contents; }
+  .dash--admin .dash-stat__icon { grid-area: icon; width: 4rem; height: 4rem; }
+  .dash--admin .dash-stat__num { grid-area: num; justify-self: start; margin: 0; font-size: clamp(1.8rem, 30cqw, 4.4rem); }   /* mengikuti lebar ubin: 5 digit tetap muat di layar 320px */
+  .dash--admin .dash-stat__label { grid-area: label; min-height: 0; white-space: normal; font-size: 1.1rem; line-height: 1.25; text-wrap: balance; }
+
+  /* Pendapatan: selebar layar, ikon di kiri + label di atas nominal (seperti desktop) */
+  .dash--admin .dash-stat--money { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.4rem; padding: 1.6rem 1.6rem; --arc: 8rem; --blob: 6.4rem; }
+  .dash--admin .dash-stat--money::after { right: -2.4rem; bottom: -2.4rem; width: 6.4rem; height: 6.4rem; }
+  .dash--admin .dash-stat--money .dash-stat__body { display: flex; flex-direction: column; min-width: 0; }
+  .dash--admin .dash-stat--money .dash-stat__icon { width: 5rem; height: 5rem; }
+  .dash--admin .dash-stat--money .dash-stat__label { font-size: 1.25rem; white-space: nowrap; }
+  .dash--admin .dash-stat--money .dash-stat__num--money { margin-top: .4rem; font-size: clamp(1.7rem, 10.8cqw, 3.2rem); }
+  .dash--admin .dash-stat--money .dash-stat__num--money.is-long { font-size: clamp(1.5rem, 9.2cqw, 2.6rem); }
+
+  /* ----- Tabel -> kartu per produk. Markup tetap <table>; penempatan sel memakai data-label yang sudah ada di dashboard.php.
+           (judul kolom, tbody grid, dan tr grid dasar datang dari dashboard.css; di sini hanya disesuaikan untuk kolom admin) ----- */
+  .dash--admin .dash-orders__title { font-size: 1.8rem; }
   .dash--admin .dash-table { table-layout: auto; min-width: 0; font-size: 1.4rem; }
   .dash--admin .dash-table colgroup { display: none; }
+  .dash--admin .dash-table tbody { grid-template-columns: repeat(auto-fill, minmax(min(29rem, 100%), 1fr)); gap: 1.4rem 1.2rem; }
+
+  /*  [foto]  Nama Produk .......................
+      [foto]  [Kategori]            [Tersedia]
+      Rp 185.000 ........................ Stock 24
+      - - - - - - - - - - - - - - - - - - - - - -
+      [            Kelola            ]               */
+  .dash--admin .dash-table tr { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "img name name" "img kat stat" "money money qty" "act act act";
+                                align-items: center; gap: .6rem 1rem; padding: 1.3rem 1.4rem 1.2rem; border: 1px solid var(--d-line); border-radius: 1.4rem; }
   .dash--admin .dash-table td,
-  .dash--admin .dash-table td.is-left { padding: .7rem 0; text-align: right; border: 0; }
-  .dash--admin .dash-table tbody tr:last-child td { border: 0; }
-  .dash--admin .dash-table tr { border-bottom: .125rem solid #000; }
-  .dash--admin .dash-table tbody tr:last-child { border-bottom: .125rem solid #000; }
-  .dash-thumb { margin: 0; }
-  .dash--admin .dash-btn { padding: .7rem 1.5rem; }
+  .dash--admin .dash-table td.is-left,
+  .dash--admin .dash-table tbody tr td,
+  .dash--admin .dash-table tbody tr:last-child td { min-width: 0; padding: 0; border: 0; text-align: left; }
+  .dash--admin .dash-table td::before { display: none; }
+
+  .dash--admin .dash-table td[data-label="Gambar"] { grid-area: img; align-self: start; }
+  .dash--admin .dash-table td[data-label="Nama Produk"] { grid-area: name; align-self: start; font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+  .dash--admin .dash-table td[data-label="Kategori"] { grid-area: kat; justify-self: start; }
+  .dash--admin .dash-table td[data-label="Status"] { grid-area: stat; justify-self: end; }
+  .dash--admin .dash-table td[data-label="Harga"],
+  .dash--admin .dash-table td[data-label="Pendapatan"] { grid-area: money; margin-top: .4rem; font-size: clamp(1.5rem, 5vw, 1.8rem); font-weight: 700; }
+  .dash--admin .dash-table td[data-label="Stock"],
+  .dash--admin .dash-table td[data-label="Terjual"] { grid-area: qty; margin-top: .4rem; justify-self: end; color: var(--d-muted); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
+  .dash--admin .dash-table td[data-label="Stock"]::before,
+  .dash--admin .dash-table td[data-label="Terjual"]::before { content: attr(data-label) " "; display: inline; }
+  .dash--admin .dash-table td[data-label="Aksi"],
+  .dash--admin .dash-table tbody tr td[data-label="Aksi"] { grid-area: act; display: flex; margin-top: .4rem; padding-top: 1.1rem; border-top: 1px dashed var(--d-line); }
+  .dash--admin .dash-table td[data-label="Aksi"] .dash-btn { flex: 1; justify-content: center; min-height: 4.4rem; }
+
+  /* Nomor urut: gelembung kecil di pojok kiri atas kartu (tidak memakan kolom) */
+  .dash--admin .dash-table td[data-label="No"] { position: absolute; top: -.8rem; left: -.6rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0;
+                                                 border-radius: 50%; background: var(--d-title); color: #fff; font-size: 1.15rem; font-weight: 700; line-height: 1; }
+
+  .dash-thumb { width: 5.4rem; height: 6.2rem; margin: 0; border-radius: 1rem; }
+  .dash--admin .dash-cat { padding: .3rem 1.1rem; font-size: 1.2rem; }
+  .dash--admin .dash-status { padding: .3rem 1.1rem; font-size: 1.2rem; }
+  .dash--admin .dash-btn { padding: 0 1.8rem; font-size: 1.35rem; }
+  .dash-note { margin-top: 1.4rem; font-size: 1.2rem; }
 }
 
 @media (max-width: 560px) {
-  .dash--admin .dash-stats { grid-template-columns: minmax(0, 1fr); }   /* nominal rupiah butuh lebar penuh */
-  .dash--admin .dash-stat { min-height: 11rem; }
+  /* "Kelola Foto Beranda": tombol selebar layar supaya mudah diketuk */
+  .dash-greet .dash-btn { flex: 1 1 100%; justify-content: center; min-height: 4.4rem; }
+}
+
+@media (max-width: 430px) {
+  .dash--admin .dash-stat { padding: 1.2rem 1rem 1.1rem; }
+  .dash--admin .dash-stat--money { padding: 1.4rem 1.4rem; }
+  .dash--admin .dash-table tr { padding: 1.2rem 1.2rem 1.1rem; }
+}
+
+@media (max-width: 340px) {
+  .dash--admin .dash-stats { gap: .8rem; }
+  .dash--admin .dash-stat__icon { width: 3.4rem; height: 3.4rem; }
+  .dash--admin .dash-stat--money .dash-stat__icon { width: 4.2rem; height: 4.2rem; }
+  .dash--admin .dash-btn svg { display: none; }   /* nominal besar ("Rp 12.500.000") + tombol tidak boleh bertabrakan di kartu ±210px */
+}
+
+/* Layar sentuh: :hover menempel setelah ketukan, jadi efek angkat/membesar dimatikan (nilai asli dikembalikan) */
+@media (hover: none) {
+  .dash--admin .dash-btn:hover, .dash--admin .dash-btn:focus-visible { transform: none; box-shadow: none; background: var(--d-orange); }
+  .dash--admin .dash-btn:hover svg, .dash--admin .dash-btn:focus-visible svg { transform: none; }
+  .dash--admin .dash-btn:active { transform: scale(.97); }
+  .dash-table tbody tr:hover .dash-thumb img { transform: none; }
 }

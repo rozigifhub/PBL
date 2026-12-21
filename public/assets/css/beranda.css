@@ -45,6 +45,8 @@
 .promo__card { position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 6476 / 2620;
                border-radius: calc(66 * var(--d)); background: #FFF6E0;
                box-shadow: 0 calc(20 * var(--d)) calc(60 * var(--d)) rgba(20, 38, 77, .14), 0 calc(4 * var(--d)) calc(14 * var(--d)) rgba(20, 38, 77, .08); }
+.promo__custom { display: block; width: 100%; height: 100%; }
+.promo__custom img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* --- 3a. Bentuk dekoratif latar (lingkaran sudut): mengambang naik-turun sangat pelan --- */
 .promo__deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -184,18 +186,28 @@
 .promo__features span { transform: translate(calc(6 * var(--sx)), calc(4 * var(--sx))); font: 500 max(calc(33 * var(--sx)), 8px) / 1.4 var(--font); color: #111; white-space: nowrap; }
 
 
-/* --- 3f. Layar kecil (HP): tata letak ditumpuk. Teks di atas, produk di bawahnya, footer paling bawah.
-       Cukup mengganti satuan --px / --sx sehingga semua ukuran di atas ikut membesar. --- */
+/* --- 3f. Layar kecil (HP): banner dibuat KOMPAK berbentuk persegi panjang landscape (rasio 27:20, seperti banner di
+       referensi), bukan lagi memanjang ke bawah. Kiri = teks & tombol, kanan = produk, footer keunggulan di bawah.
+       Semua ukuran tetap dihitung dari lebar kartu (cqw), jadi ikut membesar/mengecil di semua lebar HP. --- */
 @media (max-width: 720px) {
-  .promo { --px: calc(100cqw / 2450); --sx: calc(100cqw / 2720); }
-  .promo__card { aspect-ratio: auto; }
-  .promo__grid { position: relative; inset: auto; display: flex; flex-direction: column; }
-  .promo__left { flex: none; height: calc(1760 * var(--px)); }
-  .promo__stage { flex: none; width: 92%; margin: 0 auto; aspect-ratio: 2720 / 1965; }
-  .promo__features { align-self: stretch; flex-wrap: wrap; justify-content: center; gap: 1rem 1.6rem; margin: 0; padding: 0 1.2rem 2.2rem; }
-  .promo__features li, .promo__features li:nth-child(n) { min-width: 0; width: auto; height: auto; padding: 0; border-left: 0; }
-  .promo__features li:nth-child(n) img { width: 2.2rem; margin-right: .6rem; }
-  .promo__features span { transform: none; font-size: .9rem; }
+  .promo { --px: calc(100cqw / 4200); --sx: calc(100cqw / 2720); }
+  .promo__card { aspect-ratio: 27 / 20; }
+  .promo__grid { position: absolute; inset: 0; display: grid; grid-template-columns: 100%; grid-template-rows: minmax(0, 1fr) auto; }
+  .promo__left { grid-column: 1; grid-row: 1; width: 55%; height: auto; align-self: center; justify-content: center; }
+  .promo__stage { grid-column: 1; grid-row: 1; justify-self: end; align-self: center; width: 49%; margin: 0; aspect-ratio: 2720 / 1965; }
+
+  /* Teks deskripsi: dinaikkan ke batas terbaca, boleh turun ke baris berikutnya supaya tidak menabrak produk */
+  .promo__desc { font-size: max(calc(60.5 * var(--px)), .9rem); line-height: 1.25; white-space: normal; max-width: calc(1950 * var(--px)); }
+
+  /* 3 keunggulan: 3 kolom sama lebar di strip bawah, dipisah garis tipis */
+  .promo__features { grid-column: 1; grid-row: 2; align-self: end; justify-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 3% 3%; padding: .5rem .4rem;
+                     border-radius: 99rem; background: rgba(255, 246, 224, .94); }   /* strip krem: teks tetap terbaca di atas lingkaran dekoratif */
+  .promo__features li, .promo__features li:nth-child(n) { flex-direction: row; justify-content: center; gap: .4rem; min-width: 0; width: auto; height: auto;
+                                                         padding: 0 .3rem; border-left: 0; text-align: left; }
+  .promo__features li:nth-child(n+2) { border-left: 1px solid rgba(105, 102, 102, .45); }
+  .promo__features li:nth-child(n) img { width: 1.6rem; height: 1.6rem; margin: 0; object-fit: contain; }
+  .promo__features span { transform: none; font-size: .85rem; line-height: 1.2; white-space: normal; }
+  .promo__features br { display: none; }   /* <br> di HTML dibuat untuk lebar desktop; di HP teks mengalir otomatis */
 }
 /* ---------- 4. KARTU TEKS (rounded rectangle) ---------- */
 .hm-card { position: relative; border: 1px solid var(--c-chip); border-radius: 1.8rem; color: var(--c-body);
@@ -222,12 +234,19 @@
 .flash__titles { display: flex; align-items: baseline; gap: .9rem; min-width: 0; padding-bottom: 1.45rem; }
 .flash__title { margin: 0; color: var(--c-name); font-size: 3.25rem; font-weight: 700; line-height: 1; }
 .flash__sub { margin: 0; color: #9B9B9B; font-size: 1.25rem; font-weight: 700; }
-.flash__all { display: inline-flex; align-items: center; gap: .9rem; margin: 0 .2rem 0 auto; padding-bottom: 1.55rem;
-              color: var(--c-cta); font-size: 1.25rem; font-weight: 700; text-decoration: none; text-transform: uppercase; }
-.flash__all span { text-decoration: underline; text-underline-offset: .3rem; }
+/* Tombol "Lihat Semua": berbentuk pill/oval (krem lembut + garis tepi oranye tipis), sama gaya dengan "Lihat Semua" di Detail Produk.
+   margin-bottom (bukan padding-bottom) supaya latar oval hanya selebar teks dan sejajar dengan judul Flash Sale. */
+.flash__all { position: relative; display: inline-flex; align-items: center; gap: .9rem; margin: 0 .2rem 1rem auto; padding: .6rem 1.6rem;
+              border: .15rem solid rgba(255, 159, 28, .55); border-radius: 99rem; background: rgba(253, 247, 233, .9);
+              color: var(--c-cta); font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-decoration: none; text-transform: uppercase;
+              transition: background .25s, border-color .25s, box-shadow .25s, transform .15s; }
+/* Area ketuk diperluas tanpa mengubah ukuran oval yang terlihat */
+.flash__all::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
 .flash__all svg { width: 2.4rem; height: 1.2rem; transition: transform .25s var(--ease); }
+.flash__all:hover { background: #FFF1D4; border-color: var(--c-cta); box-shadow: 0 .3rem .9rem rgba(255, 159, 28, .3); }
 .flash__all:hover svg { transform: translateX(.6rem); }
-.flash__all:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; border-radius: .4rem; }
+.flash__all:active { transform: scale(.97); box-shadow: none; }
+.flash__all:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .3rem; }
 
 /* Ikon petir berdenyut sebentar setiap beberapa detik */
 @keyframes bolt-pulse {
@@ -298,10 +317,93 @@
 .hm-summary__alt:hover { color: var(--c-price); }
 .hm-summary__main:focus-visible, .hm-summary__alt:focus-visible { outline: .2rem solid var(--c-navy); outline-offset: .2rem; }
 
-/* ---------- 8. LAYAR KECIL (desain mobile belum ada, ini hanya cadangan) ---------- */
+/* ---------- 8. LAYAR SEDANG (<= 1050px) ---------- */
 @media (max-width: 1050px) {
   .flash__grid { justify-content: center; padding: 0; }
   .flash__head { flex-wrap: wrap; }
   .flash__sub { display: none; }
   .hm-tagline { padding-right: 1.6rem; }
+}
+
+/* ---------- 9. HP & TABLET (<= 900px) ----------
+   Desain mobile dari tim desain belum ada, jadi tata letaknya disusun di sini:
+   - Flash Sale jadi carousel geser (scroll-snap): kartu berikutnya sedikit mengintip sebagai petunjuk. Hemat ±700px scroll dibanding ditumpuk.
+   - Ukuran isi kartu ikut lebar kartu lewat --k (1 --k = 1% lebar kartu), jadi proporsinya selalu sama dengan desain 25.44rem.
+   - Area ketuk tombol >= 44px, teks terkecil >= 12px. */
+@media (max-width: 900px) {
+  .home { padding: 2rem 0 4.5rem; }
+  .home__inner { width: min(102rem, 100% - 2.4rem); }
+
+  .hm-tagline { margin-top: 1.4rem; padding: 1rem 1.6rem 1rem 1.2rem; gap: 1rem; font-size: 1.3rem; }
+
+  /* Judul Flash Sale: ikon petir + judul di kiri, "Lihat Semua" di kanan, satu baris */
+  .flash { margin-top: 1.6rem; }
+  .flash__head { flex-wrap: nowrap; align-items: center; gap: .8rem; min-height: 4.4rem; }   /* tinggi baris tetap seperti sebelum tombol jadi oval */
+  .flash__bolt { width: 4.4rem; height: 4.4rem; }
+  .flash__titles { flex: 1 1 auto; padding-bottom: 0; }
+  .flash__title { font-size: 2.6rem; white-space: nowrap; }
+  .flash__all { flex: none; margin: 0; padding: .5rem 1.2rem; font-size: 1.15rem; white-space: nowrap; }
+  .flash__all::after { inset: -1rem -.4rem; }   /* area ketuk tetap >= 44px walau ovalnya lebih pendek */
+  .flash__all svg { flex: none; width: 2rem; height: 1rem; }
+
+  /* Carousel: melebar sampai tepi layar (margin negatif = padding sisi .home__inner) */
+  .flash__grid { --cw: clamp(24rem, 74vw, 28rem); --k: calc(var(--cw) / 100);
+                 flex-wrap: nowrap; justify-content: flex-start; gap: 1.6rem; margin: 0 -1.2rem; padding: 1.2rem 1.2rem 2.8rem;
+                 overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.2rem;
+                 overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .flash__grid::-webkit-scrollbar { display: none; }
+  /* Margin auto: 1-2 kartu terpusat; bila melebihi layar margin jadi 0 sehingga tetap bisa digeser dari kartu pertama */
+  .flash__grid .fcard:first-child { margin-left: auto; }
+  .flash__grid .fcard:last-child { margin-right: auto; }
+
+  .fcard { flex: 0 0 var(--cw); width: var(--cw); height: calc(var(--cw) * 1.2028); scroll-snap-align: start;
+           padding: calc(5.9 * var(--k)) calc(5.1 * var(--k)) calc(3.5 * var(--k)); }
+  .fcard__photo { height: calc(64 * var(--k)); padding: calc(3.9 * var(--k)); border-radius: calc(3.1 * var(--k)); }
+  .fcard__name { margin-top: calc(3.5 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: calc(5.9 * var(--k)); }
+  .fcard__meta { margin-top: calc(.8 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: max(1rem, calc(3.6 * var(--k))); color: var(--c-muted); }
+  .fcard__price { margin-top: calc(2 * var(--k)); padding: 0 calc(1.4 * var(--k)); font-size: calc(5.9 * var(--k)); }
+  .fcard__actions { padding: 0 calc(.8 * var(--k)); }
+  .fbtn { height: max(4.2rem, calc(11.4 * var(--k))); gap: calc(2 * var(--k)); font-size: max(1.15rem, calc(4 * var(--k))); }
+  .fbtn img { height: calc(8.3 * var(--k)); }
+
+  /* Kartu ringkasan di bawah */
+  .hm-summary { margin-top: 1rem; padding: 1.4rem 1.8rem; gap: 1rem 1.4rem; }
+  .hm-summary__stat { font-size: 1.4rem; }
+  .hm-summary__note { font-size: 1.25rem; }
+  .hm-summary__links { font-size: 1.35rem; gap: 1rem; }
+  .hm-summary__main { min-height: 4.4rem; padding: 0 2.2rem; }
+  .hm-summary__alt { display: inline-flex; align-items: center; min-height: 4.4rem; padding: 0 .8rem; }
+}
+
+/* Tablet (721-900px): banner masih memakai tata letak desktop yang menyusut, dan strip keunggulan di pojok kanan-bawah
+   jatuh di atas lingkaran navy. Latar krem tipis menjaga teksnya tetap terbaca. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .promo__features { padding: calc(10 * var(--sx)) calc(40 * var(--sx)); border-radius: 99rem; background: rgba(255, 246, 224, .94); }
+  .promo__features li:nth-child(n) { height: calc(105 * var(--sx)); }
+}
+
+/* HP sempit (<= 400px): judul Flash Sale + "Lihat Semua" harus tetap satu baris, jadi semuanya dikecilkan sedikit */
+@media (max-width: 400px) {
+  .flash__bolt { width: 3.8rem; height: 3.8rem; }
+  .flash__title { font-size: 2.3rem; }
+  .flash__all { gap: .6rem; padding: .45rem 1rem; font-size: 1.05rem; }
+  .flash__all svg { width: 1.8rem; }
+}
+@media (max-width: 340px) {
+  .flash__title { font-size: 2.1rem; }
+  .flash__all svg { display: none; }   /* layar 320px: panah dibuang, teks "Lihat Semua" tetap ada di dalam oval */
+}
+
+/* Layar sentuh: :hover "menempel" setelah ketukan (kartu tetap terangkat, tombol tetap membesar), jadi efeknya dimatikan */
+@media (hover: none) {
+  .hm-card:hover { transform: none; box-shadow: 0 .6rem 1.6rem rgba(20, 38, 77, .10), 0 .1rem .3rem rgba(20, 38, 77, .06); }
+  .fcard:hover { transform: none; }
+  .fcard:hover::before { filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .2)); }
+  .fcard:hover .fcard__photo img { transform: none; }
+  .fcard:hover .fcard__name { color: var(--c-name); }
+  .promo__prod:hover { transform: none; filter: drop-shadow(0 calc(16 * var(--d)) calc(20 * var(--d)) rgba(70, 50, 15, .17)); }
+  .promo__cta:hover { transform: rotate(1.7deg); background: var(--c-pill); box-shadow: 0 calc(22 * var(--px)) calc(34 * var(--px)) rgba(160, 90, 0, .26); }
+  .fbtn:hover, .hm-summary__main:hover { transform: none; box-shadow: none; background: var(--c-cta); }
+  .flash__all:hover { background: rgba(253, 247, 233, .9); border-color: rgba(255, 159, 28, .55); box-shadow: none; }
+  .flash__all:hover svg { transform: none; }
 }

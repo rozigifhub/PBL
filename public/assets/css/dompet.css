@@ -6,9 +6,9 @@
    Latar halaman = gambar global di body (style.css): JANGAN beri background pada .dp.
 
    Daftar isi:  1. Token & kerangka   2. Kepala halaman   3. Grid dua kolom & kartu dasar
-                4. Kartu Saldo Anda (Withdraw)   5. Kartu Metode Pembayaran (Top Up)
-                6. Tombol oranye   7. Kartu Riwayat Mutasi   8. Kartu tambahan (withdraw / top up menunggu)
-                9. Responsif   10. Kartu PIN Dompet (buat / ganti / lupa PIN)
+4. Kartu Saldo Anda (Withdraw)   5. Kartu Metode Pembayaran (Top Up)
+6. Tombol oranye   7. Kartu Riwayat Mutasi   8. Kartu tambahan (withdraw / top up menunggu)
+9. Responsif   10. Kartu PIN Dompet (buat / ganti / lupa PIN)
    ========================================================= */
 
 /* ---------- 1. TOKEN & KERANGKA ---------- */

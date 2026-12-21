@@ -75,13 +75,15 @@ $kelasStatus = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Dashboard Mahasiswa - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/dashboard.css?v=<?= @filemtime(__DIR__ . "/../assets/css/dashboard.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-mhs">
 <?php
 $mhsActive = "dashboard";
 require __DIR__ . "/../includes/navbar.php";
@@ -125,7 +127,7 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
                 <div class="dash-data__item">
                     <dt>Email</dt>
-                    <dd><?= e($profil["email"] ?? "-") ?></dd>
+                    <dd><?= str_replace(["@", "."], ["<wbr>@", ".<wbr>"], e($profil["email"] ?? "-")) ?></dd>
                 </div>
                 <div class="dash-data__item">
                     <dt>No. HP</dt>
@@ -232,16 +234,10 @@ require __DIR__ . "/../includes/navbar.php";
             <?php endif; ?>
         </section>
 
-        <!-- 4. Menu cepat -->
-        <nav class="dash-quick" aria-label="Menu cepat">
-            <a class="dash-quick__main" href="katalog.php">Lihat Katalog</a>
-            <a href="riwayat.php">Riwayat Pesanan</a>
-            <a href="profil.php">Kelola Profil</a>
-            <a class="dash-quick__out" href="/logout.php">Logout</a>
-        </nav>
 
     </div>
 </main>
 
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

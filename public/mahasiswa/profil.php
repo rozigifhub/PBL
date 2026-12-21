@@ -84,14 +84,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Profil Saya - Merchandise Kampus</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
     <link rel="stylesheet" href="/assets/css/navbar-mahasiswa.css?v=<?= @filemtime(__DIR__ . "/../assets/css/navbar-mahasiswa.css") ?>">
     <link rel="stylesheet" href="/assets/css/profil.css?v=<?= @filemtime(__DIR__ . "/../assets/css/profil.css") ?>">
+    <link rel="stylesheet" href="/assets/css/footer.css?v=<?= @filemtime(__DIR__ . "/../assets/css/footer.css") ?>">
     <script src="/assets/js/profil.js?v=<?= @filemtime(__DIR__ . "/../assets/js/profil.js") ?>" defer></script>
 </head>
-<body>
+<body class="bg-mhs">
 <?php
 $mhsActive = "";
 require __DIR__ . "/../includes/navbar.php";
@@ -114,7 +116,7 @@ require __DIR__ . "/../includes/navbar.php";
         <!-- Kepala halaman: breadcrumb + avatar oranye + judul -->
         <header class="pf-head">
             <nav class="pf-crumb" aria-label="Breadcrumb">
-                <img src="/assets/img/icon-home.png" alt="" width="43" height="43">
+                <a class="pf-crumb__home" href="/mahasiswa/dashboard.php" aria-label="Dashboard"><img src="/assets/img/icon-home.png" alt="" width="43" height="43"></a>
                 <span><a href="/mahasiswa/dashboard.php">Dashboard</a> / <a href="/mahasiswa/profil.php" aria-current="page">Kelola Akun</a></span>
             </nav>
             <div class="pf-title">
@@ -142,7 +144,8 @@ require __DIR__ . "/../includes/navbar.php";
                 </div>
 
                 <!-- PHP (asli dari backend): nilai diambil dari array $profil (query mahasiswa JOIN akun_login).
-                     Titik dua dibuat CSS (dt::after) sehingga otomatis sejajar; jangan ketik ":" manual di sini. -->
+                     Titik dua dibuat CSS (dt::after) sehingga otomatis sejajar; jangan ketik ":" manual di sini.
+                     Email: <wbr> setelah "@" = titik putus baris yang rapi di HP (e() tetap meng-escape isinya; "@" bukan karakter HTML khusus). -->
                 <dl class="pf-data">
                     <div class="pf-data__row">
                         <dt>Nama Lengkap</dt>
@@ -154,7 +157,7 @@ require __DIR__ . "/../includes/navbar.php";
                     </div>
                     <div class="pf-data__row">
                         <dt>Email</dt>
-                        <dd><?= e($profil["email"]) ?></dd>
+                        <dd><?= str_replace("@", "@<wbr>", e($profil["email"])) ?></dd>
                     </div>
                     <div class="pf-data__row">
                         <dt>No. HP</dt>
@@ -217,6 +220,8 @@ require __DIR__ . "/../includes/navbar.php";
 
     </div>
 </main>
+
+<?php require __DIR__ . "/../includes/footer.php"; ?>
 
 </body>
 </html>

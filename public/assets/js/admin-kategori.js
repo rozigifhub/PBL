@@ -1,7 +1,7 @@
 /**
  * Kelola Kategori admin (admin/kategori.php) — interaksi kecil, tanpa mengubah data.
  * Semua fitur bersifat tambahan: tanpa JS, form tambah/ubah, tombol Edit, dan tombol Hapus
- * (beserta konfirmasi di atribut onsubmit) tetap berfungsi seperti dari tim backend.
+ * (beserta konfirmasi data-konfirmasi -> modal-konfirmasi.js) tetap berfungsi seperti dari tim backend.
  *
  * 1. Mode ubah (?edit=ID): kolom nama langsung terfokus dan teksnya terpilih,
  *    jadi admin bisa langsung mengetik nama baru.

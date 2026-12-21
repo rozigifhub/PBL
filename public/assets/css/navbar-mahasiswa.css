@@ -51,8 +51,78 @@
 .navbar--mhs .navbar__logout:active { transform: scale(.96); }
 @keyframes navPopIn { from { opacity: 0; transform: translateY(-.6rem) scale(.96); } to { opacity: 1; transform: none; } }
 
-/* ---------- 3. RESPONSIF ---------- */
-@media (max-width: 1180px) {
+/* ---------- 4. MENU BURGER (HP / tablet) ----------
+   Markup: includes/navbar.php (<details class="navbar__burger">). Di desktop seluruh bagian ini disembunyikan.
+   Di <= 900px: menu teks, ikon cari, saldo, akun, dan LOGIN pindah ke panel burger; yang tersisa di bar hanya logo + keranjang + burger. */
+.navbar--mhs .navbar__sm-only { display: none; }
+
+.navbar--mhs .navbar__burger summary { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; list-style: none; cursor: pointer;
+                                       color: #fff; border-radius: 1rem; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.navbar--mhs .navbar__burger summary::-webkit-details-marker { display: none; }
+.navbar--mhs .navbar__burger[open] summary { color: var(--c-btn); }
+
+/* Tiga garis -> menjadi X saat panel terbuka */
+.navbar--mhs .navbar__bars { position: relative; display: block; width: 2.4rem; height: 1.8rem; }
+.navbar--mhs .navbar__bars span { position: absolute; left: 0; width: 100%; height: .25rem; border-radius: 99px; background: currentColor;
+                                  transition: transform .25s var(--ease, ease), opacity .15s; }
+.navbar--mhs .navbar__bars span:nth-child(1) { top: 0; }
+.navbar--mhs .navbar__bars span:nth-child(2) { top: .775rem; }
+.navbar--mhs .navbar__bars span:nth-child(3) { top: 1.55rem; }
+.navbar--mhs .navbar__burger[open] .navbar__bars span:nth-child(1) { transform: translateY(.775rem) rotate(45deg); }
+.navbar--mhs .navbar__burger[open] .navbar__bars span:nth-child(2) { opacity: 0; }
+.navbar--mhs .navbar__burger[open] .navbar__bars span:nth-child(3) { transform: translateY(-.775rem) rotate(-45deg); }
+
+/* Latar gelap di bawah navbar saat panel terbuka (ketuk untuk menutup; lihat navbar.js) */
+.navbar--mhs .navbar__burger[open]::before { content: ""; position: fixed; inset: var(--nav-h) 0 0 0; z-index: 29; background: rgba(10, 20, 45, .5); }
+
+/* Panel: membentang selebar layar tepat di bawah bar, bisa di-scroll bila layar pendek (mis. HP diputar) */
+.navbar--mhs .navbar__panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; padding: .6rem 1.4rem 2.4rem;
+                              max-height: calc(100vh - var(--nav-h)); max-height: calc(100dvh - var(--nav-h)); overflow-y: auto; overscroll-behavior: contain;
+                              background: var(--c-navy); border-top: 1px solid rgba(255, 255, 255, .14);
+                              box-shadow: 0 1.4rem 2.4rem rgba(10, 20, 45, .4); animation: navPanelIn .2s ease-out; }
+@keyframes navPanelIn { from { opacity: 0; transform: translateY(-.8rem); } to { opacity: 1; transform: none; } }
+
+.navbar--mhs .navbar__plist { display: flex; flex-direction: column; }
+.navbar--mhs .navbar__plink { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; min-height: 4.8rem; padding: 0 1.2rem;
+                              border-bottom: 1px solid rgba(255, 255, 255, .1); color: #fff; font-size: 1.5rem; font-weight: 500; letter-spacing: .04em;
+                              text-decoration: none; text-transform: uppercase; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.navbar--mhs .navbar__plink:active { background: rgba(255, 255, 255, .08); }
+.navbar--mhs .navbar__plink[aria-current="page"] { color: var(--c-btn); background: rgba(255, 183, 85, .1); box-shadow: inset .3rem 0 0 var(--c-btn); }
+.navbar--mhs .navbar__plink img { flex: none; width: 2.2rem; height: 2.2rem; object-fit: contain; }
+.navbar--mhs .navbar__psaldo { flex: none; padding: .3rem 1.1rem; border-radius: 99rem; background: var(--c-btn); color: var(--c-navy); font-size: 1.3rem; font-weight: 700; letter-spacing: 0; }
+
+.navbar--mhs .navbar__pacct { margin-top: 1.4rem; }
+.navbar--mhs .navbar__pwho { margin: 0 0 .4rem; padding: 0 1.2rem; color: rgba(255, 255, 255, .7); font-size: 1.3rem; line-height: 1.4; overflow-wrap: anywhere; }
+.navbar--mhs .navbar__pwho b { color: #fff; }
+.navbar--mhs .navbar__pbtn { display: flex; align-items: center; justify-content: center; min-height: 4.8rem; margin-top: 1.4rem; border-radius: 99rem;
+                             background: var(--c-btn); color: var(--c-navy); font-size: 1.5rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase;
+                             -webkit-tap-highlight-color: transparent; transition: background .2s, transform .15s; }
+.navbar--mhs .navbar__pbtn:active { transform: scale(.97); }
+.navbar--mhs .navbar__pbtn--out { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
+
+/* ---------- 5. RESPONSIF ---------- */
+@media (max-width: 900px) {
+  /* Bar satu baris, lebih rendah dari desktop. --nav-h ikut diubah agar halaman lain (min-height, sticky) tetap pas. */
+  :root { --nav-h: 5.6rem; }
+  .navbar--mhs { height: var(--nav-h); flex-wrap: nowrap; padding: 0 .6rem 0 0; }
+
+  /* Logo: dibatasi tinggi & lebarnya supaya keranjang + burger selalu muat (min. layar 320px) */
+  .navbar--mhs .navbar__brand { flex: 0 1 auto; min-width: 0; }
+  .navbar--mhs .navbar__brand img { height: 4.6rem; max-width: calc(100vw - 11rem); object-fit: contain; object-position: left center; }
+
+  .navbar--mhs .navbar__menu { display: none; }
+  .navbar--mhs .navbar__sm-only { display: block; }
+
+  /* Keranjang: satu-satunya ikon yang tetap di bar. Area ketuk 4.6rem (±55px) */
+  .navbar--mhs .navbar__tools { margin: 0 .2rem 0 auto; gap: 0; }
+  .navbar--mhs .navbar__tools .navbar__icon { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; }
+  .navbar--mhs .navbar__tools .navbar__icon img { height: 3.4rem; }
+
+  /* Harus SETELAH aturan ikon di atas (spesifisitas sama), kalau tidak ikon cari ikut muncul di bar */
+  .navbar--mhs .navbar__tools .navbar__lg-only { display: none; }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
   /* 3 menu + 3 ikon: dipadatkan agar tidak meluap di layar sedang */
   .navbar--mhs .navbar__brand img { height: 6rem; }
   .navbar--mhs .navbar__menu { gap: 1.8rem; }
@@ -60,14 +130,4 @@
   .navbar--mhs .navbar__tools { gap: 1.2rem; margin: 0 1.6rem 0 1.8rem; }
   .navbar--mhs .navbar__icon img { height: 3.6rem; }
   .navbar--mhs .navbar__account summary { width: 3rem; height: 3rem; }
-}
-
-@media (max-width: 900px) {
-  /* style.css menyembunyikan semua menu di layar kecil; menu dipindah ke baris sendiri di bawah logo */
-  .navbar--mhs { height: auto; flex-wrap: wrap; row-gap: 0; }
-  .navbar--mhs .navbar__tools { margin: 0 1.5rem 0 auto; }
-  .navbar--mhs .navbar__menu { order: 3; flex: 1 0 100%; margin: 0; padding: .4rem 1.5rem 1.2rem; gap: 2.2rem; overflow-x: auto; scrollbar-width: none; }
-  .navbar--mhs .navbar__menu::-webkit-scrollbar { display: none; }
-  .navbar--mhs .navbar__link { display: inline; font-size: 1.4rem; }
-  .navbar--mhs .navbar__pop { min-width: 19rem; }
 }

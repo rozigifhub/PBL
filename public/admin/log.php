@@ -17,7 +17,7 @@ require_admin();
 const LOG_PER_HALAMAN = 50;
 
 $filterEntitas = $_GET["entitas"] ?? "";
-if (!in_array($filterEntitas, ["Produk", "Kategori", "Pesanan", "Withdraw", "Akun Admin"], true)) {
+if (!in_array($filterEntitas, ["Produk", "Kategori", "Pesanan", "Withdraw", "Akun Admin", "Laporan", "Beranda"], true)) {
     $filterEntitas = "";
 }
 $halaman = max(1, (int)($_GET["hal"] ?? 1));
@@ -63,17 +63,19 @@ function tautan_entitas(string $entitas, ?int $id): string
         return "";
     }
     return match ($entitas) {
-        "Pesanan"  => "/admin/pesanan-detail.php?id=" . $id,
-        "Produk"   => "/admin/merchandise.php?edit=" . $id,
-        "Kategori" => "/admin/kategori.php?edit=" . $id,
+        "Pesanan"    => "/admin/pesanan-detail.php?id=" . $id,
+        "Produk"     => "/admin/merchandise.php?edit=" . $id,
+        "Kategori"   => "/admin/kategori.php?edit=" . $id,
         "Withdraw"   => "/admin/withdraw.php",
         "Akun Admin" => "/admin/akun-admin.php",
+        "Laporan"    => "/admin/laporan.php",
+        "Beranda"    => "/admin/banner.php",
         default      => "",
     };
 }
 
 // Opsi dropdown filter: nilai ?entitas= => label ("" = Semua).
-$opsiFilter = ["" => "Semua", "Produk" => "Produk", "Kategori" => "Kategori", "Pesanan" => "Pesanan", "Withdraw" => "Withdraw", "Akun Admin" => "Akun Admin"];
+$opsiFilter = ["" => "Semua", "Produk" => "Produk", "Kategori" => "Kategori", "Pesanan" => "Pesanan", "Withdraw" => "Withdraw", "Akun Admin" => "Akun Admin", "Laporan" => "Laporan", "Beranda" => "Beranda"];
 $labelFilter = $opsiFilter[$filterEntitas];
 ?>
 <!DOCTYPE html>
@@ -81,6 +83,7 @@ $labelFilter = $opsiFilter[$filterEntitas];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require __DIR__ . "/../includes/favicon.php"; ?>
     <title>Log Aktivitas - Admin</title>
     <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?>">
@@ -93,7 +96,7 @@ $labelFilter = $opsiFilter[$filterEntitas];
     <script src="/assets/js/pesanan-tools.js?v=<?= @filemtime(__DIR__ . "/../assets/js/pesanan-tools.js") ?>" defer></script>
     <script src="/assets/js/admin-log.js?v=<?= @filemtime(__DIR__ . "/../assets/js/admin-log.js") ?>" defer></script>
 </head>
-<body class="page-dashboard">
+<body class="page-dashboard bg-admin">
 <?php
 $adminActive     = "log";
 $adminNavRingkas = true;
