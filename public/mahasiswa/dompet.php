@@ -181,6 +181,10 @@ $stmt = $pdo->prepare("
 $stmt->execute([":id" => $idAkun]);
 $mutasi = $stmt->fetchAll();
 
+// Tampilan: hanya sejumlah mutasi terbaru yang langsung terlihat, sisanya lewat tombol "Lihat Selengkapnya"
+$batasMutasi = 7;
+$adaLebih    = count($mutasi) > $batasMutasi;
+
 // Top up yang belum dibayar (tautan masih bisa dilanjutkan)
 $stmt = $pdo->prepare("
     SELECT order_id, jumlah, payment_url, created_at
@@ -431,7 +435,7 @@ require __DIR__ . "/../includes/navbar.php";
 
         <div class="dp-col dp-col--kanan">
 
-            <section class="dp-card dp-card--mutasi" aria-labelledby="dp-t-mutasi">
+            <section class="dp-card dp-card--mutasi<?= $adaLebih ? " dp-card--lebih" : "" ?>" aria-labelledby="dp-t-mutasi">
                 <div class="dp-card__head">
                     <img src="/assets/img/dompet-ic-refresh.png" alt="">
                     <h2 class="dp-card__title" id="dp-t-mutasi">Riwayat Mutasi</h2>
@@ -450,10 +454,10 @@ require __DIR__ . "/../includes/navbar.php";
                                     <th class="dp-c-sld" scope="col">Saldo</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <?php foreach ($mutasi as $m): ?>
+                            <tbody id="dp-mutasi-body">
+                                <?php foreach ($mutasi as $i => $m): ?>
                                     <?php $masuk = (float)$m["jumlah"] > 0; ?>
-                                    <tr>
+                                    <tr<?= $i >= $batasMutasi ? ' class="dp-lama" hidden' : '' ?>>
                                         <td class="dp-c-tgl"><?= e(tampil_tanggal_mutasi((string)$m["created_at"])) ?></td>
                                         <td class="dp-c-ket">
                                             <span class="dp-sr"><?= e($m["jenis"]) ?>: </span><?= e($m["keterangan"] ?? "") ?>
@@ -468,6 +472,15 @@ require __DIR__ . "/../includes/navbar.php";
                             </tbody>
                         </table>
                     </div>
+
+                    <?php if ($adaLebih): ?>
+                        <div class="dp-more">
+                            <button type="button" class="dp-btn dp-btn--more" data-dp-lihat aria-expanded="false" aria-controls="dp-mutasi-body">
+                                <span>Lihat Selengkapnya</span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+                            </button>
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </section>
 

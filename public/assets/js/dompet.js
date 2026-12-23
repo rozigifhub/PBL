@@ -56,3 +56,25 @@
         });
     }
 })();
+
+/**
+ * Riwayat Mutasi: baris lama (class .dp-lama) disembunyikan sejak dari PHP,
+ * tombol "Lihat Selengkapnya" membukanya, ditekan lagi menutupnya.
+ */
+(() => {
+    "use strict";
+
+    const tombol = document.querySelector("[data-dp-lihat]");
+    if (!tombol) return;
+
+    const baris = tombol.closest(".dp-card").querySelectorAll("tr.dp-lama");
+    const label = tombol.querySelector("span");
+
+    tombol.addEventListener("click", () => {
+        const buka = tombol.getAttribute("aria-expanded") !== "true";
+        baris.forEach((tr) => { tr.hidden = !buka; });
+        tombol.setAttribute("aria-expanded", String(buka));
+        label.textContent = buka ? "Tampilkan Lebih Sedikit" : "Lihat Selengkapnya";
+        if (!buka) tombol.scrollIntoView({ block: "nearest" });
+    });
+})();

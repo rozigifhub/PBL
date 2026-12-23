@@ -172,6 +172,19 @@
 
 .dp-plus  { color: var(--dp-green); }
 .dp-minus { color: var(--dp-red); }
+
+/* Riwayat Mutasi ringkas + tombol "Lihat Selengkapnya" (hanya bila mutasi lebih dari batas) */
+.dp-card--lebih { display: flex; flex: 1; flex-direction: column; }   /* tinggi kartu mengikuti kolom kiri */
+.dp-card--lebih .dp-table-wrap { margin-bottom: 0; }
+.dp-more { margin: auto 1.8rem 0 1.875rem; padding: 1.4rem 0 1.7rem; }   /* margin-top auto: tombol menempel di bawah kartu */
+.dp-btn--more { justify-content: center; width: 100%; gap: 1rem; font-size: 1.56rem; font-weight: 500; }
+.dp-btn--more:hover { transform: scale(1.015); }
+.dp-btn--more svg { width: 1.4rem; height: 1.4rem; transition: transform .3s ease; }
+.dp-btn--more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dp .dp-card--mutasi .dp-table tbody tr[hidden] { display: none; }   /* di HP baris memakai display:grid, jadi perlu ditegaskan */
+@media (max-width: 900px) {
+  .dp-more { margin: auto var(--dp-pad) 0; padding: .6rem 0 1.6rem; }
+}
 .dp-kosong { margin: 0; padding: 3.4rem 1rem; font-size: 1.5rem; font-weight: 500; text-align: center; }
 
 /* ---------- 8. KARTU TAMBAHAN ---------- */
