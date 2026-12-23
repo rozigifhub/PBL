@@ -374,7 +374,6 @@ require __DIR__ . "/../includes/navbar-admin.php";
                 <div class="pt-toolbar">
                     <div class="pt-search">
                         <label class="pt-search__label" for="pt-cari">Nama Pembeli</label>
-                        <span class="pt-search__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
                         <input class="pt-search__input" type="search" id="pt-cari" name="cari" placeholder="Masukkan nama pembeli.." autocomplete="off" data-pt-search>
                     </div>
 
